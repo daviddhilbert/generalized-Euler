@@ -41,8 +41,7 @@ theorem prepare_relative_elementary_schemes {J : Type*} [Finite J]
       (CenterTestVariables S.carrier (Fin (W j).arity ⊕ Fin (deg j+1)))
       (CenterTestAssignments S.carrier (Fin (W j).arity ⊕ Fin (deg j+1))))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t) :
+      SameUnaryType 𝓜 (S.carrier .vf) x y) :
     ∃ cs : List (S.carrier .vf),
       let T := (UnaryPreparation.regularize (O := O)).prepare Subtype.val cs
       ∀ (j : J) (p p' : SortedAssignment X P), T.label (p .vf 0) = T.label (p' .vf 0) →

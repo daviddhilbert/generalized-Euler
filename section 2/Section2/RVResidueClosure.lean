@@ -204,6 +204,74 @@ theorem exists_residue_factor_of_same_value {t u : RV0 O}
     mul_comm (G := RV0 O) (rv O y) (rv O x), mul_assoc (G := RV0 O),
     mul_inv_cancel₀ (G₀ := RV0 O) hU, mul_one (M := RV0 O)]
 
+/-- The residue elements named by a sorted base form a field-language
+substructure of the residue model. -/
+@[expose] def rvResidueSubstructure
+    (S : SortedSubstructure (canonicalStructure (L := L) O hO P)) :
+    L.Substructure (Residue O) where
+  carrier := {r | residueRV O r ∈ S.carrier .rv}
+  fun_mem := by
+    intro n f a ha
+    let t (i : Fin n) : S.carrier .rv := ⟨residueRV O (a i), ha i⟩
+    let xs := expandHomogeneousArgs (X := fun s => S.carrier s) t
+    have h := S.closed (.residue f) (fun i => (xs i).val) (fun i => (xs i).property)
+    change extendResidueOperation O (Structure.funMap f) (homogeneousArgs (fun i => (xs i).val))
+      ∈ S.carrier .rv at h
+    rw [homogeneousArgs_map (X := fun s => S.carrier s) (Y := CanonicalSort O)
+      (fun _ z => z.val) xs, homogeneousArgs_expand] at h
+    change extendResidueOperation O (Structure.funMap f) (residueRV O ∘ a) ∈ S.carrier .rv at h
+    rwa [extendResidueOperation_on_residue] at h
+
+set_option linter.style.haveILetI false in
+private theorem normalize_old_value_adjunction
+    (terms : OrderedFieldTerms L)
+    (hResidueTerms : letI := residueLinearOrder O hO; InterpretsOrderedFieldTerms (A := Residue O) terms)
+    (S : SortedSubstructure (canonicalStructure (L := L) O hO P))
+    (minusIn : rv O (-1) ∈ S.carrier .rv)
+    (g : E → PositiveField K →* PositiveField K)
+    (hP : ∀ e, AgreesWithFieldPower O (g e) (P e))
+    (hOff : ∀ e t, ¬IsPositiveRV O t → P e t = 0)
+    (hResiduePowers : ∀ (D : L.Substructure (Residue O)) e r, r ∈ D → IsPositiveRV O (residueRV O r) →
+      ∃ q ∈ D, P e (residueRV O r) = residueRV O q)
+    {t x : RV0 O} (ht : t ≠ 0) (hNew : x ∉ S.carrier .rv)
+    (hOldValue : ∃ u ∈ S.carrier .rv, unsignedValue O t = unsignedValue O u)
+    (hAdjoin : ∀ C : SortedSubstructure (canonicalStructure (L := L) O hO P),
+      (∀ s, S.carrier s ⊆ C.carrier s) → t ∈ C.carrier .rv → x ∈ C.carrier .rv) :
+    ∃ c ∈ S.carrier .rv, ∃ u ∈ S.carrier .rv, u ≠ 0 ∧ ∃ r q : Residue O,
+      t = c * residueRV O r ∧ x = u * residueRV O q ∧
+      q ∈ Substructure.closure L (insert r {s | residueRV O s ∈ S.carrier .rv}) := by
+  let W := S.carrier .rv
+  let old : Set (Residue O) := {s | residueRV O s ∈ W}
+  obtain ⟨c, hc, hv⟩ := hOldValue
+  obtain ⟨_, r, hr⟩ := exists_residue_factor_of_same_value O ht hv
+  let D := Substructure.closure L (insert r old)
+  have hBase (s : Residue O) (hs : residueRV O s ∈ W) : s ∈ D :=
+    Substructure.subset_closure (Set.mem_insert_of_mem _ hs)
+  let C := adjoinResidueRV O hO P S D terms hResidueTerms minusIn hBase g hP hOff (hResiduePowers D)
+  have hCarrier : C.carrier .rv = rvResidueProducts O W D :=
+    adjoinResidueRV_rv_carrier O hO P S D terms hResidueTerms minusIn hBase g hP hOff (hResiduePowers D)
+  have hOld (u : RV0 O) (hu : u ∈ W) : u ∈ C.carrier .rv := by
+    rw [hCarrier]
+    letI := residueLinearOrder O hO
+    have hOne : (1 : Residue O) ∈ D := (mem_subfieldOfFieldSubstructure terms hResidueTerms D 1).mp
+      (subfieldOfFieldSubstructure terms hResidueTerms D).one_mem
+    exact ⟨_, hu, 1, hOne, by rw [residueRV_one, mul_one (M := RV0 O)]⟩
+  have htC : t ∈ C.carrier .rv := by
+    rw [hCarrier]
+    exact ⟨c, hc, r, Substructure.subset_closure (Set.mem_insert _ _), hr⟩
+  have hSC (s : TCsort) : S.carrier s ⊆ C.carrier s := by
+    cases s
+    · exact Set.Subset.rfl
+    · exact fun u => hOld u
+  have hxC : x ∈ C.carrier .rv := hAdjoin C hSC htC
+  rw [hCarrier] at hxC
+  obtain ⟨u, hu, q, hq, hx⟩ := hxC
+  have hu0 : u ≠ 0 := by
+    intro he
+    rw [he, zero_mul (M₀ := RV0 O)] at hx
+    exact hNew (hx.symm ▸ S.closed .rvZero (fun i => i.elim0) (fun i => i.elim0))
+  exact ⟨c, hc, u, hu, hu0, r, q, hr, hx, hq⟩
+
 set_option linter.style.haveILetI false in
 /-- Exchange for an RV point of old value uses the actual enlarged
 RV substructure. Any point defined from the new generator lies in
@@ -236,44 +304,75 @@ theorem definable_rv_exchange_at_old_value {T : L.Theory} [T.IsUniversal] [Resid
     SortedDefinableOver (canonicalStructure (L := L) O hO P)
       (fun s => match s with | .vf => ∅ | .rv => insert x (S.carrier .rv))
       {a : ∀ s, RVVariables Unit s → CanonicalSort O s | a .rv () = t} := by
+  obtain ⟨c, hc, u, hu, hu0, r, q, hr, hx, hq⟩ :=
+    normalize_old_value_adjunction O hO P terms hResidueTerms S minusIn g hP hOff
+      hResiduePowers ht hNew hOldValue (fun C hSC htC => hDcl C x (hDef.mono (fun s => by
+        cases s with
+        | vf => exact Set.empty_subset _
+        | rv => exact Set.insert_subset htC (hSC .rv))))
   let W := S.carrier .rv
-  let old : Set (Residue O) := {s | residueRV O s ∈ W}
-  obtain ⟨c, hc, hv⟩ := hOldValue
-  obtain ⟨_, r, hr⟩ := exists_residue_factor_of_same_value O ht hv
-  let D := Substructure.closure L (insert r old)
-  have hBase (s : Residue O) (hs : residueRV O s ∈ W) : s ∈ D :=
-    Substructure.subset_closure (Set.mem_insert_of_mem _ hs)
-  let C := adjoinResidueRV O hO P S D terms hResidueTerms minusIn hBase g hP hOff (hResiduePowers D)
-  have hCarrier : C.carrier .rv = rvResidueProducts O W D :=
-    adjoinResidueRV_rv_carrier O hO P S D terms hResidueTerms minusIn hBase g hP hOff (hResiduePowers D)
-  have hOld (u : RV0 O) (hu : u ∈ W) : u ∈ C.carrier .rv := by
-    rw [hCarrier]
-    letI := residueLinearOrder O hO
-    have hOne : (1 : Residue O) ∈ D := (mem_subfieldOfFieldSubstructure terms hResidueTerms D 1).mp
-      (subfieldOfFieldSubstructure terms hResidueTerms D).one_mem
-    exact ⟨_, hu, 1, hOne, by rw [residueRV_one, mul_one (M := RV0 O)]⟩
-  have htC : t ∈ C.carrier .rv := by
-    rw [hCarrier]
-    exact ⟨c, hc, r, Substructure.subset_closure (Set.mem_insert _ _), hr⟩
-  have hxC : x ∈ C.carrier .rv := hDcl C x (hDef.mono (fun s => by
-    cases s with
-    | vf => exact Set.Subset.rfl
-    | rv =>
-      intro u hu
-      rcases hu with rfl | hu
-      · exact htC
-      · exact hOld u hu))
-  rw [hCarrier] at hxC
-  obtain ⟨u, hu, q, hq, hx⟩ := hxC
   have hMul (u : RV0 O) (hu : u ∈ W) (v : RV0 O) (hv : v ∈ W) : u * v ∈ W := by
     let args : SortedArgs (CanonicalSort O) [.rv, .rv] :=
       Fin.cases u (Fin.cases v (fun i => i.elim0))
     exact S.closed .rvMul args (fun i => Fin.cases hu (Fin.cases hv (fun j => j.elim0)) i)
-  have hu0 : u ≠ 0 := by
-    intro he
-    rw [he, zero_mul (M₀ := RV0 O)] at hx
-    exact hNew (hx.symm ▸ S.closed .rvZero (fun i => i.elim0) (fun i => i.elim0))
   exact definable_rv_exchange_of_residue O hO P hQE W hMul hu hc hu0 hNew r q hr hx
-    old (fun _ => Iff.rfl) B hLoops (hGen r hq) hClosure
+    {s | residueRV O s ∈ W} (fun _ => Iff.rfl) B hLoops (hGen r hq) hClosure
+
+set_option linter.style.haveILetI false in
+/-- Exchange in the ordinary residue field gives exchange for an
+adjoined RV element of old value. -/
+theorem definable_rv_exchange_at_old_value_of_adjoin
+    (terms : OrderedFieldTerms L)
+    (hResidueTerms : letI := residueLinearOrder O hO; InterpretsOrderedFieldTerms (A := Residue O) terms)
+    (S : SortedSubstructure (canonicalStructure (L := L) O hO P))
+    (minusIn : rv O (-1) ∈ S.carrier .rv)
+    (g : E → PositiveField K →* PositiveField K)
+    (hP : ∀ e, AgreesWithFieldPower O (g e) (P e))
+    (hOff : ∀ e t, ¬IsPositiveRV O t → P e t = 0)
+    (hResiduePowers : ∀ (D : L.Substructure (Residue O)) e r, r ∈ D → IsPositiveRV O (residueRV O r) →
+      ∃ q ∈ D, P e (residueRV O r) = residueRV O q)
+    (hExchange : ∀ (D : L.Substructure (Residue O)) (r q : Residue O),
+      q ∉ D → q ∈ Substructure.closure L (insert r (D : Set (Residue O))) →
+      r ∈ Substructure.closure L (insert q (D : Set (Residue O))))
+    {t x : RV0 O} (ht : t ≠ 0) (hNew : x ∉ S.carrier .rv)
+    (hOldValue : ∃ u ∈ S.carrier .rv, unsignedValue O t = unsignedValue O u)
+    (hxGen : x ∈ (S.adjoinRV {t}).carrier .rv) :
+    SortedDefinableOver (canonicalStructure (L := L) O hO P)
+      (fun s => match s with | .vf => ∅ | .rv => insert x (S.carrier .rv))
+      {a : ∀ s, RVVariables Unit s → CanonicalSort O s | a .rv () = t} := by
+  obtain ⟨c, hc, u, hu, hu0, r, q, hr, hx, hq⟩ :=
+    normalize_old_value_adjunction O hO P terms hResidueTerms S minusIn g hP hOff
+      hResiduePowers ht hNew hOldValue (fun C hSC htC =>
+        SortedSubstructure.adjoinRV_le hSC (Set.singleton_subset_iff.mpr htC) .rv hxGen)
+  let D := rvResidueSubstructure O hO P S
+  have qNew : q ∉ D := by
+    intro old
+    apply hNew
+    have hqOld : residueRV O q ∈ S.carrier .rv := old
+    let xs : SortedArgs (CanonicalSort O) [.rv, .rv] :=
+      Fin.cases u (Fin.cases (residueRV O q) (fun i => i.elim0))
+    exact hx ▸ S.closed .rvMul xs (fun i => Fin.cases hu (Fin.cases hqOld (fun j => j.elim0)) i)
+  have hrGen := hExchange D r q qNew hq
+  obtain ⟨τ, hτ⟩ := Substructure.mem_closure_iff_exists_term.mp hrGen
+  let a : D ⊕ Unit → Residue O := Sum.elim Subtype.val (fun _ => q)
+  have extent : Set.range a = insert q (D : Set (Residue O)) := by
+    ext p
+    constructor
+    · rintro ⟨i, rfl⟩
+      rcases i with d | v
+      · exact Set.mem_insert_of_mem _ d.property
+      · exact Set.mem_insert _ _
+    · intro h
+      rcases h with rfl | h
+      · exact ⟨.inr (), rfl⟩
+      · exact ⟨.inl ⟨p, h⟩, rfl⟩
+  let lift (x : ↥(insert q (D : Set (Residue O)))) : D ⊕ Unit :=
+    (Set.ext_iff.mp extent x.val).mpr x.property |>.choose
+  have eval : a ∘ lift = Subtype.val := funext fun x =>
+    ((Set.ext_iff.mp extent x.val).mpr x.property).choose_spec
+  apply definable_rv_point_of_residue_term O hO P (S.carrier .rv) hu hc hu0 r q hr hx D
+    (fun _ h => h) (τ.relabel lift)
+  rw [Term.realize_relabel]
+  exact (congrArg τ.realize eval).trans hτ
 
 end GeneralizedEuler.Section2

@@ -37,6 +37,71 @@ structure NamedRVPowers (O : ValuationSubring K) (g : E → PositiveField K →*
   offPositive : ∀ e t, ¬IsPositiveRV O t → pow e t = 0
   units : ∀ e (x : PositiveField K), O.valuation (x : K) = 1 → O.valuation (g e x : K) = 1
 
+omit [Field J] [LinearOrder J] [IsStrictOrderedRing J] [L.Structure J] in
+/-- The scalar laws already supply square roots of positive field elements. -/
+theorem NamedFieldPowers.exists_positive_squareRoot {graph : E → L.Formula (Fin 2)}
+    (g : NamedFieldPowers K graph) (x : PositiveField K) :
+    ∃ y : PositiveField K, (y : K) * y = x := by
+  have twoPower (z : PositiveField K) : g.pow 2 z = z * z := by
+    simpa only [one_add_one_eq_two, g.one] using g.add (1 : E) 1 z
+  have htwo : (2 : E) ≠ 0 := by
+    intro h
+    have eq := twoPower ⟨2, zero_lt_two⟩
+    rw [h, g.zero] at eq
+    have he := congrArg (fun z : PositiveField K => (z : K)) eq
+    change (1 : K) = 2 * 2 at he
+    norm_num at he
+  let y := g.pow (2 : E)⁻¹ x
+  have eq : g.pow (2 : E) y = x := by
+    change g.pow (2 : E) (g.pow (2 : E)⁻¹ x) = x
+    rw [← g.mul, mul_inv_cancel₀ htwo, g.one]
+  exact ⟨y, congrArg (fun z : PositiveField K => (z : K)) ((twoPower y).symm.trans eq)⟩
+
+omit [Field J] [LinearOrder J] [IsStrictOrderedRing J] [L.Structure J] in
+theorem NamedFieldPowers.value_has_square_root {graph : E → L.Formula (Fin 2)}
+    (g : NamedFieldPowers K graph) (O : ValuationSubring K) (r : O.ValueGroup) :
+    ∃ q, q * q = r := by
+  obtain ⟨x,hx⟩ := O.valuation_surjective r
+  by_cases h : x = 0
+  · subst x
+    exact ⟨0,by simpa only [zero_mul,map_zero] using hx⟩
+  · obtain ⟨y,hy⟩ := g.exists_positive_squareRoot ⟨|x|,abs_pos.mpr h⟩
+    refine ⟨O.valuation (y : K),?_⟩
+    rw [← map_mul,hy,valuation_abs,hx]
+
+omit [Field J] [LinearOrder J] [IsStrictOrderedRing J] [L.Structure J] in
+/-- Nontriviality supplies a value strictly above zero and below one.
+Square roots of products supply the points between positive values. -/
+theorem NamedFieldPowers.value_denselyOrdered {graph : E → L.Formula (Fin 2)}
+    (g : NamedFieldPowers K graph) (O : ValuationSubring K)
+    (proper : O.valuation.IsNontrivial) : DenselyOrdered O.ValueGroup := by
+  refine ⟨?_⟩
+  intro a b hab
+  have hb : 0 < b := zero_le.trans_lt hab
+  by_cases ha : a = 0
+  · obtain ⟨ε, hε, small⟩ := (Valuation.isNontrivial_iff_exists_lt_one O.valuation).mp proper
+    have positive : 0 < O.valuation ε := pos_iff_ne_zero.mpr ((map_ne_zero O.valuation).mpr hε)
+    exact ⟨O.valuation ε * b, ha ▸ mul_pos positive hb, by
+      simpa only [one_mul] using mul_lt_mul_of_pos_right small hb⟩
+  · obtain ⟨z, hz⟩ := O.valuation_surjective (a * b)
+    have hz0 : z ≠ 0 := by
+      rintro rfl
+      exact (mul_ne_zero ha hb.ne') (hz.symm.trans (map_zero O.valuation))
+    obtain ⟨y, hy⟩ := g.exists_positive_squareRoot ⟨|z|, abs_pos.mpr hz0⟩
+    let c := O.valuation (y : K)
+    have hc : c * c = a * b := by
+      dsimp only [c]
+      rw [← map_mul, hy, valuation_abs, hz]
+    refine ⟨c, lt_of_not_ge ?_, lt_of_not_ge ?_⟩
+    · intro h
+      have hlt : c * c < a * b :=
+        (mul_le_mul' h h).trans_lt (mul_lt_mul_of_pos_left hab (pos_iff_ne_zero.mpr ha))
+      exact hlt.ne hc
+    · intro h
+      have hlt : a * b < c * c :=
+        (mul_lt_mul_of_pos_right hab hb).trans_le (mul_le_mul' h h)
+      exact hlt.ne hc.symm
+
 variable {graph : E → L.Formula (Fin 2)}
   (i : J ↪ₑ[L] K) (f : J →+* K) (hi : ∀ x, i x = f x) (hmono : StrictMono f)
 

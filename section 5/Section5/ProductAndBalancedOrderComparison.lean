@@ -74,8 +74,7 @@ theorem product_and_balanced_tags_compare_runs
     (sat : RealizesFinitelySatisfiableTypes 𝓜 (CenterTestVariables S.carrier A.tags)
       (CenterTestAssignments S.carrier A.tags))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType 𝓜 (S.carrier .vf) x y)
     (balanced : let C := A.restrictTags A.productFibersᶜ A.productFibers_definable.compl
       ∃ (U : TwoHeadRefinement C) (V : TwoHeadRefinement (C.permuteVF (Equiv.swap 0 1))),
         U.second.target.terminalGradedClass U.enumerate (baseRVZero S) rfl =

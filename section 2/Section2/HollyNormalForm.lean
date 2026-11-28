@@ -3,6 +3,7 @@ module
 public import Mathlib.Order.Interval.Set.OrdConnectedComponent
 public import Mathlib.Order.Preorder.Finite
 public import Section2.ValuativeInterval
+public import Section2.WeakOminimal
 
 /-! Uniqueness of the interval pieces in Holly normal form. -/
 
@@ -213,6 +214,28 @@ theorem existsUnique_hollyDecomposition (hO : IsOrderConvex O) {U : Set K}
     (h : UnaryValuativeSet O U) : ∃! p : Finset (Set K), IsHollyDecomposition O U p := by
   obtain ⟨p, hp⟩ := (UnaryValuativeSet.valuativeUnion O hO h).exists_hollyDecomposition
   exact ⟨p, hp, fun q hq => hollyDecomposition_unique O hq hp⟩
+
+/-- The intervals of the Holly decomposition also witness unary weak
+o-minimality. -/
+theorem UnaryValuativeSet.finiteConvexUnion (hO : IsOrderConvex O) {U : Set K}
+    (h : UnaryValuativeSet O U) : FiniteConvexUnion U := by
+  obtain ⟨p, hp, _⟩ := existsUnique_hollyDecomposition O hO h
+  let i := p.equivFin.symm
+  unfold FiniteConvexUnion
+  refine ⟨p.card, fun j => (i j).val, ?_, ?_⟩
+  · intro j
+    obtain ⟨_, lo, hi, _, _, eq⟩ := hp.1 _ (i j).property
+    change Set.OrdConnected (i j).val
+    rw [eq]
+    exact valuativeInterval_ordConnected lo hi
+  · rw [hp.2.1]
+    ext x
+    simp only [Set.mem_iUnion]
+    constructor
+    · rintro ⟨C, hC, hx⟩
+      exact ⟨p.equivFin ⟨C, hC⟩, by simpa only [i, Equiv.symm_apply_apply] using hx⟩
+    · rintro ⟨j, hj⟩
+      exact ⟨(i j).val, (i j).property, hj⟩
 
 end UnarySets
 

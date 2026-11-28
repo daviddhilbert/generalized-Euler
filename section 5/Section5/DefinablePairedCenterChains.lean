@@ -260,8 +260,7 @@ theorem definable_simultaneous_preparation_on_pullbacks {I J : Type} [Finite I] 
     (sat : RealizesFinitelySatisfiableTypes 𝓜 (CenterTestVariables S.carrier (J ⊕ (Fin 1 ⊕ I)))
       (CenterTestAssignments S.carrier (J ⊕ (Fin 1 ⊕ I))))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-      ∃ a : SortedIsomorphism 𝓜 𝓜, a.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, a.toEmbedding .vf c = c) ∧ ∀ t, a.toEmbedding .rv t = t) :
+      SameUnaryType 𝓜 (S.carrier .vf) x y) :
     DefinablePairedUnaryPreparation O hO power S e := by
   obtain ⟨C,decides⟩ := inverse_label_tests_at_finite_centers O hO power S e graph minusOne hm F hF sat immediate
   let tagCenter (c : S.carrier .vf) : CenterTest O J := fun _ => c.val

@@ -359,6 +359,19 @@ theorem exists_sortedEmbedding_of_elementary_interpretation
     ∃ e : SortedEmbedding M N, ∀ s a, e.toEmbedding s (RM.rep s a) = RN.rep s (f a) :=
   exists_sortedEmbedding_of_interpretingFormula_transfer I RM RN f (fun φ x => f.map_formula φ x)
 
+/-- A field automorphism induces automorphisms of all the interpreted
+sorts. Surjectivity follows by choosing a field representative. -/
+theorem exists_sortedIsomorphism_of_interpreted_automorphism
+    {A : Type*} [J.Structure A] {X : TCsort → Type*} {M : SortedStructure L E X}
+    (R : RealizesQuotientInterpretation I (A := A) M) (f : A ≃[J] A) :
+    ∃ e : SortedIsomorphism M M, ∀ s a, e.toEmbedding s (R.rep s a) = R.rep s (f a) := by
+  obtain ⟨e, he⟩ := exists_sortedEmbedding_of_elementary_interpretation I R R f.toElementaryEmbedding
+  exact ⟨{ toSortedEmbedding := e
+           surjective := fun s y => by
+             obtain ⟨a, rfl⟩ := R.surjective s y
+             exact ⟨R.rep s (f.symm a), (he s (f.symm a)).trans (congrArg (R.rep s) (f.apply_symm_apply a))⟩ },
+    he⟩
+
 /-- Two realizations of the same quotient interpretation on a common
 field structure are isomorphic. The isomorphism sends each class of a
 representative to the class of that same representative. -/

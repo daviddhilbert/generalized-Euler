@@ -35,6 +35,47 @@ variable {K F : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] (O : Va
 
 def residueTrace {I : Type} (D : Set (I → RV0 O)) : Set (I → Residue O) := {r | residueRV O ∘ r ∈ D}
 
+/-- The residue coordinates of a set on one fixed unsigned value tuple.
+Zero uses the value coordinate one, as in `RVValueSection.coordinates`. -/
+def residueCoordinateSlice {I : Type} (T : RVValueSection O) (γ : I → O.ValueGroupˣ)
+    (D : Set (I → RV0 O)) : Set (I → Residue O) :=
+  {r | (∀ i, r i = 0 → γ i = 1) ∧ (fun i => T.join (γ i) (r i)) ∈ D}
+
+theorem residue_coordinate_slice_definable {I : Type} [Finite I] {JG : Language} [JG.Structure O.ValueGroupˣ]
+    (G : Set O.ValueGroupˣ) (T : RVValueSection O) (p : F → O.ValueGroupˣ → O.ValueGroupˣ)
+    (primitives : RVCoordinateDefinability (L := J) (JG := JG) (JH := JH) hO G B p P)
+    (g : F → PositiveField K →* PositiveField K) (agrees : ∀ e, AgreesWithFieldPower O (g e) (P e))
+    (clamp : ∀ e t, ¬IsPositiveRV O t → P e t=0)
+    (units : ∀ e (x : PositiveField K), O.valuation (x : K)=1 → O.valuation (g e x : K)=1)
+    (sec : ∀ e γ, P e (T.representative γ) = T.representative (p e γ))
+    (qe : ∀ φ : SortedFormula J F (FullRVVariables S I), ∃ q : SortedFormula J F (FullRVVariables S I), q.IsQF ∧
+      ∀ w, q.realize (canonicalStructure (L := J) O hO P) w ↔ φ.realize (canonicalStructure (L := J) O hO P) w)
+    (base : ∀ t : S.carrier .rv, (T.encode t.val).1 ∈ G ∧ (T.encode t.val).2 ∈ B)
+    (D : Set (I → RV0 O)) (hd : isRVSet _ S D) (γ : I → O.ValueGroupˣ) :
+    B.Definable JH (residueCoordinateSlice O T γ D) := by
+  classical
+  let Q := T.canonicalCoordinatePresentation primitives g agrees clamp units sec
+  have split := Q.separated_rv_pullback S hd qe base (T.separated_decoded_coordinate_graph primitives)
+  have slice {Z : Set ((I → O.ValueGroupˣ) × (I → Residue O))} (h : SplitDefinable JG JH G B Z) :
+      B.Definable JH ((fun r => (γ,r)) ⁻¹' Z) := by
+    induction h with
+    | empty => exact Set.definable_empty
+    | @insert U V d _ hv _ ih =>
+      rw [Set.preimage_union]
+      by_cases one : γ ∈ U
+      · rw [Set.mk_preimage_prod_right one]; exact hv.union ih
+      · rw [Set.mk_preimage_prod_right_eq_empty one,Set.empty_union]; exact ih
+  have defValid (i : I) : B.Definable JH {r : I → Residue O | r i = 0 → γ i = 1} := by
+    by_cases h : γ i = 1
+    · simp [h]
+    · convert ((Set.DefinableFun.proj (A := B) JH (i := i)).ofPred_eq_const primitives.residue_zero).compl using 1
+      ext r
+      simp [h]
+  convert (Set.definable_iInter_of_finite defValid).inter (slice split) using 1
+  ext r
+  simp [residueCoordinateSlice]
+  exact fun _ => Iff.rfl
+
 theorem residue_trace_definable {I : Type} [Finite I] {JG : Language} [JG.Structure O.ValueGroupˣ]
     (G : Set O.ValueGroupˣ) (T : RVValueSection O) (p : F → O.ValueGroupˣ → O.ValueGroupˣ)
     (primitives : RVCoordinateDefinability (L := J) (JG := JG) (JH := JH) hO G B p P)
@@ -46,21 +87,10 @@ theorem residue_trace_definable {I : Type} [Finite I] {JG : Language} [JG.Struct
       ∀ w, q.realize (canonicalStructure (L := J) O hO P) w ↔ φ.realize (canonicalStructure (L := J) O hO P) w)
     (base : ∀ t : S.carrier .rv, (T.encode t.val).1 ∈ G ∧ (T.encode t.val).2 ∈ B)
     (D : Set (I → RV0 O)) (hd : isRVSet _ S D) : B.Definable JH (residueTrace O D) := by
-  let Q := T.canonicalCoordinatePresentation primitives g agrees clamp units sec
-  have split := Q.separated_rv_pullback S hd qe base (T.separated_decoded_coordinate_graph primitives)
-  have slice {Z : Set ((I → O.ValueGroupˣ) × (I → Residue O))} (h : SplitDefinable JG JH G B Z) :
-      B.Definable JH ((fun r => ((1 : I → O.ValueGroupˣ),r)) ⁻¹' Z) := by
-    induction h with
-    | empty => exact Set.definable_empty
-    | @insert U V d _ hv _ ih =>
-      rw [Set.preimage_union]
-      by_cases one : (1 : I → O.ValueGroupˣ) ∈ U
-      · rw [Set.mk_preimage_prod_right one]; exact hv.union ih
-      · rw [Set.mk_preimage_prod_right_eq_empty one,Set.empty_union]; exact ih
-  convert slice split using 1
+  have h := residue_coordinate_slice_definable O hO P S B G T p primitives g agrees clamp units sec qe base D hd 1
+  convert h using 1
   ext r
-  change (residueRV O ∘ r ∈ D) ↔ (fun i => T.join 1 (r i)) ∈ D
-  simp only [T.join_one]; rfl
+  simp [residueTrace,residueCoordinateSlice,T.join_one,Function.comp_def]
 
 variable (traceDef : ∀ {I : Type} [Finite I] (D : Set (I → RV0 O)), isRVSet _ S D → B.Definable JH (residueTrace O D))
 local notation "M" => canonicalStructure (L := J) O hO P

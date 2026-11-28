@@ -1,6 +1,7 @@
 module
 
 public import Section5.LiftBoundaryDimension
+public import Section2.ResidueTopology
 
 /-! Definability of RV coordinate projections and their images. -/
 
@@ -44,5 +45,51 @@ theorem projectLabels_image_definable (p : Fin k → Fin n)
     {A : Set (labelAssignment n X)} (hA : SortedDefinableOver M S.carrier A) :
     SortedDefinableOver M S.carrier (projectLabels p '' A) :=
   (projectLabels_definable p).image hA
+
+set_option linter.style.haveILetI false in
+/-- The union law used in the RV lifting induction follows from induced
+residue definability and the o-minimal closure law. -/
+theorem canonical_labelProjectionDimension_union_le
+    {K : Type z} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [L.Structure K]
+    (O : ValuationSubring K) (hO : IsOrderConvex O) [L.Structure (Residue O)]
+    (P : E → RV0 O → RV0 O)
+    (induced : HasInducedResidueDefinability O (canonicalStructure (L := L) O hO P))
+    (residueTame : letI := residueOrderTopology O hO
+      ∀ k (R : Set (Fin k → Residue O)), (Set.univ : Set (Residue O)).Definable L R →
+        interior R = ∅ → IsNowhereDense R)
+    {S : SortedSubstructure (canonicalStructure (L := L) O hO P)}
+    {A B : Set (labelAssignment n (CanonicalSort O))}
+    (defA : SortedDefinableOver (canonicalStructure (L := L) O hO P) S.carrier A)
+    (defB : SortedDefinableOver (canonicalStructure (L := L) O hO P) S.carrier B) :
+    letI := rvOrderTopology O hO
+    labelProjectionDimension (A ∪ B) ≤ max (labelProjectionDimension A) (labelProjectionDimension B) := by
+  letI := rvOrderTopology O hO
+  let M := canonicalStructure (L := L) O hO P
+  have tame (C : Set (labelAssignment n (CanonicalSort O))) (defC : SortedDefinableOver M S.carrier C)
+      (k : ℕ) (p : Fin k ↪ Fin n) :
+      let D := coordinateProjection p '' (rvTupleAssignment ⁻¹' C)
+      interior D = ∅ → IsNowhereDense D := by
+    intro D hD
+    have project := (projectLabels_image_definable p defC).mono (B := fun _ => Set.univ)
+      (fun _ => Set.subset_univ _)
+    have hp : {v : labelAssignment k (CanonicalSort O) | v .rv ∈ D} = projectLabels p '' C := by
+      ext v
+      constructor
+      · rintro ⟨a, ha, h⟩
+        refine ⟨rvTupleAssignment a, ha, ?_⟩
+        funext s i
+        cases s with
+        | vf => exact i.elim
+        | rv => exact congrFun h i
+      · rintro ⟨a, ha, rfl⟩
+        refine ⟨a .rv, ?_, rfl⟩
+        have he : rvTupleAssignment (a .rv) = a := by
+          funext s i
+          cases s with
+          | vf => exact i.elim
+          | rv => rfl
+        exact he.symm ▸ ha
+    exact rv_nowhereDense_of_empty_interior O hO P induced residueTame D (hp.symm ▸ project) hD
+  exact projectionDimensionWithBot_union_le (X := RV0 O) (tame A defA) (tame B defB)
 
 end GeneralizedEuler.Section5

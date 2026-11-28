@@ -44,8 +44,7 @@ structure UnaryFieldwiseHypotheses where
     RealizesFinitelySatisfiableTypes 𝓜 (WithBase T.carrier (RVVariables (Fin d)))
       (BaseAssignments T.carrier (RVVariables (Fin d)))
   immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-    ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-      (∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ r, e.toEmbedding .rv r = r
+    SameUnaryType 𝓜 (S.carrier .vf) x y
 
 set_option maxHeartbeats 1100000 in
 theorem unary_fieldwise_common_blowup_prepared_heads

@@ -105,8 +105,7 @@ theorem uniform_relative_mixed_lifts
       let T := (𝓜).termGenerated (namedTuple S₀ p)
       let B := (𝓜).termGenerated (centerAssignment O hO power T b)
       (∀ c : B.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-        ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-          (∀ c ∈ B.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+        SameUnaryType 𝓜 (B.carrier .vf) x y)
     (finite : ∀ p ∈ D, ∀ x : Fin n → K,
       {r | (x,r) ∈ mixedTuple '' {u : SortedAssignment (CanonicalSort O) W | appendAssignments p u ∈ A}}.Finite) :
     let zero : S₀.carrier .rv := ⟨(𝓜).funMap .rvZero (fun i => i.elim0),

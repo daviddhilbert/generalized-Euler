@@ -29,6 +29,14 @@ theorem residue_class_zero {k} (U : RVObject M S k) (hu : U.IsResidue M S v)
   apply RingConGen.Rel.of
   simpa [residueRelation] using RVRelation.zero U h
 
+theorem residue_class_one (U : RVObject M S 0) (hu : U.IsResidue M S v)
+    (h : ∃ x, U.carrier = {x}) : residueClass U hu = 1 := by
+  change (ringConGen (residueRelation M S v)).mk' (X ⟨⟨0,U⟩,hu⟩) =
+    (ringConGen (residueRelation M S v)).mk' 1
+  apply Quotient.sound
+  apply RingConGen.Rel.of
+  simpa [residueRelation] using RVRelation.one U h
+
 theorem residue_class_cut {k} (U V W : RVObject M S k) (hu : U.IsResidue M S v)
     (hv : V.IsResidue M S v) (hw : W.IsResidue M S v) (A B : Set (Fin U.arity → Z .rv))
     (ha : isRVSet M S A) (hb : isRVSet M S B) (disj : Disjoint A B) (cover : A ∪ B = U.carrier)

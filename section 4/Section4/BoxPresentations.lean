@@ -39,6 +39,38 @@ structure BoxLanguage : Prop where
   point : (G : Set V).Definable J ({0} : Set (Fin 1 → V))
   ray : (G : Set V).Definable J (upperRay 0)
 
+omit [LinearOrder F] [IsStrictOrderedRing F] [IsOrderedAddMonoid V] [IsStrictOrderedModule F V] in
+/-- The box sides are definable from the order and the module operations. -/
+theorem BoxLanguage.of_order (arithmetic : ValueLanguage (J := J) G)
+    (order : (G : Set V).Definable J {x : Fin 2 → V | x 0 < x 1}) :
+    BoxLanguage (J := J) G := by
+  have atom {I : Type} {f g : (I → V) → V} (hf : (G : Set V).DefinableFun J f)
+      (hg : (G : Set V).DefinableFun J g) : (G : Set V).Definable J {x | f x < g x} := by
+    let t (x : I → V) : Fin 2 → V := ![f x, g x]
+    have ht : (G : Set V).DefinableMap J t := by
+      intro i
+      fin_cases i <;> assumption
+    exact order.preimage_map ht
+  refine ⟨arithmetic, ?_, ?_, ?_, ?_⟩
+  · intro t ht
+    simpa only [Set.compl_ofPred, not_lt] using
+      (atom (J.definableFun_const Unit ht) (Set.DefinableFun.proj (i := ()) J)).compl
+  · intro t ht
+    exact (atom (J.definableFun_const (Fin 1) G.zero_mem) (Set.DefinableFun.proj (i := 0) J)).inter
+      (atom (Set.DefinableFun.proj (i := 0) J) (J.definableFun_const (Fin 1) ht))
+  · convert (Set.DefinableFun.proj (i := (0 : Fin 1)) J).ofPred_eq_const G.zero_mem using 1
+    ext x
+    change x = 0 ↔ x 0 = 0
+    exact ⟨fun h => congrFun h 0, fun h => funext fun i => Subsingleton.elim i 0 ▸ h⟩
+  · exact atom (J.definableFun_const (Fin 1) G.zero_mem) (Set.DefinableFun.proj (i := 0) J)
+
+omit [LinearOrder F] [IsStrictOrderedRing F] [IsOrderedAddMonoid V] [IsStrictOrderedModule F V] in
+theorem definable_le_of_definable_lt
+    (order : (G : Set V).Definable J {x : Fin 2 → V | x 0 < x 1}) :
+    (G : Set V).Definable J {x : Fin 2 → V | x 0 ≤ x 1} := by
+  simpa [Set.compl_ofPred, not_lt, Function.comp_def] using
+    (order.preimage_comp (![1,0] : Fin 2 → Fin 2)).compl
+
 variable {G} (B : Alphabet G C) (L : BoxLanguage (J := J) G)
 
 def boxCarrier {k} (a : Fin k → C) := coordinateBox (scalePiece B.width ∘ a)

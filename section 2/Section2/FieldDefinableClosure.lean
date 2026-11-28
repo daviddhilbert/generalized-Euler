@@ -2,6 +2,7 @@ module
 
 public import Section2.ConvexLanguage
 public import Mathlib.ModelTheory.Substructures
+public import Mathlib.ModelTheory.Definability
 public import Mathlib.Combinatorics.Matroid.Rank.ENat
 
 /-! Definable field closure in a universal theory with quantifier
@@ -16,6 +17,12 @@ open FirstOrder FirstOrder.Language
 universe u v
 
 variable {L : Language.{u, v}} {K : Type*} [L.Structure K]
+
+/-- Ordinary definable-closure exchange in a model of an o-minimal
+theory, as stated in van den Dries and Lewenberg, §3.2. -/
+@[expose] def HasDefinableClosureExchange (L : Language.{u,v}) (K : Type*) [L.Structure K] : Prop :=
+  ∀ (A : Set K) (r q : K), ¬ A.Definable₁ L {q} →
+    (insert r A).Definable₁ L {q} → (insert q A).Definable₁ L {r}
 
 /-- In a universal theory with QE, a point uniquely defined over a
 nonempty parameter tuple is the value of a term over that tuple. -/
@@ -48,6 +55,67 @@ theorem exists_term_of_uniquely_definable {T : L.Theory} [T.IsUniversal] [K ⊨ 
   let pick (i : Set.range p) : V := i.property.choose
   have hp : p ∘ pick = Subtype.val := funext (fun i => i.property.choose_spec)
   exact ⟨t.relabel pick, by rw [Term.realize_relabel, hp]; exact ht⟩
+
+/-- In a universal theory with QE, term closure of a nonempty parameter set
+is the usual definable closure, expressed as definability of singletons. -/
+theorem mem_termClosure_iff_definable_singleton
+    {T : L.Theory} [T.IsUniversal] [K ⊨ T] [Nonempty K]
+    (hQE : EliminatesQuantifiers T) (A : Set K) [Nonempty A] (a : K) :
+    a ∈ Substructure.closure L A ↔ A.Definable₁ L {a} := by
+  change a ∈ (Substructure.closure L A : Set K) ↔ A.Definable₁ L {a}
+  rw [Substructure.coe_closure_eq_range_term_realize, Set.Definable₁,
+    Set.definable_iff_exists_formula_sum]
+  constructor
+  · rintro ⟨t, ht⟩
+    refine ⟨(Term.var (Sum.inr 0)).equal (t.relabel Sum.inl), ?_⟩
+    ext x
+    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, Formula.realize_equal,
+      Term.realize_var, Sum.elim_inr, Term.realize_relabel]
+    rw [show Sum.elim Subtype.val x ∘ Sum.inl = Subtype.val from rfl, ht]
+  · rintro ⟨φ, hφ⟩
+    let f : A ⊕ Fin 1 → A ⊕ Unit := Sum.map id (fun _ => ())
+    refine exists_term_of_uniquely_definable hQE Subtype.val a (φ.relabel f) ?_
+    intro x
+    rw [Formula.realize_relabel, show Sum.elim Subtype.val (fun _ => x) ∘ f =
+        Sum.elim Subtype.val (fun _ => x) from funext (fun i => by cases i <;> rfl)]
+    exact (Set.ext_iff.mp hφ (fun _ => x)).symm
+
+/-- Transfer ordinary definable-closure exchange to term closure over
+a language substructure. -/
+theorem termClosure_exchange_of_definableClosure_exchange
+    {T : L.Theory} [T.IsUniversal] [K ⊨ T] [Nonempty K]
+    (hQE : EliminatesQuantifiers T)
+    (exchange : ∀ (A : Set K) (r q : K), ¬ A.Definable₁ L {q} →
+      (insert r A).Definable₁ L {q} → (insert q A).Definable₁ L {r})
+    (D : L.Substructure K) [Nonempty D] (r q : K) (fresh : q ∉ D)
+    (hq : q ∈ Substructure.closure L (insert r (D : Set K))) :
+    r ∈ Substructure.closure L (insert q (D : Set K)) := by
+  let A := (D : Set K)
+  let : Nonempty (insert r A : Set K) := ⟨⟨r, Set.mem_insert _ _⟩⟩
+  let : Nonempty (insert q A : Set K) := ⟨⟨q, Set.mem_insert _ _⟩⟩
+  apply (mem_termClosure_iff_definable_singleton hQE (insert q A) r).mpr
+  apply exchange A r q _ ((mem_termClosure_iff_definable_singleton hQE (insert r A) q).mp hq)
+  intro h
+  apply fresh
+  simpa only [A, Substructure.closure_eq] using
+    (mem_termClosure_iff_definable_singleton hQE A q).mpr h
+
+/-- Exchange with arbitrary parameters follows by first taking the
+closure of the old parameters. A closed term makes that closure nonempty. -/
+theorem termClosure_exchange
+    {T : L.Theory} [T.IsUniversal] [K ⊨ T] [Nonempty K]
+    (hQE : EliminatesQuantifiers T) (constant : L.Term Empty)
+    (exchange : HasDefinableClosureExchange L K)
+    (A : Set K) (r q : K) (hq : q ∈ Substructure.closure L (insert r A))
+    (fresh : q ∉ Substructure.closure L A) : r ∈ Substructure.closure L (insert q A) := by
+  let D := Substructure.closure L A
+  let : Nonempty D := ⟨⟨constant.realize Empty.elim,
+    constant.realize_mem (S := D) Empty.elim (fun i => i.elim)⟩⟩
+  have equal (x : K) : Substructure.closure L (insert x (D : Set K)) =
+      Substructure.closure L (insert x A) := by
+    rw [Substructure.closure_insert, Substructure.closure_eq, Substructure.closure_insert]
+  rw [← equal q]
+  exact termClosure_exchange_of_definableClosure_exchange hQE exchange D r q fresh ((equal r).symm ▸ hq)
 
 /-- A nonloop generates a rank-at-most-one extension over the base. -/
 theorem matroid_closure_singleton_of_rank_le_one (B : Matroid K) (hrank : B.eRk B.E ≤ 1)

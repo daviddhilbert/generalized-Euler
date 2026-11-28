@@ -32,8 +32,7 @@ theorem unary_graph_preparation
     (sat : RealizesFinitelySatisfiableTypes M (CenterTestVariables S.carrier (I ⊕ J))
       (CenterTestAssignments S.carrier (I ⊕ J)))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x - c.val) = rv O (y - c.val)) →
-      ∃ e : SortedIsomorphism M M, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType M (S.carrier .vf) x y)
     (G : Set ((K × (I → RV0 O)) × (J → RV0 O)))
     (hG : SortedDefinableOver M S.carrier
       {a : ∀ s, MixedVariables 1 (I ⊕ J) s → CanonicalSort O s |

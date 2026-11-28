@@ -27,13 +27,21 @@ def residueDegree (k : ℕ) : AddSubmonoid R where
 theorem residueDegree_class {k} (U : RVObject M S k) (hu : U.IsResidue M S v) : residueClass U hu∈residueDegree v k :=
   polynomialMeasure_X _ _ (residue_homogeneous M S v) (RingHom.id R) ⟨⟨k,U⟩,hu⟩
 
+theorem residueDegree_mul {k l : ℕ} {x y : R} (hx : x ∈ residueDegree v k)
+    (hy : y ∈ residueDegree v l) : x*y ∈ residueDegree v (k+l) := by
+  change polynomialMeasure _ _ _ _ x = C x * X^k at hx
+  change polynomialMeasure _ _ _ _ y = C y * X^l at hy
+  change polynomialMeasure _ _ _ _ (x*y) = _
+  rw [map_mul,hx,hy,map_mul,pow_add]
+  ac_rfl
+
 theorem residueDegree_power (p : R) (hp : p ∈ residueDegree v 1) (k : ℕ) : p^k ∈ residueDegree v k := by
   change polynomialMeasure _ _ _ _ p = C p * X^1 at hp
   change polynomialMeasure _ _ _ _ (p^k) = _
   rw [map_pow,hp,pow_one,mul_pow,map_pow]
 
-/-- The external o-minimal classification in each positive semigroup.
-The degree bound includes the empty class. -/
+/-- The classification in each positive residue semigroup. The degree
+bound includes the empty class. -/
 structure ResidueEulerClassification (ordinary : R →+* ℤ) where
   classify : ∀ k, residueDegree v k →+ ResidueClass
   injective : ∀ k, Function.Injective (classify k)
@@ -80,8 +88,14 @@ theorem group_class {k} (x : residueDegree v k) : of R x.val = (ordinary x.val :
   rw [← sub,Int.cast_sub,Int.cast_natCast,Int.cast_natCast]
   linear_combination eq
 
-include hp one in
-theorem polynomial_bijective (point : polynomialMeasure _ _ (residue_homogeneous M S v) ordinary p = X) :
+end ResidueEulerClassification
+
+/-- A graded Euler map is an isomorphism when each actual residue
+object has its Euler weight times the point generator in its degree. -/
+theorem residuePolynomial_bijective_of_generators (ordinary : R →+* ℤ) (p : R)
+    (point : polynomialMeasure _ _ (residue_homogeneous M S v) ordinary p = X)
+    (generators : ∀ {k} (U : RVObject M S k) (hu : U.IsResidue M S v),
+      of R (residueClass U hu) = (ordinary (residueClass U hu) : SemiringGroupification.Ring R) * (of R p)^k) :
     Function.Bijective (GradedEuler.residue M S v ordinary) := by
   let f := GradedEuler.residue M S v ordinary
   let back := eval₂RingHom (Int.castRingHom (SemiringGroupification.Ring R)) (of R p)
@@ -103,13 +117,24 @@ theorem polynomial_bijective (point : polynomialMeasure _ _ (residue_homogeneous
           rw [show f (of R (residueClass U hu)) = _ from GradedEuler.residue_class M S v ordinary U hu]
           rw [map_mul,map_pow]
           simp only [back,coe_eval₂RingHom,eval₂_C,eval₂_X,Int.coe_castRingHom]
-          exact (c.group_class p hp one ⟨_,residueDegree_class v U hu⟩).symm.trans rfl
+          exact (generators U hu).symm.trans rfl
       apply RingHom.ext; intro x
       obtain ⟨t,rfl⟩ := (ringConGen (residueRelation M S v)).mk'_surjective x
       exact DFunLike.congr_fun eq t
     exact fun x => DFunLike.congr_fun identity x
   exact ⟨fun x y eq => (DFunLike.congr_fun left x).symm.trans ((congrArg back eq).trans (DFunLike.congr_fun left y)),
     fun z => ⟨back z,DFunLike.congr_fun right z⟩⟩
+
+namespace ResidueEulerClassification
+
+variable {v} {ordinary : ResidueSemiring M S v →+* ℤ} (c : ResidueEulerClassification v ordinary)
+  (p : ResidueSemiring M S v) (hp : p∈residueDegree v 1) (one : ordinary p=1)
+
+include c hp one in
+theorem polynomial_bijective (point : polynomialMeasure _ _ (residue_homogeneous M S v) ordinary p = X) :
+    Function.Bijective (GradedEuler.residue M S v ordinary) :=
+  residuePolynomial_bijective_of_generators v ordinary p point
+    (fun U hu => c.group_class p hp one ⟨_,residueDegree_class v U hu⟩)
 
 end ResidueEulerClassification
 end GeneralizedEuler.Section4

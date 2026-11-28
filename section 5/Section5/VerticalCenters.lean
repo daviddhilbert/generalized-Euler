@@ -85,8 +85,7 @@ theorem finite_vertical_centers
     (immediate : ∀ (y : Fin n → K) (x x' : K),
       let B := SortedStructure.termGenerated 𝓜 (centerAssignment O hO power S y)
       (∀ c : B.carrier .vf, rv O (x - c.val) = rv O (x' - c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = x' ∧
-        (∀ c ∈ B.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType 𝓜 (B.carrier .vf) x x')
     (A : Set (K × ((Fin n → K) × (I → RV0 O))))
     (hA : SortedDefinableOver 𝓜 S.carrier {a : ∀ s, VerticalVariables n I s → CanonicalSort O s |
       (a .vf (.inl ()), a .vf ∘ Sum.inr, a .rv) ∈ A}) :
@@ -167,27 +166,18 @@ theorem finite_vertical_centers
       obtain ⟨t, ht'⟩ := c.property
       rw [← ht']
       exact (eval_test y x x' ξ t).1 (hv ▸ ht t)
-    obtain ⟨e, he, hfixed, hrv⟩ := immediate y x x' hmatch
+    have same : SameUnaryType 𝓜 (B.carrier .vf) x x' := immediate y x x' hmatch
     let a := oneAssign O x y ξ
     let a' := oneAssign O x' y ξ
     let va (s : TCsort) := Sum.elim (Subtype.val : S.carrier s → CanonicalSort O s) (a s)
     let va' (s : TCsort) := Sum.elim (Subtype.val : S.carrier s → CanonicalSort O s) (a' s)
-    have ha : e.toSortedEmbedding.mapAssignment va = va' := by
-      funext s i
-      rw [SortedEmbedding.mapAssignment_apply]
-      cases s with
-      | vf =>
-        rcases i with c | (i | j)
-        · exact hfixed c ⟨.var (.inl c), rfl⟩
-        · exact he
-        · exact hfixed (y j) ⟨.var (.inr j), rfl⟩
-      | rv =>
-        rcases i with c | i
-        · exact hrv c
-        · exact hrv (ξ i)
+    have truth := same φ va va' (fun i => match i with
+      | .inl c => Or.inr ⟨rfl, ⟨.var (.inl c), rfl⟩⟩
+      | .inr (.inl _) => Or.inl ⟨rfl, rfl⟩
+      | .inr (.inr j) => Or.inr ⟨rfl, ⟨.var (.inr j), rfl⟩⟩) rfl
     intro hb
     apply (eval_bad y x x' ξ).1 (hv ▸ hb)
-    exact (hφ a).trans (((e.realize_iff φ va).symm.trans (ha ▸ Iff.rfl)).trans (hφ a').symm)
+    exact (hφ a).trans (truth.trans (hφ a').symm)
   obtain ⟨C, hC⟩ := finite_tests 𝓜 V W sat bad test all_tests
   refine ⟨C, fun y x x' ξ ht => ?_⟩
   have good : pairAssign O hO power S x x' y ξ ∈ W := by

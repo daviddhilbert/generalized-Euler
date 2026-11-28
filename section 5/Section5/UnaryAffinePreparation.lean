@@ -29,6 +29,32 @@ local notation "𝓜" => canonicalStructure (L := L) O hO power
 @[expose] def affineData (code : K → RV0 O) (d : K → K) (x : K) : Bool → RV0 O :=
   fun b => if b then rv O (d x) else code x
 
+omit [IsStrictOrderedRing K] in
+/-- A nontrivial convex piece on which the branch and derivative tag
+are constant has one RV slope, provided the function is injective there. -/
+theorem unary_affine_of_constant_data (A C : Set K) (f d : K → K) (code : K → RV0 O)
+    (inside : C ⊆ A) (conv : C.OrdConnected) (nontrivial : C.Nontrivial) (inj : Set.InjOn f C)
+    (x : K) (tags : ∀ y ∈ C, affineData O code d y = affineData O code d x)
+    (mvt : ∀ a ∈ A, ∀ b ∈ A, code a = code b → a ≠ b →
+      ∃ c ∈ Set.uIcc a b, f a - f b = d c * (a - b)) :
+    ∃ t : RV O, (t : RV0 O) = rv O (d x) ∧ RVAffineOn O C f t := by
+  have derivative (a : K) (ha : a ∈ C) : rv O (d a) = rv O (d x) :=
+    congrFun (tags a ha) true
+  have mean (a : K) (ha : a ∈ C) (b : K) (hb : b ∈ C) (hn : a ≠ b) :
+      ∃ c ∈ C, f a - f b = d c * (a - b) := by
+    have same : code a = code b := congrFun ((tags a ha).trans (tags b hb).symm) false
+    obtain ⟨c, hc, he⟩ := mvt a (inside ha) b (inside hb) same hn
+    exact ⟨c, conv.uIcc_subset ha hb hc, he⟩
+  obtain ⟨a, ha, b, hb, hn⟩ := nontrivial
+  obtain ⟨c, hc, he⟩ := mean a ha b hb hn
+  have dc : d c ≠ 0 := by
+    intro h
+    rw [h, zero_mul] at he
+    exact hn (inj ha hb (sub_eq_zero.mp he))
+  have dt : rv O (d x) ≠ 0 := (derivative c hc) ▸ (rv_eq_zero_iff O).not.mpr dc
+  obtain ⟨t, ht⟩ := WithZero.ne_zero_iff_exists.mp dt
+  exact ⟨t, ht, rvAffine_of_mean_value O (fun y hy => (derivative y hy).trans ht.symm) mean⟩
+
 /-- The derivative is constant only in leading term. An equal branch tag
 allows the mean-value equality, and order-convexity keeps its witness on
 the same disc where the leading term has been prepared. -/
@@ -40,8 +66,7 @@ theorem unary_affine_on_injective_prepared_fibers
       (CenterTestVariables S.carrier (Empty ⊕ Bool))
       (CenterTestAssignments S.carrier (Empty ⊕ Bool)))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x - c.val) = rv O (y - c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType 𝓜 (S.carrier .vf) x y)
     (A : Set K) (f d : K → K) (code : K → RV0 O)
     (dataDef : SortedDefinableOver 𝓜 S.carrier
       {w : SortedAssignment (CanonicalSort O) (MixedVariables 1 (Empty ⊕ Bool)) |
@@ -102,22 +127,7 @@ theorem unary_affine_on_injective_prepared_fibers
       change (P.label ⁻¹' {P.label x}).OrdConnected
       rw [P.label_fiber_eq_openDisc x nonzero]
       exact valuativeDisc_ordConnected O hO x _ (fun _ _ h₁ h₂ => h₁.trans_lt h₂)
-    have hDerivative (a : K) (ha : a ∈ C) : rv O (d a) = rv O (d x) :=
-      congrFun (tags a ha) true
-    have hMvt (a : K) (ha : a ∈ C) (b : K) (hb : b ∈ C) (hn : a ≠ b) :
-        ∃ c ∈ C, f a - f b = d c * (a - b) := by
-      have hcode : code a = code b := congrFun ((tags a ha).trans (tags b hb).symm) false
-      obtain ⟨c,hc,he⟩ := mvt a (inside ha) b (inside hb) hcode hn
-      exact ⟨c,hOrd.uIcc_subset ha hb hc,he⟩
-    obtain ⟨a,ha,b,hb,hn⟩ := hC
-    obtain ⟨c,hc,he⟩ := hMvt a ha b hb hn
-    have dc : d c ≠ 0 := by
-      intro h
-      rw [h,zero_mul] at he
-      exact hn (inj ha hb (sub_eq_zero.mp he))
-    have dt : rv O (d x) ≠ 0 := (hDerivative c hc) ▸ (rv_eq_zero_iff O).not.mpr dc
-    obtain ⟨t,ht⟩ := WithZero.ne_zero_iff_exists.mp dt
-    exact ⟨t,ht,rvAffine_of_mean_value O (fun y hy => (hDerivative y hy).trans ht.symm) hMvt⟩
+    exact unary_affine_of_constant_data O A C f d code inside hOrd hC inj x tags mvt
 
 theorem unary_affine_after_preparation
     (minusOne : L.Term Empty) (hm : minusOne.realize (Empty.elim : Empty → K) = -1)
@@ -127,8 +137,7 @@ theorem unary_affine_after_preparation
       (CenterTestVariables S.carrier (Empty ⊕ Bool))
       (CenterTestAssignments S.carrier (Empty ⊕ Bool)))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x - c.val) = rv O (y - c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType 𝓜 (S.carrier .vf) x y)
     (A : Set K) (f d : K → K) (code : K → RV0 O) (inj : Set.InjOn f A)
     (dataDef : SortedDefinableOver 𝓜 S.carrier
       {w : SortedAssignment (CanonicalSort O) (MixedVariables 1 (Empty ⊕ Bool)) |

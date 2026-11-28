@@ -68,8 +68,7 @@ theorem unary_offset_finite_range
     (sat : RealizesFinitelySatisfiableTypes 𝓜 (CenterTestVariables S.carrier (Fin 1 ⊕ I))
       (CenterTestAssignments S.carrier (Fin 1 ⊕ I)))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-      ∃ a : SortedIsomorphism 𝓜 𝓜, a.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, a.toEmbedding .vf c = c) ∧ ∀ t, a.toEmbedding .rv t = t)
+      SameUnaryType 𝓜 (S.carrier .vf) x y)
     {eps : K} (he : eps ≠ 0) (small : O.valuation eps < 1)
     (T : RelativeTranslation O (id : (I → RV0 O) → (I → RV0 O)))
     (defT : UnaryOffsetDefinable O hO power S T) :

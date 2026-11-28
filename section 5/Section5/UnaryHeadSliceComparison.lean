@@ -90,8 +90,7 @@ theorem unary_head_slice_classes_common_blowup (p : SortedAssignment Z Q)
         (CenterTestAssignments T.carrier I))
     (immediate : let T := (𝓜).termGenerated (namedTuple S p)
       ∀ x y : K, (∀ c : T.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-        ∃ a : SortedIsomorphism 𝓜 𝓜, a.toEmbedding .vf x = y ∧
-          (∀ c ∈ T.carrier .vf, a.toEmbedding .vf c = c) ∧ ∀ t, a.toEmbedding .rv t = t)
+        SameUnaryType 𝓜 (T.carrier .vf) x y)
     (charts : let T := (𝓜).termGenerated (namedTuple S p)
       ∀ f : H.unarySlice (p .rv) ≃ J.unarySlice (p .rv), UnaryMixedGraphDefinable O hO power T f →
         ∃ (I : Type) (_ : Finite I), Nonempty (UnaryChartPartition O hO power T f I))

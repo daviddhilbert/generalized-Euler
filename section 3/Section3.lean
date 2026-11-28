@@ -1,5 +1,19 @@
 module
 
+public import Section3.CanonicalImmediatePolydiscs
+public import Section3.CanonicalDiscParameters
+public import Section3.CanonicalSmallParameters
+public import Section3.CanonicalContraction
+public import Section3.CanonicalOrientation
+public import Section3.CanonicalDifferentialPolynomial
+public import Section3.DefinableRegularity
+public import Section3.DefinableJetValueCharts
+public import Section3.UnaryResidueContraction
+public import Section3.UnaryOpenRefinement
+
+public import Section3.AtomicUnaryComparison
+public import Section3.NamedDiscFormComparison
+
 public import Section3.DiscMaps
 public import Section3.Contraction
 public import Section3.AffineSlopes
@@ -49,6 +63,7 @@ public import Section3.DiscAtomicSlices
 public import Section3.PiecewiseFunctions
 public import Section3.AtomicPolydiscImage
 public import Section3.RVBoundaryTheorem
+public import Section3.CanonicalBoundary
 public import Section3.DefinableContraction
 public import Section3.ReducedJets
 public import Section3.DiscRayQuotient
@@ -82,5 +97,7 @@ public import Section3.IteratedRV
 public import Section3.SmoothDomain
 public import Section3.MixedPartitions
 public import Section3.AtomicFormTheorem
+public import Section3.AtomicFieldSymmetries
+public import Section3.RepresentativeHomogeneity
 public import Section3.CollapsedResidueBranch
 public import Section3.RepresentedGerms

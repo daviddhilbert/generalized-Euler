@@ -40,8 +40,8 @@ theorem mixedVFDimensionInvariant_of_rank
   obtain ⟨f,defF⟩ := iso
   let g : MixedGraphIso 𝓜 S A B := ⟨f,defF⟩
   letI := valuedStructureOfSorted 𝓜 ∅
-  have ab := output_field_closure_of_immediate_movers A B f defF (fun a => recovery.move n (a.val .vf))
-  have ba := output_field_closure_of_immediate_movers B A g.symm.equiv g.symm.definable
+  have ab := output_field_closure_of_unary_types A B f defF (fun a => recovery.move n (a.val .vf))
+  have ba := output_field_closure_of_unary_types B A g.symm.equiv g.symm.definable
     (fun b => recovery.move d (b.val .vf))
   have rankEq (a : A) : rank (Set.range (a.val .vf)) = rank (Set.range ((f a).val .vf)) := by
     apply sameRank

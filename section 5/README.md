@@ -13,6 +13,7 @@ Run `lake build` in this folder and import `Section5`. The package uses the same
 | 5.14 | `FieldScissors` defines the positive VF scissor semiring from Section 4's filtered VF objects. `LiftClassHom` checks the lift respects all scissor relations. `CanonicalObjectLift` gives the isomorphism-lifting input from saturation and the label lifts. `FieldClassPreparation` proves surjectivity under the fixed-base preparation hypotheses by cutting into padded graded lifts. |
 | 5.15 | `UnaryAffinePreparation` prepares the field-branch tag and the derivative's leading term together, assuming a definable tag graph and the branchwise mean-value theorem. Every prepared nonpoint fiber has the asserted RV slope. The field graph and pullback presentation use the original base. |
 | 5.16–5.25 | `PositioningDistance` and `BalancedCells` prove the product and balanced fiber formulas, including the graph case. `UnaryRecoveryExchange` derives output field closure from immediate movers and supplies recovery terms using field exchange. `UnaryRecoveryPartition` selects those terms and an output coordinate on a finite definable partition. `UnaryFactorizationStep` constructs the first factor and a remainder fixing the selected output coordinate, and `DefinableOutputCoordinate` checks the graph of the first factor. `RelativeUnaryShears` exchanges coordinates by three relatively unary maps, whose fixed-base graphs are verified in `DefinableUnaryShears`. Recovery and the finite partition can be restricted to the coordinates that still move. `UnaryFactorizationInduction` proves the factorization with finite definable cuts by induction on the remaining coordinates. `DefinableCellTranslations` realizes both product forms of a balanced cell by fixed-base relatively unary maps. `BalancedContractionClasses` identifies the classes of the paradigm factors, including zero, and compares the product label classes after mutual contraction of the unary factors. `VerticalPositioning` records the original label graph, the positioning function, and its full translated fibers. `PositioningBranchSchemes` uniformly selects constant or injective partitions from local data, with local monotone partitions supplying the schemes in `MonotonePositioningSchemes`. `AffinePositioningTests` checks RV-affineness at a named slope, and `AffineCellLeaves` obtains point or affine disc leaves from the Section 3 disc charts and branchwise mean-value hypothesis, and `PositionedCellClassification` determines the product or balanced shape after an affine disc chart. For named balanced cells, `BalancedCellRuns` constructs both orders of actual head contractions and proves equality of their graded terminal classes, including the zero paradigm. `ProductTerminalClasses` identifies the terminal class of an independent product with the product of the two unary classes and shows the orders commute, including point factors. `RecordedFieldLabels` appends an RV label without moving any field coordinate. `RecordedHeadHistories` uses it to obtain the full positioned fibers over the retained field tuple and RV history. `PositionedHeadFamilies` gives the positioning graph and records the original RV polydisc coordinates. `PositioningLeafConditions` gives first-order tests for point, constant-disc, and affine-disc leaves. `PositioningChartLeaves` prepares all named branches and their slope data together. `LocalPositioningLeafSchemes` turns the prepared leaves into schemes, and `PositioningLeafSchemes` makes a finite definable choice of valid schemes over the original base. |
+| 5.22 | `StandardHeadDegree` lifts a contraction run to a definable bijection retaining the old selected RV labels. Lemma 4.2 preserves finiteness over each old selected tuple. A terminal tag with `d` nonzero new labels gives an open field box in `d` coordinates. Thus the terminal class has degree at most the original VF dimension plus the head start. `FixedBaseProjectionIntegration.standardHeadDegree` supplies the bound over the original and generated bases. |
 | 5.27 | `ZeroBlowupObject` and `PositiveBlowupObject` give the two graded RV objects of an elementary blowup. The multiplier set and both structure maps are definable over the fixed base, and the finite deletion bound gives finite fibers in each degree. |
 | 5.29–5.33 | `PositiveRVClasses` represents every positive class by finitely many actual objects. `GradedFamilyIsomorphism` and `GradedClassCuts` extract a degree-preserving, fixed-base bijection from class equality and cut both families along its graph. `ElementaryClassSteps` identifies one step with the class formula for an actual elementary blowup plus its untouched part. `ClassBlowupDiamond` proves the diamond and exact complementary lengths on these classes. `GradedBlowupCongruence` proves the semiring congruence and identifies its generator as the degree-one point blowup. |
 | 5.34–5.35 | `FocusDeletionFiniteness` derives the deletion bound from relative finiteness of the focus image. `FocusTranslationImage` identifies the two strata of a full focus translation with the elementary blowup lifts. `PartialFocusBlowup` proves the image formula and scissor relation for a proper definable locus, retaining its complement. `DefinableElementaryLift` gives a fixed-base definable bijection for injective retained projection. `FiniteProjectionElementaryLift` partitions and glues the bijections for finite-to-one retained projections using saturation and generated-base elementarity. `ElementaryLiftStrata` includes zero padding for the lower degree. |
@@ -21,7 +22,111 @@ Run `lake build` in this folder and import `Section5`. The package uses the same
 | 5.39, cuts | `FieldPartitionLabels` records a finite definable field partition as RV labels. `FieldCutAnnotations` gives the field-fixed isomorphisms for the full family and its cuts. `ContractionCutClasses` follows those labels through an actual run and proves the terminal class is additive. `ContractionValues` proves independence from preparation and invariance under field-fixed and relatively unary bijections, with the two-coordinate exchange used for the latter. |
 | 5.39, elementary relation | `BlowupLiftClass` proves equality of the actual VF scissor classes across elementary blowups under the fixed-base lift hypotheses. It checks the degree-one point relation and gives the induced quotient lift. `IdentityContractionRuns` records the original leading terms and RV tags in every arity. `PaddedLiftIdentityClass` uses this run to recover the original RV class from any padded lift, including degree zero. `MixedContractionValues` follows the finite cuts and unary arrows of any piecewise unary factorization. `FixedBaseContractionInvariance` applies this to a definable bijection, and `PaddedLiftKernel` recovers common blowups from isomorphic lifts in arbitrary degrees. `FieldScissorRealization` recovers a tagged mixed bijection from equality of positive VF classes. `TaggedContractionValues` refines the tagged pieces by its graph, and `PositiveLiftKernel` proves the converse geometric kernel criterion for arbitrary positive sums. |
 | 5.40, quotient algebra | `GroupifiedBlowupQuotient` identifies the groupification of the common-blowup quotient with the Grothendieck ring modulo the elementary principal ideal using the two universal properties. `IntegrationIsomorphism` supplies the positive semiring isomorphism and its inverse on lifts, and identifies the groupified VF ring with the quotient by the elementary ideal. |
-| 5.41, quotient characters | `BlowupEulerQuotient` identifies the multiplier object with the sharp of the signed lower ray and transfers the integer character classification from Section 4 to the groupified common-blowup quotient. |
+| 5.41, quotient characters | `BlowupEulerQuotient` identifies the multiplier object with the sharp of the signed lower ray and transfers the Euler maps to the groupified common-blowup quotient. `CanonicalTensorPresentation` constructs the residue Euler map and its graded isomorphism using ordinary residue-field classification. It builds the bounded value Euler map by truncation and transports both value maps through the sign strata. |
 | 5.36 and 5.42, uniform graphs | `GeneratedParameterSchemes` replaces constants in a generated base by terms over the original base and the parameter variables. `DefinableBijectionSchemes` and `DefinableFiberBounds` check bijectivity and finite-fiber bounds over that base. `UniformGeneratedBijections` glues fiber bijections over the generated bases to a fixed-base bijection of the total spaces. `RelativeRVLiftChoice` chooses lift schemes of varying arities and degrees on a finite definable partition from pointwise homogeneous lift presentations. `UniformGradedLiftPresentations` selects graded presentations for mixed fibers over generated bases. `RelativeFiberClasses` realizes their RV objects and proves the equality of VF classes fiber by fiber. `GradedLiftTotalBijections` and `RelativeTotalClasses` verify the parameter-preserving bijections and total VF class equality. `RelativeFubiniClasses` compares the total VF class for arbitrary retained coordinate tuples and transports each fiber class along the integration equivalence when available. `RelativeMixedIsoSchemes` names tagged graphs and their source and target cuts. `UniformRelativeMixedIsomorphisms` chooses such matrices on a finite definable partition. `RelativeRVFunctions` compares total lifts of pointwise equal representatives, and `RelativePositiveIntegration` descends positive integration to the quotient of relative functions. `RelativeIntegralAddition` gives its additive monoid structure and additive integral. `InnerIntegralFiberClasses` identifies the fibers of the inner-integral representative, and `PositiveFubini` verifies that the iterated positive integrals agree for arbitrary retained coordinate tuples. |
 
-The integration equivalences take the fixed-base preparation, fieldwise comparison, chart and recovery hypotheses stated in the corresponding modules. `FixedBaseIntegrationInputs` obtains the two-coordinate exchange and elementary relation from the fixed-base chart and lifting hypotheses. `FilteredPositiveIntegration` restricts the positive isomorphism to each dimension bound under mixed VF dimension invariance, using the full dimension of nonempty lifts. `FieldEulerCharacters` transports the two integer characters to the VF ring. `MixedVFRankComparison` derives the mixed dimension invariance from the fixed-base projection-rank theorem. `ProjectionLiftCovers` constructs the inner-integral covers from the preparations over the generated bases. `RelativeFunctionModule` supplies the constant-coefficient semimodule structure, and `RelativeLinearIntegral` proves linearity via the product of the total lifts.
+`SaturatedFixedBase` realizes the finite mixed types used in preparation from
+one-point field saturation. For a generated base, it substitutes terms in the
+original names and the finite generating tuple. `CanonicalPreparation` uses
+these realizations and the Section 2 immediate movers to construct head
+preparation and the graded projection covers, including their generated-base
+instances. Corollary 2.17 supplies elementarity after adjoining a field tuple
+to the original VF-generated base of Hypothesis 5.11. The degree-one blowup
+uses the explicit field focus `1`.
+
+`canonical_liftsRVIsomorphisms` uses this elementarity, the boundary estimate
+of Lemma 3.26, weak o-minimality and the ordinary residue closure law in the
+lifting induction. Section 2 supplies relative term closure and exchange.
+`LabelRank` obtains a tuple of full rank in each open projection using
+saturation and the nowhere dense lemma. The rank upper bound uses the cited
+fixed-base injective coordinate cells.
+
+The mean and intermediate value properties on the same finite definable
+field branches give the positioning leaves and the mixed unary chart
+partitions. `UnaryDiscPartitionBridge` makes the bad-disc condition first
+order and finds one finite set of base centers for all RV labels.
+`PositioningChartHypotheses` constructs the RV derivative graph from the
+ordered-field derivative formula, then proves the required disc images
+using the immediate movers. Sorted QE gives the pure field candidates over
+each fixed base. The Holly components and the ordinary smooth monotone
+partitions refine their agreement sets into the required branches.
+`canonical_positioning_charts` uses this construction with saturation at
+the original base and after naming RV labels. The unary contraction proof
+uses those charts. `PositiveFubini` uses the integration equivalence over
+the original base and the bases generated by the retained tuples.
+`RelativeFunctionFubini` defines the pushforward on the quotient of
+relative functions. A uniform fiberwise bijection preserves every
+original field coordinate, which proves representative independence
+after restriction to any retained tuple. The outer integral is the
+original integral for each selection of coordinates. This includes
+empty summands and integrating all coordinates.
+`FixedBaseProjectionIntegration.filtered` gives the filtered
+equivalence of Theorem 5.40 using the ordinary ordered-sort rank theorem.
+Lean computes the rank over the original field parameters even after
+naming the RV coordinates of a fiber. The same calculation gives
+the least field arity of Lemma 2.26.
+`CanonicalTensorPresentation` derives the fixed-base point property,
+value section, both saturation properties, sharp definitions, and
+morphism lifts used by Proposition 4.21 and the Euler comparison.
+`canonical_fixed_base_integration_and_euler` applies this comparison
+to the original base and to each base generated by a finite field
+tuple in the same elementary extension.
+`canonical_fixed_base_integration` uses the construction for Lemma 2.20
+to obtain a canonical elementary extension saturated above the fixed
+base's cardinal bound. It
+constructs both equivalences in that extension, over the image of the
+original base. It recovers the interpreted theory
+using Section 2, obtains elementarity over the generated field bases,
+builds the RV lifts and unary contraction comparisons there, and supplies
+both graded projection covers to the positive Fubini identity at each
+base. The proof derives the signed RV order properties, density of the
+value group, and the residue-field operations from the canonical model.
+It gets the translate detector from Tyne's two properties and gets unary
+weak o-minimality from the Boolean description of unary VF sets and the
+existing Holly decomposition. The pure smooth partition gives continuity
+cells. Section 3 constructs the critical families, using saturation and
+`uniform_finite_fiber_bound` for the uniform cardinal bound.
+
+### Literature inputs to the canonical theorem
+
+| Lean input | Mathematical assertion and source |
+| --- | --- |
+| `hQE`, `T.IsUniversal` | The pure theory has a definitional expansion, obtained by naming parameter-free definable functions, with quantifier elimination and a universal axiomatization. [Van den Dries–Lewenberg, §§2.3–2.4](https://doi.org/10.2307/2275510) |
+| `presentation`, `only` | The order and the total continuous definable functions give the intermediate language. The universal presentation adds function symbols by definition. See the manuscript's Remark 2.3, which credits van den Dries and uses the expansion in §§2.3–2.4 of van den Dries–Lewenberg. |
+| `U`, `axioms`, `pair`, `hQEv` | The standard presentation of the proper `T`-convex theory and its relative quantifier elimination. In the universal field language, the convex-subring axioms and closure under the parameter-free continuous functions are universal. The properness sentence says that some field element lies outside the ring. [Van den Dries–Lewenberg, §§2–3, including Theorem 3.10](https://doi.org/10.2307/2275510) |
+| `residueModel`, `pullback` | The canonical ordered `T`-structure on a residue field, its maximal elementary sections, and reduction of continuous parameter-free definable functions. The pullback version applies to a valuation ring restricted to an elementary field submodel, including a trivial restriction. [Van den Dries–Lewenberg, §2, especially Theorems 2.12 and 2.15, Remark 2.16, and Proposition 2.20](https://doi.org/10.2307/2275510) |
+| `exchange` | Exchange for ordinary definable closure in every model of `T`. [Van den Dries–Lewenberg, §3.2](https://doi.org/10.2307/2275510) |
+| `powers` | The named definable positive powers for the field of exponents, their scalar laws, and continuity in all models of `T`. [Van den Dries, §§3.1–3.2](https://doi.org/10.2307/2275729) |
+| `wilkie` | The sum of relative residue rank and relative value dimension is at most one in a one-generator extension, including the trivially valued old field. [Van den Dries, Corollary 5.6 and Remark 5.7](https://doi.org/10.2307/2275729) |
+| `tyne` | The valuation property and the residue property for one-generator extensions of proper power-bounded `T`-convex pairs. The first gives a translate of new value when the value group grows. The second gives an affine expression of new residue when the residue field grows. James Tyne, *T-Levels and T-Convexity* (2003), Theorems 12.10 and 13.4. |
+| `induced`, `residueTame` | The induced residue structure is the ordinary `T`-structure, allowing ambient parameters as in Convention 2.1. An ordinary definable residue set with empty interior is nowhere dense, by invariance of dimension under closure. [Van den Dries, Theorem A](https://doi.org/10.2307/2275729), [*Tame Topology and O-minimal Structures*, Chapter 4 (1.1) and (1.8)](https://doi.org/10.1017/CBO9780511525919) |
+| `HasAmbientRVCellDecomposition` | Ambient RV cell decomposition with injective coordinate projections onto sets with interior. Lean uses elementarity to choose the parameters of an entire finite chart cover in the original or generated base. [Macpherson–Marker–Steinhorn, Theorem 4.11](https://doi.org/10.1090/S0002-9947-00-02633-7) |
+| `OrdinaryRVProjectionLaws` | Ordinary RV projection dimension takes maxima on finite definable unions and is invariant under definable bijections. Used for Lemma 4.2 and the degree bound in Definition 5.22. [Macpherson–Marker–Steinhorn, Corollary 4.4 and Theorem 4.7](https://doi.org/10.1090/S0002-9947-00-02633-7) |
+| `HasVFProjectionRankBySingletons` | The ordinary ordered-sort projection dimension equals the maximum algebraic rank in a model saturated over the parameters. The Lean statement uses singleton definability to test independence on the ordered field sort. It is used for the filtration and the least-arity result. [Macpherson–Marker–Steinhorn, Theorem 4.12](https://doi.org/10.1090/S0002-9947-00-02633-7) |
+| `holly` | The unary Boolean description by points, order rays, value equalities, and open balls. Lean then constructs the interval decomposition and proves its uniqueness. Tyne, discussion following Theorem 12.10, and [van den Dries, Proposition 7.6](https://doi.org/10.2307/2275729) |
+| `calculus` | A pure unary `T`-function has a fixed-base finite monotone partition with the differentiability, mean-value and intermediate-value conditions of `PureSmoothPartition`. [*Tame Topology and O-minimal Structures*, Chapter 3 (1.2), Chapter 6 §3, and Chapter 7 (2.3) and (3.2)](https://doi.org/10.1017/CBO9780511525919) |
+| `CanonicalEulerGeometry` | The unsigned value structure is an ordered vector space over the exponent field and its definable sets are semilinear over the given parameters. The ordinary Euler measure on this structure has the o-minimal projection rule and interval normalizations. On the residue field, the ordinary Euler measure and dimension classify definable sets and finite disjoint unions up to definable bijection. [Van den Dries, Theorem B](https://doi.org/10.2307/2275729), [*Tame Topology and O-minimal Structures*, Chapters 3–4 and (8.2.11)](https://doi.org/10.1017/CBO9780511525919) |
+
+The theorem is parametrized by the chosen o-minimal theory and its
+language. `CanonicalImmediateExtension` constructs the ambient extension
+at the successor of the chosen cardinal bound and recovers its canonical
+leading-term sort by Proposition 2.13. The Section 5 preparation uses agreement
+of unary formulas over field and RV parameters, obtained by combining the
+simple adjunction proof with sorted quantifier elimination. Field recovery
+uses saturation only over the small field base and the relevant point.
+
+The fixed base is small relative to the ambient field. Under Hypothesis
+5.11 every RV element of the base has a representative in its VF sort,
+and the valuation on that VF sort is nontrivial. Lean proves that this
+base and its extensions generated by finite VF tuples are elementary.
+Consequently, a nonempty definable set has a point in the base over which
+it is defined. This is used to choose representatives for RV lifts.
+
+`FilteredPositiveIntegration`
+restricts the positive isomorphism to each dimension bound under mixed VF
+dimension invariance, using the full dimension of nonempty lifts.
+`FieldEulerCharacters` transports the two integer characters to the VF ring.
+`MixedVFRankComparison` derives mixed dimension invariance from the fixed-base
+projection-rank theorem. `RelativeFunctionModule` supplies the
+constant-coefficient semimodule structure, and `RelativeLinearIntegral`
+proves linearity via the product of the total lifts.

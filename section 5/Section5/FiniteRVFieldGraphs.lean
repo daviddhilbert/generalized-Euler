@@ -29,8 +29,7 @@ theorem finite_definable_rv_field_image
     (sat : RealizesFinitelySatisfiableTypes 𝓜 (CenterTestVariables S.carrier I)
       (CenterTestAssignments S.carrier I))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-      ∃ a : SortedIsomorphism 𝓜 𝓜, a.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, a.toEmbedding .vf c = c) ∧ ∀ t, a.toEmbedding .rv t = t)
+      SameUnaryType 𝓜 (S.carrier .vf) x y)
     {eps : K} (he : eps ≠ 0) (small : O.valuation eps < 1)
     (f : (I → RV0 O) → K)
     (graph : SortedDefinableOver 𝓜 S.carrier

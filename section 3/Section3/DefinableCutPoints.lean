@@ -2,6 +2,7 @@ module
 
 public import Section3.FixedHolly
 public import Section3.CutDiscPoints
+public import Section3.ClosedDiscPoints
 public import Section2.ValuedFieldFormulas
 import all Section2.DiscCodes
 
@@ -99,5 +100,27 @@ theorem cut_point_of_holly_and_closed_points {F : OrderedFieldTerms (convexLangu
   · have dcl := definable_closed_parent O hF.toInterpretsFieldTerms hr (hop ▸ ed)
     exact transfer c r dcl (closed_parent_subset_of_proper_open O d hr (hop ▸ sub))
   · exact transfer c r (hcl ▸ ed) (hcl ▸ sub.subset)
+
+omit [DenselyOrdered O.ValueGroup] in
+/-- The fixed-base cut-point argument for an open disc. Outside the
+disc, all its points have the same translated leading terms. The
+immediate mover therefore preserves each unary predicate over the base. -/
+theorem openDisc_meets_base_of_sorted_cut {E : Type*} [L.Structure (Residue O)]
+    (power : E → RV0 O → RV0 O)
+    (S : SortedSubstructure (canonicalStructure (L := L) O hO power))
+    (move : ∀ a b : K, (∀ c : S.carrier .vf, rv O (a - c.val) = rv O (b - c.val)) →
+      ∃ e : SortedIsomorphism (canonicalStructure (L := L) O hO power)
+          (canonicalStructure O hO power),
+        e.toEmbedding .vf a = b ∧ (∀ x ∈ S.carrier .vf, e.toEmbedding .vf x = x) ∧
+        ∀ u : RV0 O, e.toEmbedding .rv u = u)
+    {A : Set K} (hA : SortedDefinableOver (canonicalStructure (L := L) O hO power) S.carrier
+      {v : ∀ s, UnaryVFVariables s → CanonicalSort O s | v .vf 0 ∈ A})
+    {c : K} {r : O.ValueGroup} {a b : K}
+    (ha : a ∈ openDisc O c r) (hb : b ∈ openDisc O c r) (hin : a ∈ A) (hout : b ∉ A) :
+    (S.carrier .vf ∩ openDisc O c r).Nonempty := by
+  by_contra hmiss
+  have hmove := move a b (fun x =>
+    rv_translate_constant_off_disc O ha hb (fun hx => hmiss ⟨x.val, x.property, hx⟩))
+  exact hout ((unary_mem_iff_of_immediate_move hA hmove).mp hin)
 
 end GeneralizedEuler.Section3

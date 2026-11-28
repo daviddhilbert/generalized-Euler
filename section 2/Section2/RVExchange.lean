@@ -1,6 +1,7 @@
 module
 
 public import Section2.RVClosure
+public import Section2.RVGeneratedClosure
 public import Section2.RVMonomials
 public import Section2.RVAgreement
 public import Section2.FieldDefinableClosure
@@ -69,6 +70,50 @@ theorem definable_rv_exchange_of_monomial (W : Set (RV0 O)) {t u x : RV0 O}
   exact recover_rv_of_monomial O g P hP hzero hone hadd hmul ht hu0 he hx
 
 omit [Field E] in
+/-- A residue-field term for the normalized generator gives an RV formula
+over the old leading terms and the new point. -/
+theorem definable_rv_point_of_residue_term
+    (W : Set (RV0 O)) {t x u c : RV0 O}
+    (hu : u ∈ W) (hc : c ∈ W) (hu0 : u ≠ 0)
+    (r q : Residue O) (ht : t = c * residueRV O r) (hq : x = u * residueRV O q)
+    (old : Set (Residue O)) (hold : ∀ s, s ∈ old → residueRV O s ∈ W)
+    (τ : L.Term (old ⊕ Unit))
+    (hτ : τ.realize (Sum.elim Subtype.val (fun _ => q)) = r) :
+    SortedDefinableOver (canonicalStructure (L := L) O hO P)
+      (fun s => match s with | .vf => ∅ | .rv => insert x W)
+      {a : ∀ s, RVVariables Unit s → CanonicalSort O s | a .rv () = t} := by
+  let V := RVVariables (insert x W : Set (RV0 O))
+  let trim : SortedTerm L E V .rv :=
+    rvDivTerm (.var ⟨x, Set.mem_insert _ _⟩) (.var ⟨u, Set.mem_insert_of_mem _ hu⟩)
+  let args : ∀ s, RVVariables (old ⊕ Unit) s → SortedTerm L E V s
+    | .vf => PEmpty.elim
+    | .rv => Sum.elim
+      (fun r => .var ⟨residueRV O r.val, Set.mem_insert_of_mem _ (hold _ r.property)⟩)
+      (fun _ => trim)
+  let factor : SortedTerm L E V .rv := .var ⟨c, Set.mem_insert_of_mem _ hc⟩
+  let term := rvMulTerm factor ((liftResidueTerm τ).subst args)
+  let M := canonicalStructure (L := L) O hO P
+  let v := rvTermAssignment (Z := CanonicalSort O) (fun a : ↥(insert x W : Set (RV0 O)) => a.val)
+  have hTrim : trim.realize M v = residueRV O q := by
+    dsimp only [trim]
+    rw [realize_rvDivTerm]
+    change x / u = residueRV O q
+    rw [hq, mul_comm (G := RV0 O) u, div_eq_mul_inv (G := RV0 O), mul_assoc (G := RV0 O),
+      mul_inv_cancel₀ (G₀ := RV0 O) hu0, mul_one (M := RV0 O)]
+  have hV : (fun s i => (args s i).realize M v) =
+      rvTermAssignment (Z := CanonicalSort O) (residueRV O ∘ Sum.elim Subtype.val (fun _ : Unit => q)) := by
+    funext s i
+    cases s with
+    | vf => exact i.elim
+    | rv => cases i with
+      | inl r => rfl
+      | inr i => exact hTrim
+  apply definable_rv_point_of_term O hO P (insert x W) term
+  dsimp only [term]
+  rw [realize_rvMulTerm, SortedTerm.realize_subst, hV, realize_liftResidueTerm, hτ]
+  exact ht.symm
+
+omit [Field E] in
 /-- At an old value, normalize both leading terms by old factors.
 Exchange in the residue pregeometry supplies a residue term, and
 substituting the normalized new point recovers the generator in RV. -/
@@ -98,36 +143,8 @@ theorem definable_rv_exchange_of_residue {T : L.Theory} [T.IsUniversal] [Residue
   obtain ⟨φ, hφ⟩ := hClosure q r hIn
   obtain ⟨τ, hτ⟩ := exists_term_of_uniquely_definable hQE
     (Sum.elim Subtype.val (fun _ : Unit => q)) r φ hφ
-  let V := RVVariables (insert x W : Set (RV0 O))
-  let trim : SortedTerm L E V .rv :=
-    rvDivTerm (.var ⟨x, Set.mem_insert _ _⟩) (.var ⟨u, Set.mem_insert_of_mem _ hu⟩)
-  let args : ∀ s, RVVariables (old ⊕ Unit) s → SortedTerm L E V s
-    | .vf => PEmpty.elim
-    | .rv => Sum.elim
-      (fun r => .var ⟨residueRV O r.val, Set.mem_insert_of_mem _ ((hold _).mp r.property)⟩)
-      (fun _ => trim)
-  let factor : SortedTerm L E V .rv := .var ⟨c, Set.mem_insert_of_mem _ hc⟩
-  let term := rvMulTerm factor ((liftResidueTerm τ).subst args)
-  let M := canonicalStructure (L := L) O hO P
-  let v := rvTermAssignment (Z := CanonicalSort O) (fun a : ↥(insert x W : Set (RV0 O)) => a.val)
-  have hTrim : trim.realize M v = residueRV O q := by
-    dsimp only [trim]
-    rw [realize_rvDivTerm]
-    change x / u = residueRV O q
-    rw [hq, mul_comm (G := RV0 O) u, div_eq_mul_inv (G := RV0 O), mul_assoc (G := RV0 O),
-      mul_inv_cancel₀ (G₀ := RV0 O) hu0, mul_one (M := RV0 O)]
-  have hV : (fun s i => (args s i).realize M v) =
-      rvTermAssignment (Z := CanonicalSort O) (residueRV O ∘ Sum.elim Subtype.val (fun _ : Unit => q)) := by
-    funext s i
-    cases s with
-    | vf => exact i.elim
-    | rv => cases i with
-      | inl r => rfl
-      | inr i => exact hTrim
-  apply definable_rv_point_of_term O hO P (insert x W) term
-  dsimp only [term]
-  rw [realize_rvMulTerm, SortedTerm.realize_subst, hV, realize_liftResidueTerm, hτ]
-  exact ht.symm
+  exact definable_rv_point_of_residue_term O hO P W hu hc hu0 r q ht hq old
+    (fun _ => (hold _).mp) τ hτ
 
 section NewValue
 
@@ -182,19 +199,15 @@ theorem exponent_eq_zero_of_new_value_of_substructure
   exact hv.symm
 
 include hP hzero hone hadd hmul hunit in
-/-- At a new value, definable closure puts a point defined from the
-generator in the checked monomial extension of the old RV base. -/
-theorem definable_rv_exchange_at_new_value
+/-- A generated point of new value is a monomial. Its inverse
+expression defines the adjoined generator. -/
+theorem definable_rv_exchange_at_new_value_of_adjoin
     (minusIn : rv O (-1) ∈ S.carrier .rv)
     (hOff : ∀ e t, ¬IsPositiveRV O t → P e t = 0)
-    (hDcl : ∀ C : SortedSubstructure (canonicalStructure (L := L) O hO P),
-      RVDefinablyClosed (canonicalStructure (L := L) O hO P) (C.carrier .rv))
     {t x : RV0 O}
     (hVal : unsignedValue O t ∉ unsignedValue O '' S.carrier .rv)
     (hNew : x ∉ S.carrier .rv)
-    (hDef : SortedDefinableOver (canonicalStructure (L := L) O hO P)
-      (fun s => match s with | .vf => ∅ | .rv => insert t (S.carrier .rv))
-      {a : ∀ s, RVVariables Unit s → CanonicalSort O s | a .rv () = x}) :
+    (hxGen : x ∈ (S.adjoinRV {t}).carrier .rv) :
     SortedDefinableOver (canonicalStructure (L := L) O hO P)
       (fun s => match s with | .vf => ∅ | .rv => insert x (S.carrier .rv))
       {a : ∀ s, RVVariables Unit s → CanonicalSort O s | a .rv () = t} := by
@@ -227,17 +240,16 @@ theorem definable_rv_exchange_at_new_value
   have htC : rv O a ∈ C.carrier .rv := by
     rw [hCarrier]
     exact Or.inr ⟨factor, hFactor.1, hFactor.2.1, 1, by rw [hL.2.1, hFactor.2.2]⟩
-  have hxC : x ∈ C.carrier .rv := hDcl C x (hDef.mono (fun s => by
-    cases s with
-    | vf => exact Set.Subset.rfl
-    | rv =>
-      intro u hu
-      rcases hu with rfl | hu
-      · exact htC
-      · rw [hCarrier]
-        by_cases h : u = 0
-        · exact Or.inl h
-        · exact Or.inr ⟨u, hu, h, 0, by rw [hL.1, mul_one (M := RV0 O)]⟩))
+  have hSC (s : TCsort) : S.carrier s ⊆ C.carrier s := by
+    cases s
+    · rw [adjoinNewValueRV_vf_carrier O g P hP hzero hone hadd hmul hO hOff S t ht hExponent]
+    · intro u hu
+      rw [hCarrier]
+      by_cases h : u = 0
+      · exact Or.inl h
+      · exact Or.inr ⟨u, hu, h, 0, by rw [hL.1, mul_one (M := RV0 O)]⟩
+  have hxC : x ∈ C.carrier .rv :=
+    SortedSubstructure.adjoinRV_le hSC (Set.singleton_subset_iff.mpr htC) .rv hxGen
   rw [hCarrier] at hxC
   have hx0 : x ≠ 0 := fun he => hNew (he.symm ▸ h0)
   obtain ⟨u, hu, hu0, e, hx⟩ := hxC.resolve_left hx0
@@ -252,6 +264,34 @@ theorem definable_rv_exchange_at_new_value
   rw [realize_rvMulTerm, realize_rvPowerTerm, realize_rvDivTerm]
   change factor * P e⁻¹ (x / u) = rv O a
   rw [recover_rv_of_monomial O g P hP hzero hone hadd hmul ht hu0 he hx, ← hFactor.2.2]
+
+include hP hzero hone hadd hmul hunit in
+/-- The definable closure form of new-value exchange. -/
+theorem definable_rv_exchange_at_new_value
+    (minusIn : rv O (-1) ∈ S.carrier .rv)
+    (hOff : ∀ e t, ¬IsPositiveRV O t → P e t = 0)
+    (hDcl : ∀ C : SortedSubstructure (canonicalStructure (L := L) O hO P),
+      RVDefinablyClosed (canonicalStructure (L := L) O hO P) (C.carrier .rv))
+    {t x : RV0 O}
+    (hVal : unsignedValue O t ∉ unsignedValue O '' S.carrier .rv)
+    (hNew : x ∉ S.carrier .rv)
+    (hDef : SortedDefinableOver (canonicalStructure (L := L) O hO P)
+      (fun s => match s with | .vf => ∅ | .rv => insert t (S.carrier .rv))
+      {a : ∀ s, RVVariables Unit s → CanonicalSort O s | a .rv () = x}) :
+    SortedDefinableOver (canonicalStructure (L := L) O hO P)
+      (fun s => match s with | .vf => ∅ | .rv => insert x (S.carrier .rv))
+      {a : ∀ s, RVVariables Unit s → CanonicalSort O s | a .rv () = t} := by
+  apply definable_rv_exchange_at_new_value_of_adjoin O hO P g hP hzero hone hadd hmul S hunit
+    minusIn hOff hVal hNew
+  apply hDcl
+  refine hDef.mono (fun s => ?_)
+  cases s with
+  | vf => exact Set.Subset.rfl
+  | rv =>
+    intro z hz
+    rcases hz with rfl | hz
+    · exact S.subset_adjoinRV_rv _ (Set.mem_singleton _)
+    · exact S.subset_adjoinRV _ .rv hz
 
 end NewValue
 

@@ -52,8 +52,7 @@ theorem affine_positioning_leaves
     (sat : RealizesFinitelySatisfiableTypes 𝓜 (CenterTestVariables S.carrier (Empty ⊕ Bool))
       (CenterTestAssignments S.carrier (Empty ⊕ Bool)))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType 𝓜 (S.carrier .vf) x y)
     (A B : Set K) (f g d : K → K) (code : K → RV0 O)
     (dtd : DiscToDiscOn O A B f g)
     (dataDef : SortedDefinableOver 𝓜 S.carrier {w : SortedAssignment X (MixedVariables 1 (Empty ⊕ Bool)) |

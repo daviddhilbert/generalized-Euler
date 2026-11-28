@@ -5,6 +5,7 @@ public import Section5.FiniteLabelLifting
 public import Section5.PairedProjectionPartitions
 public import Section5.ProjectionPartitions
 public import Section5.ZeroDimensionalLabels
+public import Section2.QuotientInterpretation
 
 /-! The induction on RV dimension in all ambient arities (Lemma 5.12). -/
 
@@ -157,5 +158,32 @@ theorem definable_field_lift_by_dimension
       (satVF d) (elem d) F minusOne hm hF
     exact full _ _ _ (projectLabels_image_definable p' hA) (projectLabels_image_definable q' hB)
       (projectedLabelEquiv_definable g p' q' injA injB gDef) nzP nzQ
+
+set_option linter.style.haveILetI false in
+omit [LinearOrder (RV0 O)] [DenselyOrdered (RV0 O)] [TopologicalSpace (RV0 O)] [OrderTopology (RV0 O)] in
+/-- Pull back unary RV sets through the quotient interpretation before
+applying weak o-minimality of the valued field. -/
+theorem canonical_label_finiteConvexUnion
+    {I : QuotientInterpretation (convexLanguage L) L E}
+    (R : letI := convexStructure O L; RealizesQuotientInterpretation I (A := K) 𝓜)
+    (rep : letI := convexStructure O L; ∀ x, R.rep .rv x = rv O x)
+    (weak : letI := convexStructure O L
+      ∀ U : Set K, (Set.univ : Set K).Definable₁ (convexLanguage L) U → FiniteConvexUnion U)
+    (U : Set (RV0 O))
+    (defU : SortedDefinableOver 𝓜 S.carrier {x : labelAssignment 1 (CanonicalSort O) | x .rv 0 ∈ U}) :
+    letI := rvLinearOrder O hO
+    FiniteConvexUnion U := by
+  letI := convexStructure O L
+  letI := rvLinearOrder O hO
+  apply rv_finiteConvexUnion_of_preimage O hO U
+  apply weak
+  let pick (_ : TaggedVar (RVVariables (Fin 1))) : Fin 1 := 0
+  have h := (R.definable_preimage_with_all_parameters defU).preimage_comp pick
+  unfold Set.Definable₁
+  convert h using 1
+  ext v
+  change rv O (v 0) ∈ U ↔ R.assignment (v ∘ pick) .rv 0 ∈ U
+  rw [R.assignment_apply, rep]
+  rfl
 
 end GeneralizedEuler.Section5

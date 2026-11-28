@@ -98,8 +98,7 @@ theorem inverse_label_tests_at_finite_centers
     (sat : RealizesFinitelySatisfiableTypes 𝓜 (CenterTestVariables S.carrier (J ⊕ (Fin 1 ⊕ I)))
       (CenterTestAssignments S.carrier (J ⊕ (Fin 1 ⊕ I))))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-      ∃ a : SortedIsomorphism 𝓜 𝓜, a.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, a.toEmbedding .vf c = c) ∧ ∀ t, a.toEmbedding .rv t = t) :
+      SameUnaryType 𝓜 (S.carrier .vf) x y) :
     ∃ C : Finset (S.carrier .vf), ∀ x y : B, x.val.2 = y.val.2 →
       (∀ c ∈ C, rv O (x.val.1-c.val) = rv O (y.val.1-c.val)) →
       unaryMixedLabel O (e.symm x).val = unaryMixedLabel O (e.symm y).val := by
@@ -129,8 +128,7 @@ theorem simultaneous_unary_preparation_on_pullbacks
     (sat : RealizesFinitelySatisfiableTypes 𝓜 (CenterTestVariables S.carrier (J ⊕ (Fin 1 ⊕ I)))
       (CenterTestAssignments S.carrier (J ⊕ (Fin 1 ⊕ I))))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-      ∃ a : SortedIsomorphism 𝓜 𝓜, a.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, a.toEmbedding .vf c = c) ∧ ∀ t, a.toEmbedding .rv t = t) :
+      SameUnaryType 𝓜 (S.carrier .vf) x y) :
     ∃ (R T : Type z) (A' : Set (K × R)) (B' : Set (K × T)) (g : A ≃ A') (h : B ≃ B'),
       UnaryTranslationChain O A A' g ∧ UnaryTargetFocusChain O B B' h ∧
       IsUnaryPullback O A' ∧ IsUnaryPullback O B' ∧

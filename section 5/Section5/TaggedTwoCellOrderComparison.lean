@@ -35,8 +35,7 @@ theorem tagged_two_cell_compare_runs
     (sat : RealizesFinitelySatisfiableTypes 𝓜 (CenterTestVariables S.carrier A.tags)
       (CenterTestAssignments S.carrier A.tags))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType 𝓜 (S.carrier .vf) x y)
     {U V : RetainedFieldFamily 𝓜 S 0 (k+2)}
     (u : HeadContractionRun A U) (v : HeadContractionRun (A.permuteVF (Equiv.swap 0 1)) V)
     (iu : Fin a ≃ U.tags) (iv : Fin b ≃ V.tags) :

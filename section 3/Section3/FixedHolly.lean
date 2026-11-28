@@ -26,15 +26,15 @@ theorem firstComponent_eq_component {U : Set K} {x : K} (hx : x ∈ firstCompone
   · exact ordConnectedComponent_subset ((inferInstance : (ordConnectedComponent U x).OrdConnected).out
       (self_mem_ordConnectedComponent.mpr hx.1) hy ⟨h,hzy⟩)
 
-variable [Field K] (O : ValuationSubring K) {L : Language} [L.Structure K]
+variable [Field K] (O : ValuationSubring K)
 
-/-- Every HNF component is definable over the original parameters.
-Extract its first component in the order, delete it, and iterate on the
-remaining finite decomposition. No representative point becomes a parameter. -/
-theorem fixed_base_holly_components (order : L.Relations 2)
-    (hLE : ∀ v : Fin 2 → K, Structure.RelMap order v ↔ v 0 ≤ v 1)
-    {P U : Set K} (dU : P.Definable₁ L U) {cells : Finset (Set K)}
-    (hnf : IsHollyDecomposition O U cells) : ∀ C ∈ cells, P.Definable₁ L C := by
+/-- Every HNF component can be extracted by taking the first component
+and removing it from the remaining set. -/
+theorem holly_components_of_first_component (D : Set K → Prop)
+    (first : ∀ {U}, D U → D (firstComponent U))
+    (diff : ∀ {U V}, D U → D V → D (U \ V))
+    {U : Set K} (dU : D U) {cells : Finset (Set K)}
+    (hnf : IsHollyDecomposition O U cells) : ∀ C ∈ cells, D C := by
   classical
   induction cells using (measure Finset.card).wf.induction generalizing U with
   | h cells ih =>
@@ -47,7 +47,7 @@ theorem fixed_base_holly_components (order : L.Relations 2)
     rw [hnf.2.1] at hxU
     obtain ⟨D,hd,hxd⟩ := mem_iUnion₂.mp hxU
     have he := (hnf.piece_eq_component O hd hxd).trans (firstComponent_eq_component hx).symm
-    have dD : P.Definable₁ L D := he ▸ definable_firstComponent order hLE dU
+    have dD := he ▸ first dU
     by_cases eqn : C = D
     · exact eqn ▸ dD
     let rest := cells.erase D
@@ -66,6 +66,15 @@ theorem fixed_base_holly_components (order : L.Relations 2)
     have hrest : IsHollyDecomposition O (U \ D) rest :=
       ⟨fun T h => hnf.1 T (Finset.mem_of_mem_erase h),cov,fun B hB T hT =>
         hnf.2.2 B (Finset.mem_of_mem_erase hB) T (Finset.mem_of_mem_erase hT)⟩
-    exact ih rest (Finset.card_erase_lt_of_mem hd) (U := U \ D) ((dU.sdiff dD) : P.Definable₁ L (U \ D)) hrest C (Finset.mem_erase.mpr ⟨eqn,hc⟩)
+    exact ih rest (Finset.card_erase_lt_of_mem hd) (U := U \ D) (diff dU dD) hrest C (Finset.mem_erase.mpr ⟨eqn,hc⟩)
+
+/-- Every HNF component is definable over the original parameters.
+The extraction names no representative points. -/
+theorem fixed_base_holly_components {L : Language} [L.Structure K] (order : L.Relations 2)
+    (hLE : ∀ v : Fin 2 → K, Structure.RelMap order v ↔ v 0 ≤ v 1)
+    {P U : Set K} (dU : P.Definable₁ L U) {cells : Finset (Set K)}
+    (hnf : IsHollyDecomposition O U cells) : ∀ C ∈ cells, P.Definable₁ L C :=
+  holly_components_of_first_component O (P.Definable₁ L) (definable_firstComponent order hLE)
+    (fun hU hV => hU.sdiff hV) dU hnf
 
 end GeneralizedEuler.Section3

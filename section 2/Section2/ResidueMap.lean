@@ -3,6 +3,8 @@ module
 public import Section2.LeadingTermMap
 public import Section2.SortedStructure
 public import Section2.ResidueOrder
+public import Mathlib.ModelTheory.Substructures
+import Mathlib.Order.Zorn
 
 /-! Compatibility of residue maps and leading-term maps. -/
 
@@ -76,6 +78,26 @@ theorem mapRV_in_residue_iff (t : RV0 O) :
   exact or_congr_left (by
     rw [← mapRV_zero O P f hf]
     exact (mapRV O P f hf).injective.eq_iff)
+
+/-- The image of the natural residue map consists of the residues
+whose leading terms come from the source field. -/
+theorem mem_range_mapResidue_iff (r : Residue P) :
+    r ∈ Set.range (mapResidue O P f hf) ↔
+      residueRV P r ∈ Set.range (fun x => rv P (f x)) := by
+  constructor
+  · rintro ⟨s, rfl⟩
+    obtain ⟨x, hx⟩ := rv_surjective O (residueRV O s)
+    refine ⟨x, ?_⟩
+    change rv P (f x) = _
+    rw [← mapRV_rv O P f hf, hx, mapRV_residueRV]
+  · rintro ⟨x, hx⟩
+    change rv P (f x) = residueRV P r at hx
+    have himage : mapRV O P f hf (rv O x) ∈ Set.range (residueRV P) := by
+      rw [mapRV_rv, hx]
+      exact Set.mem_range_self r
+    obtain ⟨s, hs⟩ := (mapRV_in_residue_iff O P f hf _).mp himage
+    refine ⟨s, residueRV_injective P ?_⟩
+    rw [← mapRV_residueRV, hs, mapRV_rv, hx]
 
 theorem rvResidue_mapRV (t : RV0 O) :
     rvResidue P (mapRV O P f hf t) = mapResidue O P f hf (rvResidue O t) := by
@@ -153,12 +175,20 @@ variable {L : Language} [L.Structure K] [L.Structure F]
   [L.Structure (Residue O)] [L.Structure (Residue P)]
 
 /-- A residue section in the field language of the canonical residue
-model. The sections of van den Dries and Lewenberg, Remark 2.16,
-are obtained from elementary submodels of the field inside the ring. -/
+model. In van den Dries and Lewenberg, Theorem 2.12 and Remark 2.16,
+every maximal elementary submodel inside the ring gives such a section. -/
 structure LanguageResidueSection (L : Language) [L.Structure K] [L.Structure (Residue O)] where
   lift : Residue O ↪[L] K
   integral : ∀ r, lift r ∈ O
   reduce : ∀ r, IsLocalRing.residue O ⟨lift r, integral r⟩ = r
+
+/-- The maximal elementary sections of the canonical residue model
+(van den Dries–Lewenberg, (2.7), (2.12) and (2.16)). In the universal
+field language with QE, field-language substructures are elementary. -/
+structure HasResidueSections : Prop where
+  contained : ∃ B : L.Substructure K, (B : Set K) ⊆ O
+  sections : ∀ D : L.Substructure K, Maximal (fun C : L.Substructure K => (C : Set K) ⊆ O) D →
+    ∃ s : LanguageResidueSection O L, Set.range s.lift = (D : Set K)
 
 include hf in
 /-- Compatible residue sections make the induced residue map an
@@ -193,6 +223,60 @@ theorem exists_residueEmbedding_of_compatible_sections
         have hm : target.lift ∘ (m ∘ a) = i ∘ (source.lift ∘ a) := funext (fun j => commutes (a j))
         rw [← target.lift.map_rel, hm, i.map_rel, source.lift.map_rel] }
   exact ⟨e, fun _ => rfl⟩
+
+private theorem exists_maximal_substructure_in_ring
+    {A : Type*} [Field A] [L.Structure A] (V : ValuationSubring A)
+    (B : L.Substructure A) (hB : (B : Set A) ⊆ V) :
+    ∃ C : L.Substructure A, B ≤ C ∧ Maximal (fun D : L.Substructure A => (D : Set A) ⊆ V) C := by
+  apply zorn_le_nonempty₀ {D : L.Substructure A | (D : Set A) ⊆ V} _ B hB
+  intro c hc chain D hD
+  refine ⟨sSup c, ?_, fun E hE => le_sSup hE⟩
+  intro x hx
+  obtain ⟨E, hE, hmem⟩ :=
+    (Substructure.mem_sSup_of_directedOn ⟨D, hD⟩ chain.directedOn).mp hx
+  exact hc hE hmem
+
+theorem HasResidueSections.exists_section (h : HasResidueSections (L := L) O) :
+    ∃ (D : L.Substructure K) (s : LanguageResidueSection O L), Set.range s.lift = (D : Set K) := by
+  obtain ⟨B, hB⟩ := h.contained
+  obtain ⟨D, _, hD⟩ := exists_maximal_substructure_in_ring O B hB
+  obtain ⟨s, hs⟩ := h.sections D hD
+  exact ⟨D, s, hs⟩
+
+include hf in
+/-- The residue-section theorem gives the natural residue embedding. For
+a universal theory with QE and named field operations, the language
+substructures here are elementary. Start with a maximal substructure
+inside the source ring and extend its image to one inside the target ring. -/
+theorem exists_residueEmbedding_of_maximal_sections
+    (i : K ↪[L] F) (hi : ∀ x, i x = f x)
+    (B : L.Substructure K) (hB : (B : Set K) ⊆ O)
+    (source : ∀ D : L.Substructure K, Maximal (fun C : L.Substructure K => (C : Set K) ⊆ O) D →
+      ∃ s : LanguageResidueSection O L, Set.range s.lift = (D : Set K))
+    (target : ∀ D : L.Substructure F, Maximal (fun C : L.Substructure F => (C : Set F) ⊆ P) D →
+      ∃ s : LanguageResidueSection P L, Set.range s.lift = (D : Set F)) :
+    ∃ e : Residue O ↪[L] Residue P, ∀ r, e r = mapResidue O P f hf r := by
+  obtain ⟨D, _, hD⟩ := exists_maximal_substructure_in_ring O B hB
+  have hImage : (D.map i.toHom : Set F) ⊆ P := by
+    rintro _ ⟨x, hx, rfl⟩
+    rw [show i.toHom x = f x from hi x]
+    exact (hf x).mpr (hD.prop hx)
+  obtain ⟨C, hDC, hC⟩ := exists_maximal_substructure_in_ring P (D.map i.toHom) hImage
+  obtain ⟨s, hs⟩ := source D hD
+  obtain ⟨t, ht⟩ := target C hC
+  apply exists_residueEmbedding_of_compatible_sections O P f hf i hi s t
+  intro r
+  rw [ht]
+  apply hDC
+  exact ⟨s.lift r, hs ▸ Set.mem_range_self r, rfl⟩
+
+include hf in
+theorem exists_residueEmbedding_of_sections
+    (i : K ↪[L] F) (hi : ∀ x, i x = f x)
+    (source : HasResidueSections (L := L) O) (target : HasResidueSections (L := L) P) :
+    ∃ e : Residue O ↪[L] Residue P, ∀ r, e r = mapResidue O P f hf r := by
+  obtain ⟨B, hB⟩ := source.contained
+  exact exists_residueEmbedding_of_maximal_sections O P f hf i hi B hB source.sections target.sections
 
 end ResidueSections
 

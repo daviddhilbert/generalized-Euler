@@ -3,6 +3,7 @@ module
 public import Section2.CommonValuedAdjunction
 public import Section2.FieldCellTransfer
 public import Section2.TrivialAdjunctionRank
+public import Mathlib.Topology.Order.Basic
 
 /-! The prescribed-representative theorem on actual generated fields.
 The literature inputs concern the two T-convex restrictions and
@@ -15,6 +16,57 @@ namespace GeneralizedEuler.Section2
 open FirstOrder FirstOrder.Language
 
 universe u v w z
+
+set_option linter.style.haveILetI false in
+/-- The canonical residue expansion given by maximal elementary sections. -/
+structure SectionedResidueModel {L : Language.{u,v}} (T : L.Theory)
+    {K : Type z} [Field K] [L.Structure K] (O : ValuationSubring K) where
+  structureOn : L.Structure (Residue O)
+  models : letI := structureOn; Residue O ⊨ T
+  sections : letI := structureOn; HasResidueSections (L := L) O
+
+set_option linter.style.haveILetI false in
+/-- The residue-model theorem on restrictions of a T-convex ring to
+elementary submodels, including restrictions with trivial valuation
+(van den Dries–Lewenberg, §2). -/
+@[expose] def ResidueSectionsOnElementaryPullbacks {L : Language.{u,v}} (T : L.Theory) : Prop :=
+  ∀ (J K : Type z) [Field J] [LinearOrder J] [IsStrictOrderedRing J] [L.Structure J]
+    [Field K] [LinearOrder K] [IsStrictOrderedRing K] [L.Structure K],
+    K ⊨ T → ∀ (i : J ↪ₑ[L] K) (f : J →+* K), (∀ x, i x = f x) → StrictMono f →
+    ∀ (O : ValuationSubring K), (letI := Preorder.topology K; IsTConvex L O) →
+    Nonempty (SectionedResidueModel T (O.comap f))
+
+set_option linter.style.haveILetI false in
+/-- The one-generator Wilkie inequality for the ordinary relative
+residue pregeometry, including the trivial old valuation
+(van den Dries, Corollary 5.6 and Remark 5.7). -/
+@[expose] def OneGeneratorWilkieBounds {L : Language.{u,v}} {E : Type w} [Field E]
+    {T : L.Theory} [T.IsUniversal] (hQE : EliminatesQuantifiers T)
+    (terms : OrderedFieldTerms L) (graph : E → L.Formula (Fin 2)) : Prop :=
+  ∀ (J : Type z) [Field J] [LinearOrder J] [IsStrictOrderedRing J] [L.Structure J] [J ⊨ T],
+    ∀ (ordered : InterpretsOrderedFieldTerms (A := J) terms) (O : ValuationSubring J)
+      [L.Structure (Residue O)] [Residue O ⊨ T], IsOrderConvex O → HasResidueSections (L := L) O →
+    ∀ (B : L.Substructure J) (a : PositiveField J),
+      Substructure.closure L (insert a.val (B : Set J)) = ⊤ →
+    letI := fieldOnFieldSubstructure terms ordered B
+    let f := ringInclusionOfFieldSubstructure terms ordered B
+    let V := O.comap f
+    let D := subfieldOfFieldSubstructure terms ordered B
+    let hf : RespectsValuationRing V O f := fun _ => Iff.rfl
+    let hD : Set.range f = (D : Set J) := by
+      ext x
+      exact ⟨fun ⟨b, hb⟩ => (mem_subfieldOfFieldSubstructure terms ordered B x).2
+        ((ringInclusionOfFieldSubstructure_apply terms ordered B b).symm.trans hb ▸ b.property),
+        fun hx => ⟨⟨x, (mem_subfieldOfFieldSubstructure terms ordered B x).1 hx⟩,
+          ringInclusionOfFieldSubstructure_apply terms ordered B _⟩⟩
+    ∀ (R : SectionedResidueModel T V),
+    letI := R.structureOn
+    ∀ (j : Residue V ↪[L] Residue O) (hj : ∀ x, j x = mapResidue V O f hf x)
+      (exchange : HasDefinableClosureExchange L (Residue O))
+      (g : NamedFieldPowers J graph) (p : NamedRVPowers O g.pow)
+      (stable : ∀ e (x : PositiveField J), (x : J) ∈ D → (g.pow e x : J) ∈ D),
+      OneGeneratorWilkieInequality g O p D stable
+        (ResiduePregeometryData.of_residueEmbedding O D V hQE f hf hD j hj exchange).matroid
 
 variable {L : Language.{u, v}} {E : Type w} [Field E]
   {K F : Type z} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [L.Structure K]
@@ -160,6 +212,158 @@ def HasOneGeneratorTConvexInputs (a : PositiveField K) (b : F) : Prop :=
       (stable : ∀ e (x : PositiveField B), (x : B) ∈ D → (g.pow e x : B) ∈ D),
       Nonempty (OneGeneratorTConvexInputs O Q T I I' p q
         (fun _ => ValuationSubring.mem_comap.symm) g pow pow' D stable aB)
+
+set_option linter.style.haveILetI false in
+omit [L.Structure (Residue O)] in
+private theorem rankData_of_sectioned_adjoining_field
+    (hQE : EliminatesQuantifiers T)
+    (pullback : ResidueSectionsOnElementaryPullbacks.{u,v,z} T)
+    (wilkie : OneGeneratorWilkieBounds.{u,v,w,z} hQE terms graph)
+    (exchange : ∀ (J : Type z) [L.Structure J] [J ⊨ T], HasDefinableClosureExchange L J)
+    {J : Type z} [Field J] [LinearOrder J] [IsStrictOrderedRing J] [L.Structure J] [J ⊨ T]
+    (ord : InterpretsOrderedFieldTerms (A := J) terms)
+    (i : J ↪ₑ[L] K) (f : J →+* K) (hi : ∀ x, i x = f x) (mono : StrictMono f)
+    (convex : letI := Preorder.topology K; IsTConvex L O)
+    (R : SectionedResidueModel T (O.comap f))
+    (B : L.Substructure J) (a : PositiveField J)
+    (gen : Substructure.closure L (insert a.val (B : Set J)) = ⊤)
+    (g : NamedFieldPowers J graph) (p : NamedRVPowers (O.comap f) g.pow)
+    (D : Subfield J) (base : D = subfieldOfFieldSubstructure terms ord B)
+    (stable : ∀ e (x : PositiveField J), (x : J) ∈ D → (g.pow e x : J) ∈ D)
+    (fresh : rv (O.comap f) a.val ∉ rv (O.comap f) '' (D : Set J)) :
+    letI := R.structureOn
+    Nonempty (AdjunctionRankData g (O.comap f) p D stable a) := by
+  subst D
+  letI := Preorder.topology K
+  let V := O.comap f
+  letI := R.structureOn
+  letI := R.models
+  letI := fieldOnFieldSubstructure terms ord B
+  letI := strictOrderedRingOnFieldSubstructure terms ord B
+  let j : B ↪ₑ[L] J := elementaryEmbeddingOfQE hQE B.subtype
+  let k := ringInclusionOfFieldSubstructure terms ord B
+  let U := V.comap k
+  have hk (x : B) : j x = k x := (ringInclusionOfFieldSubstructure_apply terms ord B x).symm
+  have hkMono : StrictMono k := fun _ _ h => by
+    rwa [ringInclusionOfFieldSubstructure_apply, ringInclusionOfFieldSubstructure_apply]
+  obtain ⟨R₀⟩ := pullback B K (inferInstance : K ⊨ T) (i.comp j) (f.comp k)
+    (fun x => by rw [ElementaryEmbedding.comp_apply, RingHom.comp_apply, ← hk, hi])
+    (mono.comp hkMono) O convex
+  let R' : SectionedResidueModel T U := R₀
+  letI := R'.structureOn
+  have hRing : RespectsValuationRing U V k := fun _ => Iff.rfl
+  obtain ⟨res, hRes⟩ := exists_residueEmbedding_of_sections U V k hRing
+    B.subtype hk R'.sections R.sections
+  have hRange : Set.range k = (subfieldOfFieldSubstructure terms ord B : Set J) := by
+    ext x
+    exact ⟨fun ⟨b, hb⟩ => (mem_subfieldOfFieldSubstructure terms ord B x).2
+      ((ringInclusionOfFieldSubstructure_apply terms ord B b).symm.trans hb ▸ b.property),
+      fun hx => ⟨⟨x, (mem_subfieldOfFieldSubstructure terms ord B x).1 hx⟩,
+        ringInclusionOfFieldSubstructure_apply terms ord B _⟩⟩
+  let X := exchange (Residue V)
+  let data := ResiduePregeometryData.of_residueEmbedding V (subfieldOfFieldSubstructure terms ord B)
+    U hQE k hRing hRange res hRes X
+  have hBound := wilkie J ord V (convex_comap_valuationRing O f convex.isOrderConvex mono.monotone)
+    R.sections B a gen R' res hRes X g p stable
+  exact nonempty_adjunctionRankData_of_wilkie g V p _ stable a fresh data hBound
+
+set_option linter.style.haveILetI false in
+/-- Construct all adjunction data from the canonical residue-section
+theorem, ordinary exchange, and the one-generator Wilkie inequality. -/
+theorem hasOneGeneratorTConvexInputs_of_residue_sections
+    (hQE : EliminatesQuantifiers T)
+    (pullback : ResidueSectionsOnElementaryPullbacks.{u,v,z} T)
+    (wilkie : OneGeneratorWilkieBounds.{u,v,w,z} hQE terms graph)
+    (exchange : ∀ (J : Type z) [L.Structure J] [J ⊨ T], HasDefinableClosureExchange L J)
+    (convexO : letI := Preorder.topology K; IsTConvex L O)
+    (convexQ : letI := Preorder.topology F; IsTConvex L Q)
+    (sectionsO : HasResidueSections (L := L) O) (sectionsQ : HasResidueSections (L := L) Q)
+    (a : PositiveField K) (b : F) (t : A.source.carrier .rv)
+    (fresh : t.val ∉ rv O '' A.source.carrier .vf) (ha : rv O a.val = t.val)
+    (hb : rv Q b = A.embedding.toEmbedding .rv t) :
+    HasOneGeneratorTConvexInputs (T := T) terms hK hF O Q gO gQ PO PQ hO hQ A a b := by
+  let A₀ := vfReductOfSortedSubstructure O hO PO.pow A.source
+  let B := adjoinFieldRepresentative A₀ a.val
+  letI := fieldOnFieldSubstructure terms hK B
+  letI := strictOrderedRingOnFieldSubstructure terms hK B
+  let p := ringInclusionOfFieldSubstructure terms hK B
+  let ord := interpretsOrderedFieldTerms_fieldSubstructure terms hK B
+  let D := (subfieldOfFieldSubstructure terms hK A₀).comap p
+  let I := O.comap p
+  let gen : B := ⟨a.val, mem_adjoinFieldRepresentative A₀ a.val⟩
+  dsimp only [HasOneGeneratorTConvexInputs]
+  intro f hf hOld aB hGen g pow pow' stable
+  let q := ringHomOfFieldEmbedding terms ord hF f
+  let I' := Q.comap q
+  let D₀ := A₀.comap B.subtype.toHom
+  let lp : B ↪ₑ[L] K := elementaryEmbeddingOfQE hQE B.subtype
+  let lq : B ↪ₑ[L] F := elementaryEmbeddingOfQE hQE f
+  have hp (x : B) : lp x = p x := (ringInclusionOfFieldSubstructure_apply terms hK B x).symm
+  have hq (x : B) : lq x = q x := (ringHomOfFieldEmbedding_apply terms ord hF f x).symm
+  have pm : StrictMono p := fun _ _ h => by
+    rwa [ringInclusionOfFieldSubstructure_apply, ringInclusionOfFieldSubstructure_apply]
+  have qm := strictMono_ringHomOfFieldEmbedding terms ord hF f
+  obtain ⟨left⟩ := pullback B K (inferInstance : K ⊨ T) lp p hp pm O convexO
+  obtain ⟨right⟩ := pullback B F (inferInstance : F ⊨ T) lq q hq qm Q convexQ
+  let rep (x : A₀) : B := ⟨x.val, le_adjoinFieldRepresentative A₀ a.val x.property⟩
+  have hD (x : B) : x ∈ D ↔ x ∈ A₀.comap B.subtype.toHom := by
+    change p x ∈ subfieldOfFieldSubstructure terms hK A₀ ↔ x.val ∈ A₀
+    rw [ringInclusionOfFieldSubstructure_apply, mem_subfieldOfFieldSubstructure]
+  have base : D = subfieldOfFieldSubstructure terms ord D₀ := by
+    ext x
+    exact (hD x).trans (mem_subfieldOfFieldSubstructure terms ord D₀ x).symm
+  have hRep : Set.range rep = (D : Set B) := by
+    ext x
+    constructor
+    · rintro ⟨c, rfl⟩
+      exact (hD _).mpr c.property
+    · intro hx
+      exact ⟨⟨x.val, (hD x).mp hx⟩, Subtype.ext rfl⟩
+  have span : Substructure.closure L (insert aB.val (D₀ : Set B)) = ⊤ := by
+    apply Substructure.map_injective_of_injective (f := B.subtype.toHom) B.subtype.injective
+    rw [Substructure.map_closure, Set.image_insert_eq, ← Hom.range_eq_map]
+    have image : B.subtype.toHom '' (D₀ : Set B) = (A₀ : Set K) := by
+      ext x
+      constructor
+      · rintro ⟨y, hy, rfl⟩
+        exact hy
+      · intro hx
+        exact ⟨rep ⟨x, hx⟩, hx, rfl⟩
+    rw [image, show B.subtype.toHom aB.val = a.val from congrArg Subtype.val hGen]
+    have hB : Substructure.closure L (insert a.val (A₀ : Set K)) = B := by
+      unfold B adjoinFieldRepresentative
+      congr 1
+      ext x
+      constructor
+      · rintro (rfl | hx)
+        · exact ⟨.inr (), rfl⟩
+        · exact ⟨.inl ⟨x,hx⟩, rfl⟩
+      · rintro ⟨x | _, rfl⟩
+        · exact Set.mem_insert_of_mem _ x.property
+        · exact Set.mem_insert _ _
+    rw [hB]
+    ext x
+    exact ⟨fun hx => ⟨⟨x, hx⟩, rfl⟩, fun ⟨y, h⟩ => h ▸ y.property⟩
+  have hpVal : RespectsValuationRing I O p := fun _ => Iff.rfl
+  have hqVal : RespectsValuationRing I' Q q := fun _ => Iff.rfl
+  have ha' : rv O (p gen) = t.val := by
+    rw [ringInclusionOfFieldSubstructure_apply]
+    exact ha
+  have ⟨freshI, freshI'⟩ := pulledLeadingTerms_are_new O Q hO hQ PO.pow PQ.pow A.source A.embedding
+    p q I I' hpVal hqVal D rep hRep (fun x => (hp _).symm) (fun x => (hq _).symm.trans (hOld x)) aB.val t fresh
+    ((congrArg (fun x : B => rv O (p x)) hGen).trans ha')
+    ((congrArg (fun x : B => rv Q (q x)) hGen).trans ((congrArg (rv Q) ((hq _).symm.trans hf)).trans hb))
+  letI := (lp.theory_model_iff T).2 (inferInstance : K ⊨ T)
+  obtain ⟨lr⟩ := rankData_of_sectioned_adjoining_field terms O hQE pullback wilkie exchange
+    ord lp p hp pm convexO left D₀ aB span g pow D base stable freshI
+  obtain ⟨rr⟩ := rankData_of_sectioned_adjoining_field terms Q hQE pullback wilkie exchange
+    ord lq q hq qm convexQ right D₀ aB span g pow' D base stable freshI'
+  letI := left.structureOn
+  letI := right.structureOn
+  refine ⟨⟨left.structureOn, left.models, lr, rr.valueRank, rr.oldValues, ?_, ?_⟩⟩
+  · exact exists_residueEmbedding_of_sections I O p hpVal B.subtype hp left.sections sectionsO
+  · intro h
+    exact exists_residueEmbedding_of_sections I Q q h f hq left.sections sectionsQ
 
 set_option linter.style.haveILetI false in
 /-- From field QE and o-minimality, the prescribed representatives

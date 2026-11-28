@@ -82,27 +82,27 @@ def CanonicalQEModel.hasAdjunctionInputs {K F : Type z}
       d.ring e.ring d.powers e.powers d.rvPowers e.rvPowers d.convex e.convex A a b
 
 set_option linter.style.haveILetI false in
-/-- Theorem 2.16 for the uniform interpreted theory, from canonical
-presentation of its models and the stated one-generator rank and
-residue inputs. It uses the generated-field adjunction directly. -/
-theorem exists_qf_equivalent_of_tconvex_adjunction_inputs
+/-- Theorem 2.16 using the one-generator inputs on the class of
+canonical presentations that realizes the interpreted theory. -/
+theorem exists_qf_equivalent_of_tconvex_adjunction_inputs_on
     [T.IsUniversal] (hQE : EliminatesQuantifiers T) (hQEconvex : EliminatesQuantifiers Tconvex)
     (hOM : IsOMinimalFieldTheory.{u, v, max u v w a} T)
     (I : QuotientInterpretation (convexLanguage L) L E) (minusOne : L.Term Empty)
+    (valid : ∀ {K : Type (max u v w a)}, CanonicalQEModel T Tconvex terms graph K → Prop)
     (hModel : ∀ {X : TCsort → Type (max u v w a)} (M : SortedStructure L E X),
       (∀ φ ∈ interpretedValuedTheory I minusOne Tconvex, φ.realize M) →
       ∃ d : CanonicalQEModel T Tconvex terms graph (X .vf),
-        Nonempty (SortedIsomorphism M d.structureOn))
+        valid d ∧ Nonempty (SortedIsomorphism M d.structureOn))
     (hInputs : ∀ {K F : Type (max u v w a)}
       (d : CanonicalQEModel T Tconvex terms graph K)
-      (e : CanonicalQEModel T Tconvex terms graph F), d.hasAdjunctionInputs e)
+      (e : CanonicalQEModel T Tconvex terms graph F), valid d → valid e → d.hasAdjunctionInputs e)
     {Var : TCsort → Type a} (φ : SortedFormula L E Var) :
     ∃ ψ : SortedFormula L E Var, ψ.IsQF ∧
       ∀ P : (interpretedValuedTheory I minusOne Tconvex).PointedModel Var, P.realizes φ ↔ P.realizes ψ := by
   apply exists_qf_equivalent_of_interpreted_representative_step I minusOne hQEconvex _ φ
   intro X Y M N hM hN R A t ht hFresh
-  obtain ⟨d, ⟨i⟩⟩ := hModel M hM
-  obtain ⟨e, ⟨j⟩⟩ := hModel N hN
+  obtain ⟨d, hd, ⟨i⟩⟩ := hModel M hM
+  obtain ⟨e, he, ⟨j⟩⟩ := hModel N hN
   apply A.exists_extension_of_isomorphic_step i j t ht hFresh
   intro W B s hs hsFresh
   letI := d.field
@@ -121,9 +121,32 @@ theorem exists_qf_equivalent_of_tconvex_adjunction_inputs
     rwa [← show d.structureOn.rvMap = rv d.ring from funext (canonicalStructure_rvMap d.ring d.convex _)]
   obtain ⟨C, hBC, hC⟩ := exists_fixedRVExtension_of_tconvex_inputs terms
     d.orderedTerms e.orderedTerms d.ring e.ring d.powers e.powers d.rvPowers e.rvPowers
-    d.convex e.convex B hOM hQE (hInputs d e B) s hs hn
+    d.convex e.convex B hOM hQE (hInputs d e hd he B) s hs hn
   refine ⟨C, hBC, ?_⟩
   simpa only [CanonicalQEModel.structureOn, canonicalStructure_rvMap] using hC
+
+set_option linter.style.haveILetI false in
+/-- Theorem 2.16 when the adjunction inputs are supplied for every
+canonical presentation. -/
+theorem exists_qf_equivalent_of_tconvex_adjunction_inputs
+    [T.IsUniversal] (hQE : EliminatesQuantifiers T) (hQEconvex : EliminatesQuantifiers Tconvex)
+    (hOM : IsOMinimalFieldTheory.{u, v, max u v w a} T)
+    (I : QuotientInterpretation (convexLanguage L) L E) (minusOne : L.Term Empty)
+    (hModel : ∀ {X : TCsort → Type (max u v w a)} (M : SortedStructure L E X),
+      (∀ φ ∈ interpretedValuedTheory I minusOne Tconvex, φ.realize M) →
+      ∃ d : CanonicalQEModel T Tconvex terms graph (X .vf),
+        Nonempty (SortedIsomorphism M d.structureOn))
+    (hInputs : ∀ {K F : Type (max u v w a)}
+      (d : CanonicalQEModel T Tconvex terms graph K)
+      (e : CanonicalQEModel T Tconvex terms graph F), d.hasAdjunctionInputs e)
+    {Var : TCsort → Type a} (φ : SortedFormula L E Var) :
+    ∃ ψ : SortedFormula L E Var, ψ.IsQF ∧
+      ∀ P : (interpretedValuedTheory I minusOne Tconvex).PointedModel Var, P.realizes φ ↔ P.realizes ψ := by
+  refine exists_qf_equivalent_of_tconvex_adjunction_inputs_on hQE hQEconvex hOM I minusOne
+    (fun _ => True) ?_ (fun d e _ _ => hInputs d e) φ
+  intro X M hM
+  obtain ⟨d, hIso⟩ := hModel M hM
+  exact ⟨d, trivial, hIso⟩
 
 set_option linter.style.haveILetI false in
 /-- An interpreted model with its recovered valued-field data is
@@ -181,6 +204,21 @@ theorem exists_qf_equivalent_of_recovered_tconvex_inputs
   have hV : X .vf ⊨ Tconvex := ((models_interpretedValuedTheory_iff M I minusOne Tconvex).mp hM).1
   obtain ⟨d, hRec, R, hVF, hRV⟩ := hRecover (X .vf) V hV
   exact ⟨d, d.exists_isomorphism_of_recovery M I minusOne hM hRec R hVF hRV⟩
+
+set_option linter.style.haveILetI false in
+/-- The natural residue map for the pullback to each field substructure. -/
+@[expose] def CanonicalQEModel.HasResidueRestrictions {K : Type z}
+    (d : CanonicalQEModel T Tconvex terms graph K) : Prop :=
+  letI := d.field
+  letI := d.order
+  letI := d.languageStructure
+  letI := d.residueStructure
+  ∀ B : L.Substructure K,
+    letI := fieldOnFieldSubstructure terms d.orderedTerms B
+    let f := ringInclusionOfFieldSubstructure terms d.orderedTerms B
+    let Q := d.ring.comap f
+    ∃ R : L.Structure (Residue Q), letI := R
+      ∃ i : Residue Q ↪[L] Residue d.ring, ∀ x, i x = mapResidue Q d.ring f (fun _ => Iff.rfl) x
 
 set_option linter.style.haveILetI false in
 /-- A field-language substructure gives the VF-generated expansion
@@ -316,6 +354,39 @@ theorem CanonicalQEModel.exists_vfGenerated_extension {K : Type z}
       d.orderedTerms d.orderedTerms d.ring d.ring d.powers d.powers d.rvPowers d.rvPowers
       d.convex d.convex C hOM hQE (hInput C) t ht hf)
   exact ⟨B.source, (FixedRVLift.le_iff_extends A B).mp hAB |>.choose, B.rv_eq, hB⟩
+
+set_option linter.style.haveILetI false in
+/-- At a base with nontrivial valuation, adjoining field representatives
+of its RV labels suffices to prove definable closure even for definitions
+using both sorts of the original base. -/
+theorem CanonicalQEModel.rvPoint_mem_of_nontrivial_base {K : Type (max u v w a)}
+    (d : CanonicalQEModel T Tconvex terms graph K) [T.IsUniversal]
+    (hQE : EliminatesQuantifiers T) (hOM : IsOMinimalFieldTheory.{u, v, max u v w a} T)
+    (hInput : d.hasAdjunctionInputs d) (Tsorted : SortedTheory L E)
+    (hQEs : ∀ {Var : TCsort → Type (max u v w a)} (φ : SortedFormula L E Var),
+      ∃ ψ, ψ.IsQF ∧ ∀ N : Tsorted.PointedModel Var, N.realizes φ ↔ N.realizes ψ)
+    (hM : ∀ φ ∈ Tsorted, φ.realize d.structureOn) :
+    letI := d.field
+    (∀ S : SortedSubstructure d.structureOn, S.structureOn.IsVFGenerated →
+      (∃ t ∈ S.carrier .rv, t ≠ 0 ∧ unsignedValue d.ring t ≠ 1) →
+      ∀ φ ∈ Tsorted, φ.realize S.structureOn) →
+    ∀ (S : SortedSubstructure d.structureOn),
+      (∃ t ∈ S.carrier .rv, t ≠ 0 ∧ unsignedValue d.ring t ≠ 1) →
+      ∀ (r : RV0 d.ring), SortedDefinableOver d.structureOn S.carrier
+        {x : ∀ s, RVVariables Unit s → CanonicalSort d.ring s | x .rv () = r} →
+      r ∈ S.carrier .rv := by
+  letI := d.field
+  intro hProper S hS r hDef
+  obtain ⟨B, hSB, hBRV, hBGen⟩ := d.exists_vfGenerated_extension hQE hOM hInput S
+  have hVal : ∃ t ∈ B.carrier .rv, t ≠ 0 ∧ unsignedValue d.ring t ≠ 1 := hBRV.symm ▸ hS
+  have hNonempty (s : TCsort) : Nonempty (B.carrier s) := by
+    obtain ⟨t, ht, _, _⟩ := hVal
+    cases s
+    · exact ⟨(hBGen ⟨t, ht⟩).choose⟩
+    · exact ⟨⟨t, ht⟩⟩
+  rw [← hBRV]
+  exact rvPoint_mem_of_models_of_QE.{u,v,w,a} d.structureOn Tsorted hQEs B hM
+    (hProper B hBGen hVal) hNonempty (hDef.mono hSB)
 
 set_option linter.style.haveILetI false in
 /-- RV definable closure in Remark 2.27 using the representative

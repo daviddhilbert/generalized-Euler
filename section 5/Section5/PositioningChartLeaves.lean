@@ -2,6 +2,9 @@ module
 
 public import Section5.AffineCellLeaves
 public import Section5.PositioningLeafSchemes
+public import Section3.DiscMapPartitions
+import all Section5.FixedBaseCenters
+import all Section3.PolydiscImages
 
 /-! One unary preparation separates all named positioning branches
 and their slopes. Every surviving label is a point, a constant
@@ -25,6 +28,56 @@ variable {K : Type z} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 local notation "𝓜" => canonicalStructure (L := L) O hO power
 local notation "Z" => CanonicalSort O
 
+/-- The branch tag and derivative leading term are constant on a disc
+that avoids the field base. -/
+theorem affineData_eq_on_disjoint_disc
+    (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
+      SameUnaryType 𝓜 (S.carrier .vf) x y)
+    (A : Set K) (d : K → K) (code : K → RV0 O)
+    (dataDef : SortedDefinableOver 𝓜 S.carrier {w : SortedAssignment Z (MixedVariables 1 (Empty ⊕ Bool)) |
+      w .vf 0 ∈ A ∧ w .rv ∘ Sum.inr = affineData O code d (w .vf 0)})
+    {c : K} {r : O.ValueGroup} (hr : r ≠ 0)
+    (sub : openDisc O c r ⊆ A) (disj : Disjoint (S.carrier .vf) (openDisc O c r)) :
+    ∀ y ∈ openDisc O c r, affineData O code d y = affineData O code d c := by
+  let V := Empty ⊕ Bool
+  let G : Set (K × (V → RV0 O)) := {p | p.1 ∈ A ∧ p.2 ∘ Sum.inr = affineData O code d p.1}
+  let ξ : V → RV0 O := Sum.elim Empty.elim (affineData O code d c)
+  have hc := mem_openDisc_center O hr c
+  intro y hy
+  have same : SameUnaryType 𝓜 (S.carrier .vf) c y := immediate c y (fun b => rv_translate_constant_off_disc O hc hy
+    (fun hb => Set.disjoint_left.mp disj b.property hb))
+  exact ((membership_of_sameUnaryType O hO power S G dataDef ξ same).mp ⟨sub hc, rfl⟩).2.symm
+
+/-- Unary images on a disc avoiding the field base. The branchwise mean
+and intermediate value formulas give the point or open-disc conclusion. -/
+theorem unary_image_of_branch_data_on_disjoint_disc
+    (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
+      SameUnaryType 𝓜 (S.carrier .vf) x y)
+    (A : Set K) (f d : K → K) (code : K → RV0 O)
+    (dataDef : SortedDefinableOver 𝓜 S.carrier {w : SortedAssignment Z (MixedVariables 1 (Empty ⊕ Bool)) |
+      w .vf 0 ∈ A ∧ w .rv ∘ Sum.inr = affineData O code d (w .vf 0)})
+    (mvt : ∀ a ∈ A, ∀ b ∈ A, code a = code b → a ≠ b →
+      ∃ c ∈ Set.uIcc a b, f a - f b = d c * (a - b))
+    (branches : ∀ t, let B := {x ∈ A | code x = t}
+      (∀ x ∈ B, ∀ y ∈ B, f x = f y) ∨ (Set.InjOn f B ∧
+        ∀ x ∈ B, ∀ y ∈ B, ∀ w ∈ Set.uIcc (f x) (f y), ∃ z ∈ Set.uIcc x y, f z = w))
+    [DenselyOrdered O.ValueGroup] {c : K} {r : O.ValueGroup} (hr : r ≠ 0)
+    (sub : openDisc O c r ⊆ A) (disj : Disjoint (S.carrier .vf) (openDisc O c r)) :
+    IsPointOrOpen O (f '' openDisc O c r) := by
+  have hc := mem_openDisc_center O hr c
+  have tags := affineData_eq_on_disjoint_disc O hO power S immediate A d code dataDef hr sub disj
+  have branch (y : K) (hy : y ∈ openDisc O c r) : y ∈ {x ∈ A | code x = code c} :=
+    ⟨sub hy, congrFun (tags y hy) false⟩
+  rcases branches (code c) with const | ⟨inj, ivt⟩
+  · refine Or.inl ⟨f c, Set.ext fun y => ?_⟩
+    exact ⟨fun ⟨x, hx, he⟩ => he ▸ const x (branch x hx) c (branch c hc),
+      fun hy => ⟨c, hc, (Set.mem_singleton_iff.mp hy).symm⟩⟩
+  · have conv := valuativeDisc_ordConnected O hO c (Set.Iio r) (fun _ _ hab hb => hab.trans_lt hb)
+    obtain ⟨t, _, affine⟩ := unary_affine_of_constant_data O A _ f d code sub conv
+      (openDisc_nontrivial O c hr) (inj.mono (fun _ hy => branch _ hy)) c tags mvt
+    exact Or.inr ⟨f c, _, mul_ne_zero ((Group.isUnit t).map (unsignedValueUnit O)).ne_zero hr,
+      affine.image_openDisc O hO hr (fun x hx y hy => ivt x (branch x hx) y (branch y hy))⟩
+
 theorem positioning_leaves_from_branch_data
     (minusOne : L.Term Empty) (hm : minusOne.realize (Empty.elim : Empty → K) = -1)
     (F : FieldTerms (convexLanguage L))
@@ -32,15 +85,15 @@ theorem positioning_leaves_from_branch_data
     (sat : RealizesFinitelySatisfiableTypes 𝓜 (CenterTestVariables S.carrier (Empty ⊕ Bool))
       (CenterTestAssignments S.carrier (Empty ⊕ Bool)))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType 𝓜 (S.carrier .vf) x y)
     (A : Set K) (f d : K → K) (code : K → RV0 O)
     (dataDef : SortedDefinableOver 𝓜 S.carrier {w : SortedAssignment Z (MixedVariables 1 (Empty ⊕ Bool)) |
       w .vf 0 ∈ A ∧ w .rv ∘ Sum.inr = affineData O code d (w .vf 0)})
     (mvt : ∀ a ∈ A, ∀ b ∈ A, code a = code b → a ≠ b →
       ∃ c ∈ Set.uIcc a b, f a - f b = d c * (a - b))
     (branches : ∀ t, let B := {x ∈ A | code x = t}
-      (∀ x ∈ B, ∀ y ∈ B, f x = f y) ∨ (Set.InjOn f B ∧ ConcentricOn O B f))
+      (∀ x ∈ B, ∀ y ∈ B, f x = f y) ∨ (Set.InjOn f B ∧
+        ∀ x ∈ B, ∀ y ∈ B, ∀ w ∈ Set.uIcc (f x) (f y), ∃ z ∈ Set.uIcc x y, f z = w))
     {eps : K} (he : eps ≠ 0) (small : O.valuation eps < 1) :
     ∃ cs : List (S.carrier .vf),
       let P := (UnaryPreparation.regularize (O := O)).prepare Subtype.val cs
@@ -70,7 +123,7 @@ theorem positioning_leaves_from_branch_data
     refine Or.inr ⟨r,hr,eqC,?_⟩
     let B := {y ∈ A | code y = code x}
     have inBranch : C ⊆ B := fun y hy => ⟨sub hy,congrFun (tag y hy) false⟩
-    rcases branches (code x) with constant | ⟨inj,concentric⟩
+    rcases branches (code x) with constant | ⟨inj,ivt⟩
     · exact Or.inl (fun y hy w hw => constant y (inBranch hy) w (inBranch hw))
     · have nz : C.Nontrivial := by
         let y := x + diff * eps
@@ -83,7 +136,10 @@ theorem positioning_leaves_from_branch_data
         have ne : x ≠ y := fun h => mul_ne_zero nd he (e.symm.trans (sub_eq_zero.2 h.symm))
         exact ⟨x,rfl,y,inside,ne⟩
       obtain ⟨u,_,h⟩ := affine (inj.mono inBranch) nz
-      obtain ⟨b,s,hs,img⟩ := concentric x r hr (eqC ▸ inBranch)
-      exact Or.inr ⟨b,s,u,hs,(congrArg (f '' ·) eqC).trans img,h⟩
+      have hDisc : RVAffineOn O (openDisc O x r) f u := eqC ▸ h
+      have hs := ((Group.isUnit u).map (unsignedValueUnit O)).ne_zero
+      have img := hDisc.image_openDisc O hO hr (fun a ha b hb =>
+        ivt a (inBranch (eqC.symm ▸ ha)) b (inBranch (eqC.symm ▸ hb)))
+      exact Or.inr ⟨f x,_,u,mul_ne_zero hs hr,(congrArg (f '' ·) eqC).trans img,h⟩
 
 end GeneralizedEuler.Section5

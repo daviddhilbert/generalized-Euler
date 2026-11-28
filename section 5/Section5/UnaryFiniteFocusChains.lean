@@ -31,8 +31,7 @@ local notation "cert" => fun _ T => UnaryOffsetDefinable O hO power S T
 variable (sat : ∀ H : Type, Finite H → RealizesFinitelySatisfiableTypes
     (canonicalStructure (L := L) O hO power) (CenterTestVariables S.carrier H) (CenterTestAssignments S.carrier H))
   (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-    ∃ a : SortedIsomorphism (canonicalStructure (L := L) O hO power) (canonicalStructure (L := L) O hO power),
-      a.toEmbedding .vf x = y ∧ (∀ c ∈ S.carrier .vf, a.toEmbedding .vf c = c) ∧ ∀ t, a.toEmbedding .rv t = t)
+    SameUnaryType (canonicalStructure (L := L) O hO power) (S.carrier .vf) x y)
   {eps : K} (he : eps ≠ 0) (small : O.valuation eps < 1)
 
 include hm hF sat immediate he small in

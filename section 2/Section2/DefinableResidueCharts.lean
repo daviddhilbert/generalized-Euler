@@ -128,6 +128,49 @@ private theorem embedResidueTuple_injective {n : ℕ} :
   exact Prod.ext (residueRV_injective O (congrFun h (.inr ())))
     (funext fun j => residueRV_injective O (congrFun h (.inl j)))
 
+/-- The bijection and its residue image are definable over the same
+parameters as the representatives and the finite tags. -/
+theorem exists_fixedBase_equiv_to_residue_tuples {n l : ℕ} (A : ∀ s, Set (CanonicalSort O s))
+    (D : Set (Fin n → RV0 O))
+    (hD : SortedDefinableOver (canonicalStructure (L := L) O hO power) A
+      {a : ∀ s, RVVariables (Fin n) s → CanonicalSort O s | a .rv ∈ D})
+    (reference : Fin l → Fin n → A .rv) (tag : Fin l ↪ Residue O)
+    (htag : ∀ i, residueRV O (tag i) ∈ A .rv)
+    (hcover : ∀ x ∈ D, ∃ i, ∀ j, unsignedValue O (x j) = unsignedValue O (reference i j).val)
+    (hlabel : Function.Injective (fun i j => unsignedValue O (reference i j).val)) :
+    ∃ B : Set ((Fin n ⊕ Unit) → RV0 O), ∃ e : D ≃ B,
+      SortedDefinableOver (canonicalStructure (L := L) O hO power) A (rvGraph (fun x => (e x).val)) ∧
+      SortedDefinableOver (canonicalStructure (L := L) O hO power) A
+        {a : ∀ s, RVVariables (Fin n ⊕ Unit) s → CanonicalSort O s | a .rv ∈ B} ∧
+      ∀ y : B, ∀ j, y.val j ∈ Set.range (residueRV O) := by
+  obtain ⟨f, hf⟩ := exists_definable_residue_normalization (L := L) O hO power A
+    D hD reference tag htag hcover hlabel
+  let enc (x : D) := embedResidueTuple O (f x)
+  have henc : SortedDefinableOver (canonicalStructure (L := L) O hO power) A
+      (rvGraph enc) := by
+    convert hf using 1
+    ext a
+    change (∃ x : D, x.val = a .rv ∘ Sum.inl ∧ enc x = a .rv ∘ Sum.inr) ↔ _
+    constructor
+    · rintro ⟨x, hx, h⟩
+      exact ⟨x, hx, (congrFun h (.inr ())).symm, fun j => (congrFun h (.inl j)).symm⟩
+    · rintro ⟨x, hx, htag, hnorm⟩
+      refine ⟨x, hx, ?_⟩
+      funext j
+      rcases j with i | ⟨⟩
+      · exact (hnorm i).symm
+      · exact htag.symm
+  let e := Equiv.ofInjective enc ((embedResidueTuple_injective O).comp f.injective)
+  have hrange := definable_range_of_rvGraph (X := CanonicalSort O) (I := Fin n)
+    (J := Fin n ⊕ Unit) enc henc
+  refine ⟨Set.range enc, e, henc, hrange, ?_⟩
+  intro y i
+  obtain ⟨x, hx⟩ := y.property
+  rw [← hx]
+  cases i
+  · exact ⟨_, rfl⟩
+  · exact ⟨_, rfl⟩
+
 /-- With the parameters of Convention 2.1, finite value image suffices
 for a definable bijection onto a definable set of embedded residue tuples. -/
 theorem exists_definable_equiv_to_residue_tuples {n : ℕ} (D : Set (Fin n → RV0 O))
@@ -162,33 +205,8 @@ theorem exists_definable_equiv_to_residue_tuples {n : ℕ} (D : Set (Fin n → R
     rw [idx.symm_apply_apply] at h
     exact h.symm
   let tag : Fin l ↪ Residue O := ⟨fun i => (i.val : Residue O), fun _ _ h => Fin.ext (Nat.cast_injective h)⟩
-  obtain ⟨f, hf⟩ := exists_definable_residue_normalization (L := L) O hO power (fun _ => Set.univ)
-    D hD reference tag (fun _ => Set.mem_univ _) hcover hlabel
-  let enc (x : D) := embedResidueTuple O (f x)
-  have henc : SortedDefinableOver (canonicalStructure (L := L) O hO power) (fun _ => Set.univ)
-      (rvGraph enc) := by
-    convert hf using 1
-    ext a
-    change (∃ x : D, x.val = a .rv ∘ Sum.inl ∧ enc x = a .rv ∘ Sum.inr) ↔ _
-    constructor
-    · rintro ⟨x, hx, h⟩
-      exact ⟨x, hx, (congrFun h (.inr ())).symm, fun j => (congrFun h (.inl j)).symm⟩
-    · rintro ⟨x, hx, htag, hnorm⟩
-      refine ⟨x, hx, ?_⟩
-      funext j
-      rcases j with i | ⟨⟩
-      · exact (hnorm i).symm
-      · exact htag.symm
-  let e := Equiv.ofInjective enc ((embedResidueTuple_injective O).comp f.injective)
-  have hrange := definable_range_of_rvGraph (X := CanonicalSort O) (I := Fin n)
-    (J := Fin n ⊕ Unit) enc henc
-  refine ⟨Set.range enc, e, henc, hrange, ?_⟩
-  intro y i
-  obtain ⟨x, hx⟩ := y.property
-  rw [← hx]
-  cases i
-  · exact ⟨_, rfl⟩
-  · exact ⟨_, rfl⟩
+  exact exists_fixedBase_equiv_to_residue_tuples O hO power (fun _ => Set.univ) D hD reference tag
+    (fun _ => Set.mem_univ _) hcover hlabel
 
 end AllParameters
 

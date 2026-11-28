@@ -17,7 +17,8 @@ universe u v w z a
 variable {L : Language.{u, v}} {E : Type w} {X : TCsort → Type z}
   {Param : TCsort → Type a} {n m k : ℕ} {R : Type}
 
-private theorem interior_nonempty_iff_box {K : Type*} [LinearOrder K] [TopologicalSpace K]
+/-- In a finite power of a dense linear order, a set has interior iff it contains an open box. -/
+theorem interior_nonempty_iff_box {K : Type*} [LinearOrder K] [TopologicalSpace K]
     [OrderTopology K] [DenselyOrdered K] [NoMinOrder K] [NoMaxOrder K]
     (U : Set (Fin m → K)) :
     (interior U).Nonempty ↔ ∃ a b : Fin m → K, (∀ i, a i < b i) ∧
@@ -238,21 +239,15 @@ def definableMixedEmbeddingArities (M : SortedStructure L E X) (A : ∀ s, Set (
       ∃ x : D, x.val = mixedTuple (fun s => a s ∘ Sum.inl) ∧
         f x = mixedTuple (fun s => a s ∘ Sum.inr)}}
 
-/-- Lemma 2.26. The cited pointwise charts and compactness attain the
-minimum. Rank in the field pregeometry bounds every competing arity,
-using the no-new-VF-points property from §3. -/
-theorem isLeast_definableMixedEmbeddingArities
-    {X : TCsort → Type (max u v w z)} [LinearOrder (X .vf)] [TopologicalSpace (X .vf)]
-    [OrderTopology (X .vf)] [DenselyOrdered (X .vf)] [NoMinOrder (X .vf)] [NoMaxOrder (X .vf)]
-    (T : SortedTheory L E) (M : SortedStructure L E X)
-    (hM : ∀ ψ ∈ T, ψ.realize M) (hX : ∀ s, Nonempty (X s))
-    (le : L.Relations 2) (hLE : InterpretsVFOrder M le)
+/-- A fixed-base chart embedding attains the least VF arity when
+rank bounds all other definable embeddings. -/
+theorem isLeast_definableMixedEmbeddingArities_of_chart_embedding
+    {X : TCsort → Type (max u v w z)} [TopologicalSpace (X .vf)]
+    (M : SortedStructure L E X)
     (A : ∀ s, Set (X s)) [Finite R] (D : Set (MixedTuple X n R)) (hne : D.Nonempty)
-    (φ : SortedFormula L E (NamedChartVariables (fun s => (A s : Type (max u v w z))) n R))
-    (hD : ∀ x : (∀ s, MixedVariables n R s → X s),
-      mixedTuple x ∈ D ↔ φ.realize M (fun s => Sum.elim Subtype.val (x s)))
-    (hcharts : HasPointwiseProjectionCharts T le φ)
-    (padding : A .vf) (tag : ℕ ↪ X .rv) (htag : ∀ i, tag i ∈ A .rv)
+    (upper : ∃ f : D ↪ (Fin (vfDimension D) → X .vf) × ((R → X .rv) × X .rv),
+      SortedDefinableOver M A {a : ∀ s, ChartGraphVariables n R (vfDimension D) s → X s |
+        ∃ x : D, x.val = chartInput a ∧ f x = chartOutput a})
     (B : Matroid (X .vf))
     (hrank : ∀ (y : R → X .rv), (sortedFiber D y).Nonempty →
       ∃ x ∈ sortedFiber D y, (B.eRk (Set.range x)).toNat = projectionDimension (sortedFiber D y))
@@ -262,8 +257,7 @@ theorem isLeast_definableMixedEmbeddingArities
         Set.range (p .vf) ⊆ B.closure (Set.range (q .vf))) :
     IsLeast (definableMixedEmbeddingArities M A D) (vfDimension D) := by
   constructor
-  · obtain ⟨f, hf⟩ := exists_definable_embedding_of_vfDimension_le T M hM hX le hLE
-      A D φ hD hcharts le_rfl padding tag htag
+  · obtain ⟨f, hf⟩ := upper
     let recode : ((R → X .rv) × X .rv) ↪ (R ⊕ Unit → X .rv) :=
       ⟨fun q => Sum.elim q.1 (fun _ => q.2), fun p q h =>
         Prod.ext (funext fun r => congrFun h (.inl r)) (congrFun h (.inr ()))⟩
@@ -311,5 +305,32 @@ theorem isLeast_definableMixedEmbeddingArities
         exact (mixedTupleEquiv X j S).symm_apply_apply _
     exact hImage ▸ vfDimension_le_arity_of_definable_embedding M A U
       (hne.preimage e.surjective) g hg B (hImage.symm ▸ hrank) hclosure
+
+/-- Lemma 2.26. The cited pointwise charts and compactness attain the
+minimum. Rank in the field pregeometry bounds every competing arity,
+using the no-new-VF-points property from §3. -/
+theorem isLeast_definableMixedEmbeddingArities
+    {X : TCsort → Type (max u v w z)} [LinearOrder (X .vf)] [TopologicalSpace (X .vf)]
+    [OrderTopology (X .vf)] [DenselyOrdered (X .vf)] [NoMinOrder (X .vf)] [NoMaxOrder (X .vf)]
+    (T : SortedTheory L E) (M : SortedStructure L E X)
+    (hM : ∀ ψ ∈ T, ψ.realize M) (hX : ∀ s, Nonempty (X s))
+    (le : L.Relations 2) (hLE : InterpretsVFOrder M le)
+    (A : ∀ s, Set (X s)) [Finite R] (D : Set (MixedTuple X n R)) (hne : D.Nonempty)
+    (φ : SortedFormula L E (NamedChartVariables (fun s => (A s : Type (max u v w z))) n R))
+    (hD : ∀ x : (∀ s, MixedVariables n R s → X s),
+      mixedTuple x ∈ D ↔ φ.realize M (fun s => Sum.elim Subtype.val (x s)))
+    (hcharts : HasPointwiseProjectionCharts T le φ)
+    (padding : A .vf) (tag : ℕ ↪ X .rv) (htag : ∀ i, tag i ∈ A .rv)
+    (B : Matroid (X .vf))
+    (hrank : ∀ (y : R → X .rv), (sortedFiber D y).Nonempty →
+      ∃ x ∈ sortedFiber D y, (B.eRk (Set.range x)).toNat = projectionDimension (sortedFiber D y))
+    (hclosure : ∀ {j : ℕ} {S : Type} [Finite S]
+      (p : ∀ s, MixedVariables n R s → X s) (q : ∀ s, MixedVariables j S s → X s),
+      SortedDefinableOver M (fun s => A s ∪ Set.range (q s)) {p} →
+        Set.range (p .vf) ⊆ B.closure (Set.range (q .vf))) :
+    IsLeast (definableMixedEmbeddingArities M A D) (vfDimension D) := by
+  apply isLeast_definableMixedEmbeddingArities_of_chart_embedding M A D hne
+    (exists_definable_embedding_of_vfDimension_le T M hM hX le hLE
+      A D φ hD hcharts le_rfl padding tag htag) B hrank hclosure
 
 end GeneralizedEuler.Section2

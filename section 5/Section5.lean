@@ -42,6 +42,9 @@ public import Section5.GradedLiftPresentation
 public import Section5.FieldTermWitnesses
 public import Section5.DefinableFieldChoice
 public import Section5.ElementaryFieldChoice
+public import Section5.ElementaryDiscParameters
+public import Section5.CanonicalNamedDiscComparison
+public import Section5.CanonicalPolydiscImages
 public import Section5.BoundaryLiftGluing
 public import Section5.DefinableLiftLabels
 public import Section5.FieldLiftChoices
@@ -356,6 +359,9 @@ public import Section5.PositionedTailContractions
 public import Section5.PositionedTwoHeadOutputs
 public import Section5.PositionedTwoHeadRefinements
 public import Section5.PositioningChartHypotheses
+public import Section5.UnaryCalculusPreparation
+public import Section5.UnaryResidueRefinement
+public import Section5.CanonicalContractedJets
 public import Section5.PositioningLeafAnnotations
 public import Section5.PositioningLeafLabelFunctions
 public import Section5.ProductAndBalancedOrderComparison
@@ -398,8 +404,13 @@ public import Section5.FieldClassBaseExtension
 public import Section5.MixedProductIsomorphisms
 public import Section5.MixedVFRankComparison
 public import Section5.ProjectionLiftCovers
+public import Section5.CanonicalSaturatedIntegration
 public import Section5.RelativeConstantLiftProducts
 public import Section5.RelativeFunctionModule
 public import Section5.RelativeLinearIntegral
 public import Section5.RelativeRVProducts
 public import Section5.RelativeScalarRepresentatives
+public import Section5.RelativeFunctionFubini
+public import Section5.CanonicalTensorPresentation
+public import Section5.FixedBaseRVFiberDimension
+public import Section5.StandardHeadDegree

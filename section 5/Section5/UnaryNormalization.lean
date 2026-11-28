@@ -24,14 +24,41 @@ variable {K : Type z} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
   {I J : Type} {A : Set (K × (I → RV0 O))} {B : Set (K × (J → RV0 O))}
   (e : A ≃ B)
 
+/-- The source field fiber of the restriction of the graph to one
+piece and one pair of auxiliary labels. -/
+@[expose] def unaryChartSourceFiber (piece : Set (K × (I → RV0 O)))
+    (t : I → RV0 O) (u : J → RV0 O) : Set K :=
+  {x | ∃ z : A, z.val = (x,t) ∧ z.val ∈ piece ∧ (e z).val.2 = u}
+
 structure UnaryChartPartition (H : Type) where
   piece : H → Set (K × (I → RV0 O))
-  cover : ∀ x : A, ∃ i, x.val ∈ piece i
+  partition : ∀ x : A, ∃! i, x.val ∈ piece i
   definable : ∀ i, UnaryPullbackDefinable O hO power S (piece i)
-  charts : ∀ (i : H) (t : I → RV0 O) (u : J → RV0 O),
-    ∃ (D E : Set K) (f g : K → K), DiscToDiscOn O D E f g ∧
+  exactCharts : ∀ (i : H) (t : I → RV0 O) (u : J → RV0 O),
+    ∃ (f g : K → K),
+      let D := unaryChartSourceFiber O e (piece i) t u
+      DiscToDiscOn O D (f '' D) f g ∧
       ∀ x : A, x.val ∈ piece i → x.val.2 = t → (e x).val.2 = u →
-        x.val.1 ∈ D ∧ f x.val.1 = (e x).val.1
+        f x.val.1 = (e x).val.1
+
+theorem UnaryChartPartition.cover {H : Type} {O : ValuationSubring K} [L.Structure (Residue O)]
+    {hO : IsOrderConvex O} {power : E → RV0 O → RV0 O}
+    {S : SortedSubstructure (canonicalStructure (L := L) O hO power)}
+    {I J : Type} {A : Set (K × (I → RV0 O))} {B : Set (K × (J → RV0 O))} {e : A ≃ B}
+    (P : UnaryChartPartition O hO power S e H) (x : A) : ∃ i, x.val ∈ P.piece i :=
+  (P.partition x).exists
+
+theorem UnaryChartPartition.charts {H : Type} {O : ValuationSubring K} [L.Structure (Residue O)]
+    {hO : IsOrderConvex O} {power : E → RV0 O → RV0 O}
+    {S : SortedSubstructure (canonicalStructure (L := L) O hO power)}
+    {I J : Type} {A : Set (K × (I → RV0 O))} {B : Set (K × (J → RV0 O))} {e : A ≃ B}
+    (P : UnaryChartPartition O hO power S e H) (i : H) (t : I → RV0 O) (u : J → RV0 O) :
+    ∃ (D E : Set K) (f g : K → K), DiscToDiscOn O D E f g ∧
+      ∀ x : A, x.val ∈ P.piece i → x.val.2 = t → (e x).val.2 = u →
+        x.val.1 ∈ D ∧ f x.val.1 = (e x).val.1 := by
+  obtain ⟨f,g,disc,agree⟩ := P.exactCharts i t u
+  exact ⟨_,_,f,g,disc,fun x hx ht hu =>
+    ⟨⟨x,Prod.ext rfl ht,hx,hu⟩,agree x hx ht hu⟩⟩
 
 variable [Finite I] [Finite J]
 
@@ -46,8 +73,7 @@ theorem normalize_unary_source {H : Type} [Finite H]
     (sat : ∀ H : Type, Finite H → RealizesFinitelySatisfiableTypes 𝓜 (CenterTestVariables S.carrier H)
       (CenterTestAssignments S.carrier H))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-      ∃ a : SortedIsomorphism 𝓜 𝓜, a.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, a.toEmbedding .vf c = c) ∧ ∀ t, a.toEmbedding .rv t = t)
+      SameUnaryType 𝓜 (S.carrier .vf) x y)
     (defA : UnaryPullbackDefinable O hO power S A) (full : IsUnaryPullback O A)
     (graph : UnaryMixedGraphDefinable O hO power S e) :
     ∃ (I' : Type) (_ : Finite I') (A' : Set (K × (I' → RV0 O))) (t : A ≃ A'),

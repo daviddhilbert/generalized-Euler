@@ -2,6 +2,7 @@ module
 
 public import Section5.FiniteTests
 public import Section2.RecoveredValuedField
+public import Section2.UnaryType
 import all Section2.GeneratedSubstructure
 
 /-! Fixed-base unary preparation from the immediate-isomorphism criterion. -/
@@ -77,36 +78,23 @@ private def pairAssignment (x y : K) (ξ : I → RV0 O) :
   | .vf => Sum.elim Subtype.val (Fin.cases x (fun _ => y))
   | .rv => Sum.elim Subtype.val ξ
 
-private theorem membership_of_immediate_isomorphism
+theorem membership_of_sameUnaryType
     (A : Set (K × (I → RV0 O)))
     (hA : SortedDefinableOver M S.carrier {a : ∀ s, MixedVariables 1 I s → CanonicalSort O s |
       (a .vf 0, a .rv) ∈ A}) {x y : K} (ξ : I → RV0 O)
-    (e : SortedIsomorphism M M) (hxy : e.toEmbedding .vf x = y)
-    (hfix : ∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c)
-    (hrv : ∀ t, e.toEmbedding .rv t = t) :
+    (same : SameUnaryType M (S.carrier .vf) x y) :
     (x, ξ) ∈ A ↔ (y, ξ) ∈ A := by
   obtain ⟨φ, hφ⟩ := hA
   let v (s : TCsort) := Sum.elim (Subtype.val : S.carrier s → CanonicalSort O s) (unaryAssignment (O := O) x ξ s)
   let w (s : TCsort) := Sum.elim (Subtype.val : S.carrier s → CanonicalSort O s) (unaryAssignment (O := O) y ξ s)
-  have he : e.toSortedEmbedding.mapAssignment v = w := by
-    funext s i
-    rw [SortedEmbedding.mapAssignment_apply]
-    cases s with
-    | vf =>
-      rcases i with c | i
-      · exact hfix c c.property
-      · exact hxy
-    | rv =>
-      rcases i with c | i
-      · exact hrv c
-      · exact hrv (ξ i)
-  exact (hφ (unaryAssignment O x ξ)).trans
-    (((e.realize_iff φ v).symm.trans (he ▸ Iff.rfl)).trans (hφ (unaryAssignment O y ξ)).symm)
+  have truth := same φ v w (fun i => match i with
+    | .inl c => Or.inr ⟨rfl, c.property⟩
+    | .inr _ => Or.inl ⟨rfl, rfl⟩) rfl
+  exact (hφ (unaryAssignment O x ξ)).trans (truth.trans (hφ (unaryAssignment O y ξ)).symm)
 
 set_option linter.style.haveILetI false in
 /-- The finite list in Lemma 5.4 is chosen over the original VF sort of
-the base and works for the entire RV-parameter family. The immediate
-automorphisms are supplied by Section 3's prescribed-point theorem. -/
+the base and works for the entire RV-parameter family. -/
 theorem finite_centers_of_definable
     (minusOne : L.Term Empty) (hm : minusOne.realize (Empty.elim : Empty → K) = -1)
     (F : FieldTerms (convexLanguage L))
@@ -114,8 +102,7 @@ theorem finite_centers_of_definable
     (sat : RealizesFinitelySatisfiableTypes M (CenterTestVariables S.carrier I)
       (CenterTestAssignments S.carrier I))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x - c.val) = rv O (y - c.val)) →
-      ∃ e : SortedIsomorphism M M, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType M (S.carrier .vf) x y)
     (A : Set (K × (I → RV0 O)))
     (hA : SortedDefinableOver M S.carrier {a : ∀ s, MixedVariables 1 I s → CanonicalSort O s |
       (a .vf 0, a .rv) ∈ A}) :
@@ -176,9 +163,10 @@ theorem finite_centers_of_definable
   obtain ⟨C, hC⟩ := finite_tests M V _ sat diff test (by
     intro v hv htest hdiff
     rw [from_pair v hv] at htest hdiff
-    obtain ⟨e, he, hfix, hrv⟩ := immediate _ _ (fun c => (test_eval _ _ _ c).mp (htest c))
+    have same : SameUnaryType M (S.carrier .vf) (v .vf (.inr 0)) (v .vf (.inr 1)) :=
+      immediate _ _ (fun c => (test_eval _ _ _ c).mp (htest c))
     exact (difference_eval _ _ _).mp hdiff
-      (membership_of_immediate_isomorphism O hO power S A ⟨φ, hφ⟩ _ e he hfix hrv))
+      (membership_of_sameUnaryType O hO power S A ⟨φ, hφ⟩ _ same))
   refine ⟨C, fun x y ξ ht => ?_⟩
   have hc := hC (pairAssignment O hO power S x y ξ) (by intro s c; cases s <;> rfl)
     (fun c hc => (test_eval x y ξ c).mpr (ht c hc))

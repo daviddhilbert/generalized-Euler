@@ -168,7 +168,7 @@ abbrev SectionFourEulerFormulas (ordinary : ResidueSemiring model S lab →+* �
 include g agrees units clamp powers hv hs interpret liftIso witness primitives base reps minus qe sat rvSat
   order bounded geometric bp br gp gr semi in
 theorem section_four_euler_maps (ordinary : ResidueSemiring model S lab →+* ℤ)
-    (classification : ResidueEulerClassification (M := model) (S := S) lab ordinary)
+    (residueCoordinates : Function.Bijective (GradedEuler.residue model S lab ordinary))
     (unitLine : ordinary torus = -1) (singleton : ordinary resPt = 1) :
     SectionFourEulerFormulas O hO P S A @defSharp he ordinary := by
   let χ := GradedEuler.polynomialMeasure _ _ (GradedEuler.residue_homogeneous model S lab) ordinary
@@ -177,8 +177,7 @@ theorem section_four_euler_maps (ordinary : ResidueSemiring model S lab →+* �
     GradedEuler.polynomialMeasure_X _ _ (GradedEuler.residue_homogeneous model S lab) ordinary ⟨⟨k,U⟩,hu⟩
   have hp : χ resPt=Polynomial.X := by rw [cls,singleton]; simp
   have ht : χ torus= -Polynomial.X := by rw [cls,unitLine]; simp
-  have bij : Function.Bijective (lift χ) := classification.polynomial_bijective resPt
-    (residueDegree_class (M := model) (S := S) lab _ _) singleton hp
+  have bij : Function.Bijective (lift χ) := residueCoordinates
   obtain ⟨C,c,di,_,specialEq⟩ := geometric_rv_coordinates O v hv s hs G B hO P g agrees units clamp powers
     S A defSharp liftIso @interpret he L signedDef witness primitives base reps minus @qe sat rvSat χ ht order
     bounded geometric bp br gp gr @semi bij hp
@@ -190,12 +189,12 @@ include g agrees units clamp powers hv hs interpret witness primitives base reps
 theorem section_four_euler_maps_from_affine_partitions
     (affine : HasSignedAffinePartitions (JG := JG) (JS := JS) G A)
     (ordinary : ResidueSemiring model S lab →+* ℤ)
-    (classification : ResidueEulerClassification (M := model) (S := S) lab ordinary)
+    (residueCoordinates : Function.Bijective (GradedEuler.residue model S lab ordinary))
     (unitLine : ordinary torus = -1) (singleton : ordinary resPt = 1) :
     SectionFourEulerFormulas O hO P S A @defSharp he ordinary :=
   section_four_euler_maps O v hv s hs G B hO P g agrees units clamp powers S A defSharp
     (fun {_} => value_morphism_lift O hO P S v hv s hs powers G A reps @interpret @defSharp @witness affine)
     @interpret he L signedDef witness primitives base reps minus @qe sat rvSat order bounded geometric
-    bp br gp gr @semi ordinary classification unitLine singleton
+    bp br gp gr @semi ordinary residueCoordinates unitLine singleton
 
 end GeneralizedEuler.Section4

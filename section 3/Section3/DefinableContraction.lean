@@ -55,6 +55,33 @@ theorem blockDefinable_boundary {A : Set (Fin d → X .vf)} (hd : BlockDefinable
   simp only [SortedFormula.realize_conjunction,SortedFormula.realize_exBlock,SortedFormula.realize_neg,fib,slice]
   exact and_congr (exists_congr fun _ => and_comm) Iff.rfl
 
+/-- The leading terms realized by a definable field locus are definable
+over the parameters of that locus. -/
+theorem blockDefinable_rv_image {A : Set (Fin d → X .vf)} (hd : BlockDefinable M v .vf A) :
+    BlockDefinable M v .rv ((fun a => M.rvMap ∘ a) '' A) := by
+  obtain ⟨φ,hφ⟩ := hd
+  let W := AddSortedBlock V .rv d
+  let rename (s) : AddSortedBlock V .vf d s → AddSortedBlock W .vf d s :=
+    Sum.elim (fun i => .inl (.inl i)) Sum.inr
+  let χ := φ.relabel rename
+  let label (j : Fin d) : W .rv := .inr ⟨j,⟨rfl⟩⟩
+  let fiber : SortedFormula L E (AddSortedBlock W .vf d) := everyCoord (fun j =>
+    SortedFormula.equal (rvOf (.var (.inr ⟨j,⟨rfl⟩⟩))) (.var (.inl (label j))))
+  refine ⟨(χ.conjunction fiber).exBlock .vf d,fun u => ?_⟩
+  let w := appendSortedBlock v u
+  have slice (a : Fin d → X .vf) : χ.realize M (appendSortedBlock w a) ↔ a ∈ A := by
+    rw [show χ = _ from rfl, SortedFormula.realize_relabel]
+    have eq : (fun s => appendSortedBlock w a s ∘ rename s) = appendSortedBlock v a := by
+      funext s j
+      cases j <;> rfl
+    rw [eq,hφ]
+  have labels (a : Fin d → X .vf) : fiber.realize M (appendSortedBlock w a) ↔ M.rvMap ∘ a = u := by
+    simp only [fiber,everyCoord_realize,SortedFormula.realize,rvOf_realize,SortedTerm.realize]
+    exact funext_iff.symm
+  change ((χ.conjunction fiber).exBlock .vf d).realize M w ↔
+    ∃ a ∈ A, M.rvMap ∘ a = u
+  simp only [SortedFormula.realize_exBlock,SortedFormula.realize_conjunction,slice,labels]
+
 variable [Zero (X .rv)] [TopologicalSpace (X .rv)] [T1Space (X .rv)]
 
 /-- Lemma 3.28. The finite partition of 3.16–3.17 and the boundary

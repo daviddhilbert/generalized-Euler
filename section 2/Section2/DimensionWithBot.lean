@@ -2,6 +2,7 @@ module
 
 public import Section2.Dimension
 public import Mathlib.Order.WithBot
+public import Mathlib.Topology.GDelta.Basic
 
 public section
 
@@ -46,6 +47,37 @@ theorem projectionDimensionWithBot_eq_coe_iff {D : Set (Fin n → X)} {k : ℕ} 
       exact ⟨hasInteriorProjection_projectionDimension hD,le_rfl⟩
     · rintro ⟨h,h'⟩
       exact h'.antisymm (le_projectionDimension h)
+
+/-- A projected union can have interior only if one of its projected
+pieces does, provided that empty-interior projections are nowhere dense. -/
+theorem projectionDimensionWithBot_union_le {A B : Set (Fin n → X)}
+    (tameA : ∀ k (p : Fin k ↪ Fin n), interior (coordinateProjection p '' A) = ∅ →
+      IsNowhereDense (coordinateProjection p '' A))
+    (tameB : ∀ k (p : Fin k ↪ Fin n), interior (coordinateProjection p '' B) = ∅ →
+      IsNowhereDense (coordinateProjection p '' B)) :
+    projectionDimensionWithBot (A ∪ B) ≤
+      max (projectionDimensionWithBot A) (projectionDimensionWithBot B) := by
+  rcases A.eq_empty_or_nonempty with rfl | hA
+  · simp
+  rcases B.eq_empty_or_nonempty with rfl | hB
+  · simp
+  rw [projectionDimensionWithBot, dimensionWithBot_of_nonempty (hA.mono Set.subset_union_left),
+    projectionDimensionWithBot, dimensionWithBot_of_nonempty hA,
+    projectionDimensionWithBot, dimensionWithBot_of_nonempty hB, ← WithBot.coe_max]
+  apply WithBot.coe_le_coe.mpr
+  apply projectionDimension_le_iff.mpr
+  intro k p hk
+  have emptyA : interior (coordinateProjection p '' A) = ∅ :=
+    Set.not_nonempty_iff_eq_empty.mp (projectionDimension_le_iff.mp (le_refl _) k p
+      ((le_max_left _ _).trans_lt hk))
+  have emptyB : interior (coordinateProjection p '' B) = ∅ :=
+    Set.not_nonempty_iff_eq_empty.mp (projectionDimension_le_iff.mp (le_refl _) k p
+      ((le_max_right _ _).trans_lt hk))
+  rw [Set.image_union]
+  have h := (tameA k p emptyA).union (tameB k p emptyB)
+  change interior (closure _) = ∅ at h
+  exact Set.not_nonempty_iff_eq_empty.mpr
+    (Set.eq_empty_of_subset_empty (h ▸ interior_mono subset_closure))
 
 /-- For every finite dimension, an RV fiber attaining it exists. -/
 theorem vfDimensionWithBot_attained {Y : Type*} {D : Set ((Fin n → X) × Y)} {k : ℕ}

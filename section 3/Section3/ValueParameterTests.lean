@@ -33,23 +33,22 @@ variable {F : OrderedFieldTerms (convexLanguage L)} [LinearOrder K]
 variable (hF : letI := convexStructure O L; InterpretsOrderedFieldTerms (A := K) F)
 include hF
 
-theorem atValue_valuation_fiber (r : O.ValueGroup) :
-    AtValue (L := L) O P r {x | O.valuation x = r} := by
+theorem definable_valuation_equality : letI := convexStructure O L
+    P.Definable₂ (convexLanguage L) {p | O.valuation p.1 = O.valuation p.2} := by
   let := convexStructure O L
   let J := convexLanguage L
   let x : J.Term (Fin 2) := .var 0
   let w : J.Term (Fin 2) := .var 1
   let φ := valuationLEFormula F.toFieldTerms x w ⊓ valuationLEFormula F.toFieldTerms w x
   refine ⟨(J.lhomWithConstants P).onFormula φ,?_⟩
-  intro a b hb
-  rw [LHom.realize_onFormula]
-  simp only [φ,Formula.realize_inf,realize_valuationLEFormula O hF.toInterpretsFieldTerms,
-    x,w,Term.realize_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_fin_one,
-    hb, Set.mem_ofPred_eq,le_antisymm_iff]
+  ext v
+  simp only [LHom.realize_onFormula,φ,Formula.realize_inf,realize_valuationLEFormula O hF.toInterpretsFieldTerms,
+    x,w,Term.realize_var,mem_ofPred_eq,le_antisymm_iff]
 
-theorem atValue_open_thickening
-    (hD : letI := convexStructure O L; P.Definable₁ (convexLanguage L) D) (r : O.ValueGroup) :
-    AtValue (L := L) O P r {x | ∃ a ∈ D, x ∈ openDisc O a r} := by
+theorem definable_open_thickening
+    (hD : letI := convexStructure O L; P.Definable₁ (convexLanguage L) D) :
+    letI := convexStructure O L
+    P.Definable₂ (convexLanguage L) {p | ∃ a ∈ D, p.1 ∈ openDisc O a (O.valuation p.2)} := by
   let := convexStructure O L
   let J := convexLanguage L
   obtain ⟨φ,hφ⟩ := hD
@@ -59,16 +58,31 @@ theorem atValue_open_thickening
   let ψ := discMemberFormula F.toFieldTerms false x a w
   refine ⟨Formula.iExs Unit (φ.relabel (fun _ => .inr ()) ⊓
     (J.lhomWithConstants P).onFormula ψ),?_⟩
-  intro b c hc
+  ext v
   simp only [Formula.realize_iExs, Formula.realize_inf, Formula.realize_relabel,
     LHom.realize_onFormula, ψ,realize_discMemberFormula O hF.toInterpretsFieldTerms,
     Bool.false_eq_true,ite_false,x,a,w,Term.realize_var,Sum.elim_inl,Sum.elim_inr,
-    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_fin_one,hc,mem_ofPred_eq]
+    mem_ofPred_eq]
   constructor
-  · rintro ⟨v,hv,ht⟩
-    exact ⟨v (), (Set.ext_iff.mp hφ (fun _ => v ())).mpr hv,ht⟩
   · rintro ⟨z,hz,ht⟩
     exact ⟨fun _ => z,(Set.ext_iff.mp hφ (fun _ => z)).mp hz,ht⟩
+  · rintro ⟨w,hw,ht⟩
+    exact ⟨w (), (Set.ext_iff.mp hφ (fun _ => w ())).mpr hw,ht⟩
+
+theorem atValue_valuation_fiber (r : O.ValueGroup) :
+    AtValue (L := L) O P r {x | O.valuation x = r} := by
+  let := convexStructure O L
+  obtain ⟨φ,hφ⟩ := definable_valuation_equality (P := P) O hF
+  refine ⟨φ,fun x w hw => ?_⟩
+  simpa [hw,Matrix.cons_val_fin_one] using (Set.ext_iff.mp hφ ![x,w]).symm
+
+theorem atValue_open_thickening
+    (hD : letI := convexStructure O L; P.Definable₁ (convexLanguage L) D) (r : O.ValueGroup) :
+    AtValue (L := L) O P r {x | ∃ a ∈ D, x ∈ openDisc O a r} := by
+  let := convexStructure O L
+  obtain ⟨φ,hφ⟩ := definable_open_thickening O hF hD
+  refine ⟨φ,fun x w hw => ?_⟩
+  simpa [hw,Matrix.cons_val_fin_one] using (Set.ext_iff.mp hφ ![x,w]).symm
 
 /-- The midpoint cut 2x < y+z is equivalently x-y < z-x, so it only
 needs the field subtraction term and the order relation. -/

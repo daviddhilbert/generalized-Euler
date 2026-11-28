@@ -11,7 +11,7 @@ public section
 noncomputable section
 namespace GeneralizedEuler.Section4
 open scoped BigOperators
-variable {F T V : Type*} [Field F] [AddCommGroup T] [Module F T]
+variable {F T V : Type*} [CommSemiring F] [AddCommGroup T] [Module F T]
   [AddCommGroup V] [Module F V]
 variable {i j k : Type*} [Fintype i] [Fintype j] [Fintype k]
 

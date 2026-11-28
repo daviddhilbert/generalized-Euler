@@ -37,8 +37,7 @@ theorem positioned_family_compare_runs
     (satCenters : ∀ I : Type, Finite I → RealizesFinitelySatisfiableTypes 𝓜
       (CenterTestVariables S.carrier I) (CenterTestAssignments S.carrier I))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType 𝓜 (S.carrier .vf) x y)
     (localLeaves : ∀ p : SortedAssignment Z (RVVariables A.tags), ∃ W : PositioningLeafScheme 𝓜 S (RVVariables A.tags),
       W.valid O hO power S A.positioningDomainScheme C.graphScheme p)
     {U V : RetainedFieldFamily 𝓜 S 0 (k+2)}

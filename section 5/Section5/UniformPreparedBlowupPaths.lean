@@ -55,8 +55,7 @@ theorem uniform_prepared_blowup_paths
     (satTests : ∀ (I : Type), Finite I → RealizesFinitelySatisfiableTypes 𝓜
       (CenterTestVariables S.carrier I) (CenterTestAssignments S.carrier I))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType 𝓜 (S.carrier .vf) x y)
     (D : Set (SortedAssignment Z P)) (defD : SortedDefinableOver 𝓜 S.carrier D)
     {A : RelativeObjectFamily 𝓜 S P (Fin a)} {B : RelativeObjectFamily 𝓜 S P (Fin b)}
     (zero : S.carrier .rv) (hz : zero.val = 0)

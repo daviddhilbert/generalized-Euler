@@ -15,6 +15,31 @@ def BlockDefinable (s : TCsort) {d : ℕ} (A : Set (Fin d → X s)) : Prop :=
   ∃ φ : SortedFormula L E (AddSortedBlock V s d), ∀ x,
     φ.realize M (appendSortedBlock v x) ↔ x ∈ A
 
+theorem BlockDefinable.sortedDefinableOver_rv {d : ℕ} {A : Set (Fin d → X .rv)}
+    (h : BlockDefinable M v .rv A) {S : ∀ s, Set (X s)} (names : ∀ s i, v s i ∈ S s) :
+    SortedDefinableOver M S
+      {p : ∀ s, RVVariables (Fin d) s → X s | p .rv ∈ A} := by
+  obtain ⟨φ, hφ⟩ := h
+  let rename (s : TCsort) : AddSortedBlock V .rv d s → (S s) ⊕ RVVariables (Fin d) s
+    | .inl i => .inl ⟨v s i,names s i⟩
+    | .inr ⟨i, ⟨he⟩⟩ => he ▸ Sum.inr i
+  refine ⟨φ.relabel rename, fun p => ?_⟩
+  change p .rv ∈ A ↔ _
+  rw [← hφ, SortedFormula.realize_relabel]
+  apply iff_of_eq
+  congr 1
+  funext s i
+  rcases i with i | ⟨j, ⟨he⟩⟩
+  · rfl
+  · cases he
+    rfl
+
+theorem BlockDefinable.sortedDefinableOver_univ_rv {d : ℕ} {A : Set (Fin d → X .rv)}
+    (h : BlockDefinable M v .rv A) :
+    SortedDefinableOver M (fun _ => univ)
+      {p : ∀ s, RVVariables (Fin d) s → X s | p .rv ∈ A} :=
+  h.sortedDefinableOver_rv M v (fun _ _ => mem_univ _)
+
 private theorem blockDefinable_empty (s : TCsort) (d : ℕ) :
     BlockDefinable M v s (∅ : Set (Fin d → X s)) := ⟨.falsum,fun _ => Iff.rfl⟩
 

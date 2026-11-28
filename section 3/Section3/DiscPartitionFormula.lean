@@ -160,9 +160,198 @@ private theorem good_eval (M : SortedStructure L E X) (p : ∀ s, cod V n s → 
       · exact ⟨fun _ => z,Or.inl (fun y => ⟨(Set.ext_iff.mp h (y 0)).mp,(Set.ext_iff.mp h (y 0)).mpr⟩)⟩
       · exact ⟨![c,r],Or.inr (fun y => ⟨(Set.ext_iff.mp h (y 0)).mp,(Set.ext_iff.mp h (y 0)).mpr⟩)⟩
 
+/-- The statement that a syntax graph has exactly one output at each
+input in its domain is a formula over the old parameters. -/
+def graphFunctionGuard (A : SortedFormula L E (FBlock V n))
+    (G : SortedFormula L E (FBlock V (n+1))) : SortedFormula L E V :=
+  let X := FBlock V n
+  let W := FBlock X 2
+  let inp (j : Fin n) : W .vf := .inl (fresh j)
+  let g (i : Fin 2) := instantiate (fun _ j => .inl (.inl j)) (Fin.snoc inp (fresh i)) G
+  let u := ((g 0).conjunction (g 1)).imp (.equal (.var (fresh 0)) (.var (fresh 1)))
+  let ex := (instantiate (W := FBlock X 1)
+    (fun _ j => .inl (.inl j)) (Fin.snoc (fun j => .inl (fresh j)) (fresh 0)) G).exBlock .vf 1
+  (A.imp (ex.conjunction (u.allBlock .vf 2))).allBlock .vf n
+
+theorem graphFunctionGuard_realize (M : SortedStructure L E X)
+    (v : ∀ s, V s → X s) (A : SortedFormula L E (FBlock V n))
+    (G : SortedFormula L E (FBlock V (n+1))) :
+    (graphFunctionGuard A G).realize M v ↔ ∀ a, A.realize M (appendSortedBlock v a) →
+      ∃! b : X .vf, G.realize M (appendSortedBlock v (Fin.snoc a b)) := by
+  let W := FBlock V n
+  let forms {k : ℕ} (i : Fin k) :=
+    instantiate (W := FBlock W k) (fun _ j => .inl (.inl j))
+      (Fin.snoc (fun j => .inl (fresh j)) (fresh i)) G
+  have ev {k : ℕ} (a : Fin n → X .vf) (b : Fin k → X .vf) (i : Fin k) :
+      (forms i).realize M (appendSortedBlock (appendSortedBlock v a) b) ↔
+        G.realize M (appendSortedBlock v (Fin.snoc a (b i))) := by
+    change (instantiate _ _ G).realize M _ ↔ _
+    rw [realize_instantiate]
+    have vals : appendSortedBlock (appendSortedBlock v a) b .vf ∘
+        (Fin.snoc (fun j => .inl (fresh j)) (fresh i)) = Fin.snoc a (b i) := by
+      funext j
+      refine Fin.lastCases ?_ (fun j => ?_) j <;>
+        simp only [Function.comp_apply,Fin.snoc_last,Fin.snoc_castSucc] <;> rfl
+    rw [vals]
+    rfl
+  rw [graphFunctionGuard,SortedFormula.realize_allBlock]
+  apply forall_congr'
+  intro a
+  let outputs := ((forms 0).exBlock .vf 1).conjunction
+    ((((forms 0).conjunction (forms 1)).imp (.equal (.var (fresh 0)) (.var (fresh 1)))).allBlock .vf 2)
+  change (A.realize M (appendSortedBlock v a) → outputs.realize M (appendSortedBlock v a)) ↔ _
+  apply imp_congr_right
+  intro _
+  simp only [outputs,SortedFormula.realize_exBlock,SortedFormula.realize_allBlock,SortedFormula.realize_conjunction]
+  have unique (b : Fin 2 → X .vf) :
+      (((forms 0).conjunction (forms 1)).imp (.equal (.var (fresh 0)) (.var (fresh 1)))).realize M
+        (appendSortedBlock (appendSortedBlock v a) b) ↔
+        (G.realize M (appendSortedBlock v (Fin.snoc a (b 0))) ∧
+          G.realize M (appendSortedBlock v (Fin.snoc a (b 1))) → b 0 = b 1) := by
+    change (((forms 0).conjunction (forms 1)).realize M _ → _) ↔ _
+    simp only [SortedFormula.realize_conjunction,ev,SortedFormula.realize,SortedTerm.realize]
+    rfl
+  simp only [unique,ev]
+  constructor
+  · rintro ⟨⟨b,hb⟩,all⟩
+    exact ⟨b 0,hb,fun z hz => all ![z,b 0] ⟨hz,hb⟩⟩
+  · rintro ⟨b,hb,h⟩
+    exact ⟨⟨fun _ => b,hb⟩,fun z ⟨h0,h1⟩ => (h _ h0).trans (h _ h1).symm⟩
+
+/-- The named RV parameter used by the classifier has nonzero value
+different from the valuation of the units. -/
+def stepGuard (j : V .rv) : SortedFormula L E V :=
+  (.equal (.var j) rvZeroTerm : SortedFormula L E V).neg.conjunction
+    ((.rel .residueNonzero (Fin.cases (.var j) (fun i => i.elim0)) : SortedFormula L E V).neg)
+
+theorem stepGuard_canonical {K : Type u} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+    [L.Structure K] (O : ValuationSubring K) [L.Structure (Residue O)]
+    (hO : IsOrderConvex O) (power : E → RV0 O → RV0 O) (j : V .rv)
+    (v : ∀ s, V s → CanonicalSort O s) :
+    (stepGuard j).realize (canonicalStructure (L := L) O hO power) v ↔ v .rv j ≠ 0 ∧ unsignedValue O (v .rv j) ≠ 1 := by
+  rw [stepGuard,SortedFormula.realize_conjunction,SortedFormula.realize_neg,SortedFormula.realize_neg]
+  change (¬ v .rv j = (rvZeroTerm : SortedTerm L E V .rv).realize
+    (canonicalStructure O hO power) v ∧ ¬ unsignedValue O (v .rv j) = 1) ↔ _
+  rw [realize_rvZeroTerm O hO power v]
+
+/-- The product, the uniformity of each fixed-base test, and the image
+condition all transfer to a sorted elementary extension. -/
+theorem polydisc_tests_transfer
+    {Y : TCsort → Type u} {M : SortedStructure L E X} {N : SortedStructure L E Y}
+    (e : SortedEmbedding M N)
+    (elementary : ∀ {W : TCsort → Type u} (φ : SortedFormula L E W) (v : ∀ s, W s → X s),
+      φ.realize N (e.mapAssignment v) ↔ φ.realize M v)
+    (v : ∀ s, V s → X s) (b : Fin (n+n) → X .vf)
+    (A : SortedFormula L E (FBlock V n)) (G : SortedFormula L E (FBlock V (n+1)))
+    (ball : SortedFormula L E (FV.{u} 3)) (tests : Set (SortedFormula L E (FBlock V n))) :
+    let v' := e.mapAssignment v
+    let b' := e.toEmbedding .vf ∘ b
+    let D := productAt ball M b
+    let D' := productAt ball N b'
+    D.Nonempty → (∀ x ∈ D, A.realize M (appendSortedBlock v x)) →
+    (∀ φ ∈ tests, ∀ x ∈ D, ∀ y ∈ D,
+      φ.realize M (appendSortedBlock v x) ↔ φ.realize M (appendSortedBlock v y)) →
+    D'.Nonempty ∧ (∀ x ∈ D', A.realize N (appendSortedBlock v' x)) ∧
+    (∀ φ ∈ tests, ∀ x ∈ D', ∀ y ∈ D',
+      φ.realize N (appendSortedBlock v' x) ↔ φ.realize N (appendSortedBlock v' y)) ∧
+    (GoodDiscImage N ball (imageAt N ball G v' b') ↔ GoodDiscImage M ball (imageAt M ball G v b)) := by
+  classical
+  intro v' b' D D' ne inside uniform
+  let p := appendSortedBlock v b
+  let p' := appendSortedBlock v' b'
+  have map : e.mapAssignment p = p' := by
+    funext s i
+    rcases i with i | ⟨i,⟨rfl⟩⟩ <;> rfl
+  have trans (φ : SortedFormula L E (cod V n)) :
+      φ.realize N p' ↔ φ.realize M p := map ▸ elementary φ p
+  have transferAll (φ : SortedFormula L E (FBlock V n)) :
+      (∀ x ∈ D', φ.realize N (appendSortedBlock v' x)) ↔
+        (∀ x ∈ D, φ.realize M (appendSortedBlock v x)) := by
+    let φ' := instantiate (V := V) (W := FBlock (cod V n) n) (fun _ j => .inl (.inl j)) fresh φ
+    let all := ((productForm ball).imp φ').allBlock .vf n
+    have eval {Z : TCsort → Type u} (H : SortedStructure L E Z)
+        (w : ∀ s, V s → Z s) (d : Fin (n+n) → Z .vf) :
+        all.realize H (appendSortedBlock w d) ↔
+          ∀ x ∈ productAt ball H d, φ.realize H (appendSortedBlock w x) := by
+      change (((productForm ball).imp φ').allBlock .vf n).realize H _ ↔ _
+      rw [SortedFormula.realize_allBlock]
+      refine forall_congr' fun x => ?_
+      change ((productForm ball).realize H (appendSortedBlock (appendSortedBlock w d) x) →
+        φ'.realize H (appendSortedBlock (appendSortedBlock w d) x)) ↔ _
+      rw [product_eval,realize_instantiate]
+      rfl
+    exact (eval N v' b').symm.trans ((trans all).trans (eval M v b))
+  have ne' : D'.Nonempty := by
+    obtain ⟨x,hx⟩ := ne
+    let yes := (productForm (V := V) (n := n) ball).exBlock .vf n
+    have held : yes.realize M p :=
+      (SortedFormula.realize_exBlock _ _ _ _).mpr ⟨x,(product_eval _ _ _ _).mpr hx⟩
+    obtain ⟨y,hy⟩ := (SortedFormula.realize_exBlock _ _ _ _).mp ((trans yes).mpr held)
+    exact ⟨y,(product_eval _ _ _ _).mp hy⟩
+  refine ⟨ne',(transferAll A).mpr inside,?_,?_⟩
+  · intro φ hφ x hx y hy
+    obtain ⟨z,hz⟩ := ne
+    by_cases h : φ.realize M (appendSortedBlock v z)
+    · have all := (transferAll φ).mpr (fun t ht => (uniform φ hφ z hz t ht).mp h)
+      exact iff_of_true (all x hx) (all y hy)
+    · have no : ∀ t ∈ D, φ.neg.realize M (appendSortedBlock v t) := fun t ht =>
+        (SortedFormula.realize_neg _ _ _).mpr (fun yes => h ((uniform φ hφ z hz t ht).mpr yes))
+      have all := (transferAll φ.neg).mpr no
+      exact iff_of_false ((SortedFormula.realize_neg _ _ _).mp (all x hx))
+        ((SortedFormula.realize_neg _ _ _).mp (all y hy))
+  · exact (good_eval N p' ball G).symm.trans ((trans (goodForm ball G)).trans (good_eval M p ball G))
+
 /-- The disjoint finite partition for 3.16–3.17 with the full
 point-or-open and constant-RV conclusions. In the pure-field case the
 domain and every allowed test are pure, so each truth cell is pure. -/
+theorem partition_polydisc_images_with_guard (T : SortedTheory L E) (A : SortedFormula L E (FBlock V n))
+    (G : SortedFormula L E (FBlock V (n+1))) (ball : SortedFormula L E (FV.{u} 3))
+    (guard : SortedFormula L E V)
+    (tests : Set (SortedFormula L E (FBlock V n)))
+    (atomic : ∀ (P : T.PointedModel (cod V n)),
+      let v := objectBaseAssignment P.point
+      let b := P.point .vf ∘ fresh
+      let D := productAt ball P.model b
+      guard.realize P.model v → D.Nonempty → (∀ x ∈ D, A.realize P.model (appendSortedBlock v x)) →
+      (∀ φ ∈ tests, ∀ x ∈ D, ∀ y ∈ D, φ.realize P.model (appendSortedBlock v x) ↔ φ.realize P.model (appendSortedBlock v y)) →
+      GoodDiscImage P.model ball (imageAt P.model ball G v b)) :
+    ∃ F : Finset (SortedFormula L E (FBlock V n)), (↑F : Set _) ⊆ tests ∧
+      ∀ (M : SortedStructure L E X) (v : ∀ s, V s → X s) (_ : ∀ s, Nonempty (X s)) (_ : ∀ φ ∈ T, φ.realize M),
+      guard.realize M v →
+      let dom := {a | A.realize M (appendSortedBlock v a)}
+      let piece := truthCell dom (fun φ => {a | φ.realize M (appendSortedBlock v a)}) F
+      (∀ x ∈ dom, ∃! j, x ∈ piece j) ∧ (∀ j, BlockDefinable M v .vf (piece j)) ∧
+      ∀ j b, (productAt ball M b).Nonempty → productAt ball M b ⊆ piece j →
+        GoodDiscImage M ball (imageAt M ball G v b) := by
+  classical
+  let condition : SortedFormula L E (cod V n) := guard.relabel (fun _ => Sum.inl)
+  let fail := ((productForm (V := V) (n := n) ball).exBlock .vf n).conjunction (goodForm ball G).neg
+  let bad := condition.conjunction fail
+  have guardAt {Z : TCsort → Type u} (M : SortedStructure L E Z) (p : ∀ s, cod V n s → Z s) :
+      condition.realize M p ↔ guard.realize M (objectBaseAssignment p) := by
+    exact SortedFormula.realize_relabel ..
+  obtain ⟨F,hF,partition⟩ := partition_of_object_types (X := X) T A (productForm ball) bad tests (by
+    intro P inside uniform fail
+    obtain ⟨hasGuard,fail⟩ := (SortedFormula.realize_conjunction _ _ _ _).mp fail
+    obtain ⟨ne,no⟩ := (SortedFormula.realize_conjunction _ _ _ _).mp fail
+    obtain ⟨x,hx⟩ := (SortedFormula.realize_exBlock _ _ _ _).mp ne
+    apply (SortedFormula.realize_neg _ _ _).mp no
+    apply (good_eval _ _ _ _).mpr
+    exact atomic P ((guardAt _ _).mp hasGuard) ⟨x,(product_eval _ _ _ _).mp hx⟩ (fun z hz => inside z ((product_eval _ _ _ _).mpr hz))
+      (fun φ hφ a ha b hb => uniform φ hφ a b ((product_eval _ _ _ _).mpr ha) ((product_eval _ _ _ _).mpr hb)))
+  refine ⟨F,hF,?_⟩
+  intro M v hn hT valid dom piece
+  obtain ⟨one,defP,yes⟩ := partition M v hn hT
+  refine ⟨one,defP,fun j b ne sub => ?_⟩
+  have forbid := yes j b (fun a ha => sub ((product_eval _ _ _ _).mp ha))
+  by_contra no
+  apply forbid
+  refine (SortedFormula.realize_conjunction _ _ _ _).mpr ⟨(guardAt _ _).mpr valid,?_⟩
+  apply (SortedFormula.realize_conjunction _ _ _ _).mpr
+  exact ⟨(SortedFormula.realize_exBlock _ _ _ _).mpr (ne.imp (fun x hx => (product_eval _ _ _ _).mpr hx)),
+    (SortedFormula.realize_neg _ _ _).mpr (fun h => no ((good_eval _ _ _ _).mp h))⟩
+
+/-- The unguarded form of the same finite partition. -/
 theorem partition_polydisc_images (T : SortedTheory L E) (A : SortedFormula L E (FBlock V n))
     (G : SortedFormula L E (FBlock V (n+1))) (ball : SortedFormula L E (FV.{u} 3))
     (tests : Set (SortedFormula L E (FBlock V n)))
@@ -180,26 +369,11 @@ theorem partition_polydisc_images (T : SortedTheory L E) (A : SortedFormula L E 
       (∀ x ∈ dom, ∃! j, x ∈ piece j) ∧ (∀ j, BlockDefinable M v .vf (piece j)) ∧
       ∀ j b, (productAt ball M b).Nonempty → productAt ball M b ⊆ piece j →
         GoodDiscImage M ball (imageAt M ball G v b) := by
-  classical
-  let bad := ((productForm (V := V) (n := n) ball).exBlock .vf n).conjunction (goodForm ball G).neg
-  obtain ⟨F,hF,partition⟩ := partition_of_object_types (X := X) T A (productForm ball) bad tests (by
-    intro P inside uniform fail
-    obtain ⟨ne,no⟩ := (SortedFormula.realize_conjunction _ _ _ _).mp fail
-    obtain ⟨x,hx⟩ := (SortedFormula.realize_exBlock _ _ _ _).mp ne
-    apply (SortedFormula.realize_neg _ _ _).mp no
-    apply (good_eval _ _ _ _).mpr
-    exact atomic P ⟨x,(product_eval _ _ _ _).mp hx⟩ (fun z hz => inside z ((product_eval _ _ _ _).mpr hz))
-      (fun φ hφ a ha b hb => uniform φ hφ a b ((product_eval _ _ _ _).mpr ha) ((product_eval _ _ _ _).mpr hb)))
-  refine ⟨F,hF,?_⟩
-  intro M v hn hT dom piece
-  obtain ⟨one,defP,yes⟩ := partition M v hn hT
-  refine ⟨one,defP,fun j b ne sub => ?_⟩
-  have forbid := yes j b (fun a ha => sub ((product_eval _ _ _ _).mp ha))
-  by_contra no
-  apply forbid
-  apply (SortedFormula.realize_conjunction _ _ _ _).mpr
-  exact ⟨(SortedFormula.realize_exBlock _ _ _ _).mpr (ne.imp (fun x hx => (product_eval _ _ _ _).mpr hx)),
-    (SortedFormula.realize_neg _ _ _).mpr (fun h => no ((good_eval _ _ _ _).mp h))⟩
+  let guard : SortedFormula L E V := .imp .falsum .falsum
+  obtain ⟨F,sub,h⟩ := partition_polydisc_images_with_guard (X := X) T A G ball guard tests
+    (fun P _ => atomic P)
+  refine ⟨F,sub,fun M v ne models => h M v ne models ?_⟩
+  exact False.elim
 
 /-- In the pure-language version of 3.16, the finite truth patterns
 are themselves pure formulas over exactly the parameters of the input. -/

@@ -1,7 +1,10 @@
 module
 
 public import Section3.DerivativeFormula
+
 import all Section3.NormalizedSlice
+
+set_option linter.style.haveILetI false
 
 public section
 
@@ -62,6 +65,39 @@ structure ResidueBranch (B : Set O) (g d : O → K) (c : K) where
   meanValue : ∀ x ∈ B, ∀ y ∈ B, IsLocalRing.residue O x ≠ IsLocalRing.residue O y →
     ∃ z ∈ uIcc x y, (fieldValue y : K) - fieldValue x = ((y : K)-x)*fieldDerivative z
 
+/-- The normalized residue function has the contracted normalized
+derivative at every label in the interior of the branch. -/
+theorem ResidueBranch.derivative_on_twoSidedLabels {B : Set O}
+    {g d : O → K} {c : K} (H : ResidueBranch O hO B g d c) (hB : B.OrdConnected) :
+    letI := residueLinearOrder O hO
+    ∀ r ∈ twoSidedLabels (IsLocalRing.residue O) B,
+      HasOrderDerivativeAt H.residueValue r (H.residueDerivative r) := by
+  let := residueLinearOrder O hO
+  let := residue_isOrderedRing O hO
+  let p := IsLocalRing.residue O
+  let U := twoSidedLabels p B
+  have inside : p ⁻¹' U ⊆ B := preimage_twoSidedLabels_subset (residue_monotone O hO) hB
+  intro r hr
+  apply derivative_on_residue_interval O hO U H.fieldValue H.fieldDerivative _ _ r hr
+    (fun x hx => H.contracts x (inside hx)) (fun x hx => H.contractsDerivative x (inside hx))
+  · obtain ⟨⟨a,ha,hlo⟩,b,hb,hhi⟩ := hr
+    refine ⟨min (r-p a) (p b-r),lt_min (sub_pos.mpr hlo) (sub_pos.mpr hhi),?_⟩
+    intro h hsmall
+    obtain ⟨hl,hu⟩ := lt_min_iff.mp hsmall
+    exact ⟨⟨a,ha,by linarith [(abs_lt.mp hl).1]⟩,b,hb,by linarith [(abs_lt.mp hu).2]⟩
+  · exact H.continuousDerivative r hr
+  · intro x y hx hy hne
+    obtain ⟨z,hz,hd⟩ := H.meanValue x (inside hx) y (inside hy) hne
+    have between := (residue_monotone O hO).mapsTo_uIcc hz
+    refine ⟨z,hz,?_,hd⟩
+    obtain ⟨⟨a,ha,hal⟩,b,hb,hbh⟩ := hx
+    obtain ⟨⟨a',ha',hal'⟩,b',hb',hbh'⟩ := hy
+    rcases le_total (p x) (p y) with h | h
+    · rw [uIcc_of_le h] at between
+      exact ⟨⟨a,ha,hal.trans_le between.1⟩,b',hb',between.2.trans_lt hbh'⟩
+    · rw [uIcc_of_ge h] at between
+      exact ⟨⟨a',ha',hal'.trans_le between.1⟩,b,hb,between.2.trans_lt hbh⟩
+
 /-- The scale-independent test in 3.31 succeeds on the open interval
 strictly between labels of the branch. -/
 theorem normalizedSlice_in_branch {B : Set O} (hB : B.OrdConnected)
@@ -69,33 +105,11 @@ theorem normalizedSlice_in_branch {B : Set O} (hB : B.OrdConnected)
     letI := residueLinearOrder O hO
     let U := twoSidedLabels (IsLocalRing.residue O) B
     ∀ r ∈ U, NormalizedSliceAt O hO ((IsLocalRing.residue O) ⁻¹' U) g d c r := by
-  let := residueLinearOrder O hO
-  let := residue_isOrderedRing O hO
-  let p := IsLocalRing.residue O
-  let U := twoSidedLabels p B
-  have inside : p ⁻¹' U ⊆ B := preimage_twoSidedLabels_subset (residue_monotone O hO) hB
-  change ∀ r ∈ U, NormalizedSliceAt O hO (p ⁻¹' U) g d c r
+  letI := residueLinearOrder O hO
+  dsimp only
   intro r hr
-  have der : HasOrderDerivativeAt H.residueValue r (H.residueDerivative r) := by
-    apply derivative_on_residue_interval O hO U H.fieldValue H.fieldDerivative _ _ r hr
-      (fun x hx => H.contracts x (inside hx)) (fun x hx => H.contractsDerivative x (inside hx))
-    · obtain ⟨⟨a,ha,hlo⟩,b,hb,hhi⟩ := hr
-      refine ⟨min (r-p a) (p b-r),lt_min (sub_pos.mpr hlo) (sub_pos.mpr hhi),?_⟩
-      intro h hsmall
-      obtain ⟨hl,hu⟩ := lt_min_iff.mp hsmall
-      exact ⟨⟨a,ha,by linarith [(abs_lt.mp hl).1]⟩,b,hb,by linarith [(abs_lt.mp hu).2]⟩
-    · exact H.continuousDerivative r hr
-    · intro x y hx hy hne
-      obtain ⟨z,hz,hd⟩ := H.meanValue x (inside hx) y (inside hy) hne
-      have between := (residue_monotone O hO).mapsTo_uIcc hz
-      refine ⟨z,hz,?_,hd⟩
-      obtain ⟨⟨a,ha,hal⟩,b,hb,hbh⟩ := hx
-      obtain ⟨⟨a',ha',hal'⟩,b',hb',hbh'⟩ := hy
-      rcases le_total (p x) (p y) with h | h
-      · rw [uIcc_of_le h] at between
-        exact ⟨⟨a,ha,hal.trans_le between.1⟩,b',hb',between.2.trans_lt hbh'⟩
-      · rw [uIcc_of_ge h] at between
-        exact ⟨⟨a',ha',hal'.trans_le between.1⟩,b,hb,between.2.trans_lt hbh⟩
+  have inside := preimage_twoSidedLabels_subset (residue_monotone O hO) hB
+  have der := H.derivative_on_twoSidedLabels O hO hB r hr
   refine ⟨H.residueValue,fun x hx => ⟨H.fieldValue x,H.value x (inside hx),H.contracts x (inside hx)⟩,?_⟩
   intro x hx he
   refine ⟨H.fieldDerivative x,H.derivative x (inside hx),?_⟩

@@ -1,5 +1,9 @@
 module
 
+public import Section2.NativeCoordinateGraphs
+public import Section2.FixedBaseResidueFormulas
+public import Section2.CanonicalImmediateExtension
+
 public import Section2.PowerBounded
 public import Section2.Language
 public import Section2.LeadingTerm
@@ -52,6 +56,7 @@ public import Section2.QuotientInterpretation
 public import Section2.ValuedFieldFormulas
 public import Section2.FieldGeneratedEmbedding
 public import Section2.FieldTypeLift
+public import Section2.FiniteFieldSaturation
 public import Section2.DirectedSubstructure
 public import Section2.ResidueInterpretation
 public import Section2.DefinableCharts
@@ -107,12 +112,17 @@ public import Section2.AdjunctionPowers
 public import Section2.WilkieInequality
 public import Section2.GeneratedRVAdjunction
 public import Section2.CanonicalQuantifierElimination
+public import Section2.CanonicalRecovery
 public import Section2.TrivialAdjunctionRank
 public import Section2.ImmediateFieldLift
 public import Section2.ImmediateTranslateLift
 public import Section2.RVExchange
 public import Section2.RVResidueClosure
+public import Section2.RVPregeometry
 public import Section2.DiscCodes
 public import Section2.ElementaryGenerated
 public import Section2.HahnExample
 public import Section2.FieldClosureUnderRV
+public import Section2.SaturatedElementaryExtension
+public import Section2.CanonicalHomogeneity
+public import Section2.RelativeTermMatroid

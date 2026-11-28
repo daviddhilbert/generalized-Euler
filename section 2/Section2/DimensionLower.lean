@@ -52,4 +52,36 @@ theorem vfDimension_le_arity_of_definable_embedding
   have hfield : a .vf = x := congrArg Prod.fst hax
   rwa [hfield, hxrank, hdim] at hk
 
+/-- Choose coordinates spanning a tuple of relative rank at most k.
+Add unused coordinates when the actual rank is smaller. -/
+theorem exists_coordinate_basis_of_rank_le {A : Type*} (B : Matroid A) (ground : B.E = Set.univ)
+    {n k : ℕ} (x : Fin n → A) (hk : k ≤ n) (rank : B.eRk (Set.range x) ≤ k) :
+    ∃ p : Fin k ↪ Fin n, Set.range x ⊆ B.closure (Set.range (x ∘ p)) := by
+  classical
+  obtain ⟨D, hD⟩ := B.exists_isBasis' (Set.range x)
+  have sub := hD.subset
+  let i (a : D) : Fin n := (sub a.property).choose
+  have hi (a : D) : x (i a) = a.val := (sub a.property).choose_spec
+  have inj : Function.Injective i := fun a b h =>
+    Subtype.ext ((hi a).symm.trans ((congrArg x h).trans (hi b)))
+  let P := Set.range i
+  have eP : P.encard = D.encard := inj.encard_range
+  have hP : P.ncard ≤ k := by
+    rw [Set.ncard, eP, hD.encard_eq_eRk]
+    exact ENat.toNat_le_toNat rank (by simp)
+  obtain ⟨Q, hPQ, _, hQ⟩ := Set.exists_subsuperset_card_eq (t := (Set.univ : Set (Fin n)))
+    (Set.subset_univ P) hP (by simpa using hk)
+  let e : Fin k ≃ Q := (Finite.equivFinOfCardEq (by simpa [Set.ncard_eq_toFinset_card'] using hQ)).symm
+  let p : Fin k ↪ Fin n := e.toEmbedding.trans (Function.Embedding.subtype Q)
+  have hsub : D ⊆ Set.range (x ∘ p) := by
+    intro a ha
+    let j : Q := ⟨i ⟨a, ha⟩, hPQ (Set.mem_range_self _)⟩
+    obtain ⟨l, hl⟩ := e.surjective j
+    exact ⟨l, (congrArg (fun v : Q => x v.val) hl).trans (hi ⟨a, ha⟩)⟩
+  refine ⟨p, ?_⟩
+  calc
+    Set.range x ⊆ B.closure (Set.range x) := B.subset_closure _ (by rw [ground]; exact Set.subset_univ _)
+    _ = B.closure D := hD.closure_eq_closure.symm
+    _ ⊆ B.closure (Set.range (x ∘ p)) := B.closure_subset_closure hsub
+
 end GeneralizedEuler.Section2

@@ -231,6 +231,30 @@ theorem exists_rv_formula_of_definable
     | rv => rfl
   rw [hφ, h, ← hqφ, hpq]
 
+/-- A definition of an RV set over a substructure needs only the
+parameters in its RV sort. -/
+theorem definableOver_rv_parameters
+    {D : Set (∀ s, RVVariables V s → X s)}
+    (hD : SortedDefinableOver M S.carrier D)
+    (hQE : ∀ φ : SortedFormula L E (FullRVVariables S V),
+      ∃ q : SortedFormula L E (FullRVVariables S V), q.IsQF ∧
+        ∀ v, q.realize M v ↔ φ.realize M v) :
+    SortedDefinableOver M (fun s => match s with | .vf => ∅ | .rv => S.carrier .rv) D := by
+  obtain ⟨ψ, _, hψ⟩ := exists_rv_formula_of_definable S hD hQE
+  let A (s : TCsort) : Set (X s) := match s with | .vf => ∅ | .rv => S.carrier .rv
+  let rename (s : TCsort) : ReductRVVariables S V s → (A s : Type z) ⊕ RVVariables V s :=
+    match s with | .vf => PEmpty.elim | .rv => id
+  refine ⟨ψ.relabel rename, fun x => ?_⟩
+  rw [SortedFormula.realize_relabel]
+  have eq : (fun s => Sum.elim (Subtype.val : A s → X s) (x s) ∘ rename s) =
+      reductRVAssignment S (x .rv) := by
+    funext s i
+    cases s
+    · exact i.elim
+    · rfl
+  rw [eq]
+  exact hψ x
+
 end Reduction
 
 end GeneralizedEuler.Section2

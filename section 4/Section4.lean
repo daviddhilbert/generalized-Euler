@@ -1,5 +1,11 @@
 module
 
+public import Section4.SignedEulerDescent
+public import Section4.BoundedValueEuler
+public import Section4.SignedAffinePartitions
+public import Section4.ResidueStableEquality
+public import Section4.PositiveResidueRange
+
 public import Section4.AdaptedParameterCones
 public import Section4.AffineLifts
 public import Section4.AffineRectangleIsomorphism
@@ -149,6 +155,9 @@ public import Section4.ProjectedValuePiece
 public import Section4.ProjectionMinor
 public import Section4.Proposition421
 public import Section4.Proposition421ByHeight
+public import Section4.FixedBaseTensorPresentation
+public import Section4.SemilinearSharp
+public import Section4.SignedDisjointLanguage
 public import Section4.PureFactorAssignments
 public import Section4.QuotientSpanProfiles
 public import Section4.RVFamilyOperations
@@ -276,3 +285,5 @@ public import Section4.ValueSubdivisionSum
 public import Section4.ValueTagComparison
 public import Section4.WholeFiberRelation
 public import Section4.WholeMatchRectangles
+public import Section4.IntegralAffineCompletion
+public import Section4.MixedRVFiberDimension

@@ -114,8 +114,7 @@ theorem mixed_set_partition_into_lifts {n : ℕ} {I : Type} [Finite I]
     (immediate : ∀ n (b : Fin n → K) (x y : K),
       let B := SortedStructure.termGenerated 𝓜 (centerAssignment O hO power S b)
       (∀ c : B.carrier .vf, rv O (x - c.val) = rv O (y - c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ B.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType 𝓜 (B.carrier .vf) x y)
     (A : Set (SortedAssignment (CanonicalSort O) (MixedVariables n I)))
     (defA : SortedDefinableOver 𝓜 S.carrier A)
     (finiteFibers : ∀ x : Fin n → K, {t | (x,t) ∈ mixedTuple '' A}.Finite) :
@@ -207,8 +206,7 @@ theorem fieldClass_eq_sum_lifts
     (immediate : ∀ n (b : Fin n → K) (x y : K),
       let B := SortedStructure.termGenerated 𝓜 (centerAssignment O hO power S b)
       (∀ c : B.carrier .vf, rv O (x - c.val) = rv O (y - c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ B.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType 𝓜 (B.carrier .vf) x y)
     (A : VFObject 𝓜 S) :
     ∃ U : Set (Fin A.2.vfArity) → GradedObject 𝓜 S, fieldClass 𝓜 S A = ∑ i, liftObjectClass (U i) := by
   classical
@@ -233,8 +231,7 @@ theorem liftClassHom_surjective
     (immediate : ∀ n (b : Fin n → K) (x y : K),
       let B := SortedStructure.termGenerated 𝓜 (centerAssignment O hO power S b)
       (∀ c : B.carrier .vf, rv O (x - c.val) = rv O (y - c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ B.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t) :
+      SameUnaryType 𝓜 (B.carrier .vf) x y) :
     Function.Surjective (liftClassHom liftIso) := by
   classical
   let f := liftClassHom liftIso

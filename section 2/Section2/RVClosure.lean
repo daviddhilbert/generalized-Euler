@@ -34,24 +34,18 @@ end DefinablyClosed
 
 variable {X : TCsort → Type (max u v w z)} (M : SortedStructure L E X)
 
-/-- An elementary sorted substructure contains every point defined by
-a unique RV solution over its RV parameters. -/
-theorem rvDefinablyClosed_of_models_of_QE (T : SortedTheory L E)
+/-- An elementary sorted substructure contains a unique RV solution
+defined over its field and RV parameters. -/
+theorem rvPoint_mem_of_models_of_QE (T : SortedTheory L E)
     (hqe : ∀ {Var : TCsort → Type (max u v w z)} (φ : SortedFormula L E Var),
       ∃ ψ, ψ.IsQF ∧ ∀ P : T.PointedModel Var, P.realizes φ ↔ P.realizes ψ)
     (S : SortedSubstructure M) (hM : ∀ φ ∈ T, φ.realize M)
     (hS : ∀ φ ∈ T, φ.realize S.structureOn)
-    (hNonempty : ∀ s, Nonempty (S.carrier s)) : RVDefinablyClosed M (S.carrier .rv) := by
-  intro t ht
-  let A : ∀ s, Set (X s)
-    | .vf => ∅
-    | .rv => S.carrier .rv
-  change SortedDefinableOver M A {x : ∀ s, RVVariables Unit s → X s | x .rv () = t} at ht
+    (hNonempty : ∀ s, Nonempty (S.carrier s)) {t : X .rv}
+    (ht : SortedDefinableOver M S.carrier {x : ∀ s, RVVariables Unit s → X s | x .rv () = t}) :
+    t ∈ S.carrier .rv := by
+  let A := S.carrier
   obtain ⟨φ, hφ⟩ := ht
-  let p (s : TCsort) : A s → S.carrier s := fun x => ⟨x.val, by
-    cases s
-    · exact (Set.notMem_empty _ x.property).elim
-    · exact x.property⟩
   let rename (s : TCsort) : (A s : Type (max u v w z)) ⊕ RVVariables Unit s →
       AddSortedVar (fun s => (A s : Type (max u v w z))) .rv s :=
     Sum.map id (by
@@ -61,7 +55,7 @@ theorem rvDefinablyClosed_of_models_of_QE (T : SortedTheory L E)
   let θ := φ.relabel rename
   let χ := (SortedFormula.all .rv θ.neg).neg
   let q : T.PointedModel (fun s => (A s : Type (max u v w z))) :=
-    ⟨fun s => S.carrier s, S.structureOn, p, hNonempty, hS⟩
+    ⟨fun s => S.carrier s, S.structureOn, fun _ => id, hNonempty, hS⟩
   let r : T.PointedModel (fun s => (A s : Type (max u v w z))) :=
     ⟨X, M, fun _ => Subtype.val, fun s => (hNonempty s).map Subtype.val, hM⟩
   have hθ (y : X .rv) :
@@ -91,6 +85,7 @@ theorem rvDefinablyClosed_of_models_of_QE (T : SortedTheory L E)
   have hmap : S.inclusion.mapAssignment q.point = r.point := by
     funext s i
     rw [SortedEmbedding.mapAssignment_apply, SortedSubstructure.inclusion_apply]
+    rfl
   have hqψ : q.realizes ψ := by
     have h := S.inclusion.realize_qf hψ q.point
     rw [hmap] at h
@@ -123,6 +118,17 @@ theorem rvDefinablyClosed_of_models_of_QE (T : SortedTheory L E)
     rw [hmap'] at h
     exact h.mpr hq'
   exact hn ((hθ y.val).mp ((hθρ r').mpr hr') ▸ y.property)
+
+/-- The pure RV version of definable closure used by Remark 2.27. -/
+theorem rvDefinablyClosed_of_models_of_QE (T : SortedTheory L E)
+    (hqe : ∀ {Var : TCsort → Type (max u v w z)} (φ : SortedFormula L E Var),
+      ∃ ψ, ψ.IsQF ∧ ∀ P : T.PointedModel Var, P.realizes φ ↔ P.realizes ψ)
+    (S : SortedSubstructure M) (hM : ∀ φ ∈ T, φ.realize M)
+    (hS : ∀ φ ∈ T, φ.realize S.structureOn)
+    (hNonempty : ∀ s, Nonempty (S.carrier s)) : RVDefinablyClosed M (S.carrier .rv) := by
+  intro t ht
+  exact rvPoint_mem_of_models_of_QE M T hqe S hM hS hNonempty
+    (ht.mono (fun s => by cases s; exacts [Set.empty_subset _, Set.Subset.rfl]))
 
 /-- Definable closure passes to intersections. This applies to
 the two elementary extensions used in the trivial-value case. -/
@@ -331,6 +337,12 @@ theorem adjoinNewValueRV_rv_carrier (t : RV0 O) (ht : IsPositiveRV O t)
       unsignedValue O (u * P e t) = 1 → e = 0) :
     (adjoinNewValueRV O g P hP hzero hone hadd hmul hO hclamp S t ht hnew).carrier .rv =
       rvOneGeneratorMonomials O P (S.carrier .rv) t := by rfl
+
+theorem adjoinNewValueRV_vf_carrier (t : RV0 O) (ht : IsPositiveRV O t)
+    (hnew : ∀ u ∈ S.carrier .rv, u ≠ 0 → ∀ e,
+      unsignedValue O (u * P e t) = 1 → e = 0) :
+    (adjoinNewValueRV O g P hP hzero hone hadd hmul hO hclamp S t ht hnew).carrier .vf =
+      S.carrier .vf := by rfl
 
 end Adjoin
 

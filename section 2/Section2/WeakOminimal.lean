@@ -13,6 +13,7 @@ namespace GeneralizedEuler.Section2
 variable {X Y : Type*} [LinearOrder X] [LinearOrder Y]
 
 /-- A unary set is a finite union of convex subsets of its order. -/
+@[expose]
 def FiniteConvexUnion (D : Set X) : Prop :=
   ∃ (n : ℕ) (C : Fin n → Set X), (∀ i, Set.OrdConnected (C i)) ∧ D = ⋃ i, C i
 

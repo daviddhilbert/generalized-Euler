@@ -2,6 +2,7 @@ module
 
 public import Section5.UnaryRecoveryPartition
 public import Section2.RecoveredValuedField
+public import Section2.UnaryType
 
 /-! Field exchange gives the term tuple for the recovered coordinate.
 The closure hypothesis is the conclusion of the RV-to-VF point theorem. -/
@@ -103,47 +104,63 @@ theorem output_recovery_terms_of_exchange (i : Fin n)
     a b exchange output (fun k nk => (nk (Finset.mem_univ k)).elim)
   exact ⟨j,T,e⟩
 
-theorem output_field_closure_of_immediate_movers {m : ℕ}
+/-- Quantifying the other output coordinates reduces field recovery to
+the unary type of one coordinate, with the input and RV parameters fixed. -/
+theorem output_field_closure_of_unary_types {m : ℕ}
     (A : Set (SortedAssignment X (MixedVariables n I)))
     (B : Set (SortedAssignment X (MixedVariables m J))) (f : A ≃ B)
     (defF : DefinableRelation M S.carrier (fun a b => ∃ ha : a ∈ A, (f ⟨a,ha⟩).val = b))
     (move : letI := valuedStructureOfSorted M ∅
       ∀ (a : A) (y : X .vf),
         y ∉ Substructure.closure (convexLanguage L) (S.carrier .vf ∪ Set.range (a.val .vf)) →
-        ∃ e : SortedIsomorphism M M, e.toEmbedding .vf y ≠ y ∧
-          (∀ x ∈ S.carrier .vf ∪ Set.range (a.val .vf), e.toEmbedding .vf x = x) ∧
-          ∀ t : X .rv, e.toEmbedding .rv t = t) :
+        ∃ z, z ≠ y ∧ SameUnaryType M (S.carrier .vf ∪ Set.range (a.val .vf)) y z) :
     letI := valuedStructureOfSorted M ∅
     ∀ (a : A) (k : Fin m), (f a).val .vf k ∈
       Substructure.closure (convexLanguage L) (S.carrier .vf ∪ Set.range (a.val .vf)) := by
   intro a k
   by_contra outside
-  obtain ⟨e,neq,hvf,hrv⟩ := move a _ outside
-  obtain ⟨φ,hφ⟩ := defF
-  let w := appendAssignments a.val (f a).val
-  let b := e.toSortedEmbedding.mapAssignment (f a).val
-  let W := SumVariables (MixedVariables n I) (MixedVariables m J)
-  let named (x : SortedAssignment X W) (s : TCsort) : WithBase S.carrier W s → X s :=
-    Sum.elim Subtype.val (x s)
-  have old : ∃ ha : a.val ∈ A, (f ⟨a.val,ha⟩).val = (f a).val := ⟨a.property,rfl⟩
-  have holds := (hφ w).1 old
-  have assignment : e.toSortedEmbedding.mapAssignment (named w) = named (appendAssignments a.val b) := by
-    funext s k
-    simp only [SortedEmbedding.mapAssignment_apply]
-    rcases k with c | (i | j)
-    · cases s
-      · exact hvf _ (Or.inl c.property)
-      · exact hrv _
-    · cases s
-      · exact hvf _ (Or.inr (Set.mem_range_self i))
-      · exact hrv _
-    · change e.toEmbedding s ((f a).val s j) = e.toSortedEmbedding.mapAssignment (f a).val s j
-      rw [SortedEmbedding.mapAssignment_apply]
-  have moved := (e.realize_iff φ (named w)).2 holds
-  rw [assignment] at moved
-  obtain ⟨_,eq⟩ : ∃ ha : a.val ∈ A, (f ⟨a.val,ha⟩).val = b :=
-    (hφ (appendAssignments a.val b)).2 moved
-  apply neq
-  simpa only [b,SortedEmbedding.mapAssignment_apply] using (congrFun (congrFun eq.symm .vf) k)
+  obtain ⟨z, ne, same⟩ := move a _ outside
+  obtain ⟨φ, hφ⟩ := defF
+  let W := WithBase S.carrier (SumVariables (MixedVariables n I) (MixedVariables m J))
+  let rename (s : TCsort) : W s → AddSortedBlock W .vf m s :=
+    match s with
+    | .vf => fun
+      | .inr (.inr j) => .inr ⟨j, ⟨rfl⟩⟩
+      | .inl c => .inl (.inl c)
+      | .inr (.inl j) => .inl (.inr (.inl j))
+    | .rv => .inl
+  let equal : SortedFormula L E (AddSortedBlock W .vf m) :=
+    .equal (.var (s := .vf) (.inr ⟨k, ⟨rfl⟩⟩)) (.var (.inl (.inr (.inr k))))
+  let χ := ((φ.relabel rename).conjunction equal).exBlock .vf m
+  let names (t : X .vf) (s : TCsort) : W s → X s :=
+    match s with
+    | .vf => Sum.elim Subtype.val (Sum.elim (a.val .vf) (fun _ => t))
+    | .rv => Sum.elim Subtype.val (Sum.elim (a.val .rv) ((f a).val .rv))
+  let output (p : Fin m → X .vf) : SortedAssignment X (MixedVariables m J) :=
+    fun s => match s with | .vf => p | .rv => (f a).val .rv
+  have eval (t : X .vf) : χ.realize M (names t) ↔ (f a).val .vf k = t := by
+    rw [SortedFormula.realize_exBlock]
+    have check (p : Fin m → X .vf) :
+        (φ.relabel rename).realize M (appendSortedBlock (names t) p) ↔
+          ∃ ha : a.val ∈ A, (f ⟨a.val,ha⟩).val = output p := by
+      rw [SortedFormula.realize_relabel]
+      have eq : (fun s => appendSortedBlock (names t) p s ∘ rename s) =
+          (fun s => Sum.elim Subtype.val (appendAssignments a.val (output p) s)) := by
+        funext s j
+        cases s <;> rcases j with j | (j | j) <;> rfl
+      rw [eq]
+      exact (hφ (appendAssignments a.val (output p))).symm
+    simp only [SortedFormula.realize_conjunction, check]
+    change (∃ p : Fin m → X .vf, (∃ ha : a.val ∈ A, (f ⟨a.val,ha⟩).val = output p) ∧ p k = t) ↔ _
+    constructor
+    · rintro ⟨p, ⟨ha, eq⟩, ht⟩
+      exact (congrArg (fun q => q .vf k) eq).trans ht
+    · intro ht
+      exact ⟨(f a).val .vf, ⟨a.property, by funext s; cases s <;> rfl⟩, ht⟩
+  have truth := same χ (names ((f a).val .vf k)) (names z) (fun i => match i with
+    | .inl c => Or.inr ⟨rfl, Or.inl c.property⟩
+    | .inr (.inl j) => Or.inr ⟨rfl, Or.inr (Set.mem_range_self j)⟩
+    | .inr (.inr _) => Or.inl ⟨rfl, rfl⟩) rfl
+  exact ne ((eval z).mp (truth.mp ((eval _).mpr rfl))).symm
 
 end GeneralizedEuler.Section5

@@ -146,18 +146,17 @@ theorem value_semiring_injective : Function.Injective val := by
 include g agrees units clamp powers hv hs interpret witness primitives base reps minus qe sat rvSat χ line
   order step positive satUnary bounded geometric bp br gp gr oldStep semi in
 theorem residue_cancellation_iff (ordinary : ResidueSemiring model S lab →+* ℤ)
-    (classify : ResidueEulerClassification (M := model) (S := S) lab ordinary) {i : ℕ} (R : RVObject model S i)
+    {i : ℕ} (R : RVObject model S i)
     (finite : R.IsResidue model S lab)
+    (zeroDouble : ordinary (residueClass R finite) = 0 →
+      residueClass R finite + residueClass R finite = residueClass R finite)
     (poly : χ (residueClass R finite) = Polynomial.C (ordinary (residueClass R finite)) * Polynomial.X^i) (k : ℕ) :
     Function.Injective (fun x : homogeneousValue (J := JS) A k => objectClass model S ⟨i,R⟩ * val x.val) ↔
       ordinary (residueClass R finite) ≠ 0 := by
   constructor
   · intro inj zero
-    let a : residueDegree (M := model) (S := S) lab i := ⟨residueClass R finite,residueDegree_class (M := model) (S := S) lab R finite⟩
-    have dup : residueClass R finite + residueClass R finite = residueClass R finite :=
-      congrArg Subtype.val (classify.zero_double a zero)
     have dr : objectClass model S ⟨i,R⟩ + objectClass model S ⟨i,R⟩ = objectClass model S ⟨i,R⟩ := by
-      rw [← includeResidue_class R finite,← map_add,dup]
+      rw [← includeResidue_class R finite,← map_add,zeroDouble zero]
     have hp : A.Definable JS ({1} : Set (Fin k → SignedValueGroup O)) :=
       (image_value_zero O) ▸ signedDef (zeroTuple_definable (J := JG) G k)
     exact duplicate_residue_not_injective A val (1 : Fin k → SignedValueGroup O) hp _ dr inj
@@ -176,7 +175,9 @@ include g agrees units clamp primitives base minus qe sat rvSat order step posit
 /-- Question 4.16 and Corollary 4.22a with the RV lift and the graded
 residue polynomial constructed from the geometric inputs. -/
 theorem section_four_value_injectivity_and_cancellation (ordinary : ResidueSemiring model S lab →+* ℤ)
-    (classify : ResidueEulerClassification (M := model) (S := S) lab ordinary) (unitLine : ordinary torus = -1) :
+    (zeroDouble : ∀ {i} (R : RVObject model S i) (h : R.IsResidue model S lab),
+      ordinary (residueClass R h) = 0 → residueClass R h + residueClass R h = residueClass R h)
+    (unitLine : ordinary torus = -1) :
     Function.Injective affineValueMap ∧
     ∀ {i} (R : RVObject model S i) (finite : R.IsResidue model S lab) (k : ℕ),
       Function.Injective (fun x : homogeneousValue (J := JS) A k => objectClass model S ⟨i,R⟩ * affineValueMap x.val) ↔
@@ -193,6 +194,6 @@ theorem section_four_value_injectivity_and_cancellation (ordinary : ResidueSemir
   exact residue_cancellation_iff O v hv s hs G B hO P g agrees units clamp powers S A defSharp
     (fun {_} => affineValueLift) @interpret he L signedDef witness primitives base reps minus @qe sat
     rvSat χ line order step positive satUnary bounded geometric bp br gp gr oldStep @semi ordinary
-    classify R finite (homogeneous R finite) k
+    R finite (zeroDouble R finite) (homogeneous R finite) k
 
 end GeneralizedEuler.Section4

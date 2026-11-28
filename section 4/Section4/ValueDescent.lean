@@ -30,6 +30,16 @@ structure PieceMeasure (J : Language) {V : Type*} [J.Structure V] (A : Set V)
 
 namespace PieceMeasure
 variable (μ : PieceMeasure J A T)
+
+/-- Restrict an ordinary measure to sets and maps defined over a smaller base. -/
+def restrict {B : Set V} (h : B ⊆ A) : PieceMeasure J B T where
+  weight D hd := μ.weight D (hd.mono h)
+  empty := μ.empty
+  one := μ.one
+  cut D E hd he disj := μ.cut D E (hd.mono h) (he.mono h) disj
+  iso D E hd he e graph := μ.iso D E (hd.mono h) (he.mono h) e (graph.mono h)
+  prod D E hd he := μ.prod D E (hd.mono h) (he.mono h)
+
 def tagged (U : Graded (J := J) A) := ∑ i, μ.weight (U.2.piece i) (U.2.isDefinable i)
 
 theorem partition {I : Type} [Fintype I] {k} (D : Set (Fin k → V)) (hd : A.Definable J D)

@@ -33,8 +33,7 @@ theorem unary_deformation
     (sat : RealizesFinitelySatisfiableTypes M (CenterTestVariables S.carrier I)
       (CenterTestAssignments S.carrier I))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x - c.val) = rv O (y - c.val)) →
-      ∃ e : SortedIsomorphism M M, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType M (S.carrier .vf) x y)
     (A : Set (K × (I → RV0 O)))
     (hA : SortedDefinableOver M S.carrier {a : ∀ s, MixedVariables 1 I s → CanonicalSort O s |
       (a .vf 0, a .rv) ∈ A}) :
@@ -70,8 +69,7 @@ theorem unary_preparation_of_indexed_tests {J : Type*} [Finite J] (I : J → Typ
     (sat : ∀ j, RealizesFinitelySatisfiableTypes M (CenterTestVariables S.carrier (I j))
       (CenterTestAssignments S.carrier (I j)))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x - c.val) = rv O (y - c.val)) →
-      ∃ e : SortedIsomorphism M M, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType M (S.carrier .vf) x y)
     (A : ∀ j, Set (K × (I j → RV0 O)))
     (hA : ∀ j, SortedDefinableOver M S.carrier {a : ∀ s, MixedVariables 1 (I j) s → CanonicalSort O s |
       (a .vf 0, a .rv) ∈ A j}) :
@@ -100,8 +98,7 @@ theorem unary_preparation_of_finite_family {J : Type*} [Finite J]
     (sat : RealizesFinitelySatisfiableTypes M (CenterTestVariables S.carrier I)
       (CenterTestAssignments S.carrier I))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x - c.val) = rv O (y - c.val)) →
-      ∃ e : SortedIsomorphism M M, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType M (S.carrier .vf) x y)
     (A : J → Set (K × (I → RV0 O)))
     (hA : ∀ j, SortedDefinableOver M S.carrier {a : ∀ s, MixedVariables 1 I s → CanonicalSort O s |
       (a .vf 0, a .rv) ∈ A j}) :

@@ -69,6 +69,55 @@ theorem adjoinFieldRepresentative_neg_eq (D : L.Substructure K) (a : K) :
   apply (le_neg a).antisymm
   simpa only [neg_neg] using le_neg (-a)
 
+omit [IsStrictOrderedRing K] [L.Structure (Residue O)] in
+/-- Tyne's Valuation Property (12.10) and Residue Property (13.4) for
+the singly generated extension of an old nontrivially valued model. -/
+@[expose] def HasTyneAdjunctionProperties : Prop :=
+    ∀ (D : L.Substructure K) (x : K), x ∉ D →
+      let V := subfieldOfFieldSubstructure terms hK D
+      let B := subfieldOfFieldSubstructure terms hK (adjoinFieldRepresentative D x)
+      (¬ ∀ y ∈ V, y ≠ 0 → O.valuation y = 1) →
+        ((∃ y ∈ B, O.valuation y ∉ O.valuation '' (V : Set K)) →
+          ∃ d ∈ V, O.valuation (x - d) ∉ O.valuation '' (V : Set K)) ∧
+        TyneResidueProperty O V B x
+
+set_option linter.style.haveILetI false in
+omit [IsStrictOrderedRing K] [L.Structure (Residue O)] in
+/-- Tyne's Valuation and Residue Properties give the translate
+detector. The trivially valued base is handled directly. -/
+theorem detects_new_RV_of_tyne
+    (hTyne : HasTyneAdjunctionProperties terms hK O) :
+    ∀ (D : L.Substructure K) (x : K),
+      (∃ y ∈ adjoinFieldRepresentative D x, rv O y ∉ rv O '' (D : Set K)) →
+      ∃ c : D, rv O (x - c.val) ∉ rv O '' (D : Set K) := by
+  intro D x
+  rintro ⟨y, hy, hnew⟩
+  let V := subfieldOfFieldSubstructure terms hK D
+  let B := subfieldOfFieldSubstructure terms hK (adjoinFieldRepresentative D x)
+  have memV (z : K) : z ∈ V ↔ z ∈ D := mem_subfieldOfFieldSubstructure terms hK D z
+  have memB (z : K) : z ∈ B ↔ z ∈ adjoinFieldRepresentative D x :=
+    mem_subfieldOfFieldSubstructure terms hK (adjoinFieldRepresentative D x) z
+  have named : (V : Set K) = D := Set.ext memV
+  have hx : x ∉ D := fun hx =>
+    hnew ⟨y, le_adjoinFieldRepresentative_of_mem D D x le_rfl hx hy, rfl⟩
+  have sub : V ≤ B := fun z hz => (memB z).mpr
+    (le_adjoinFieldRepresentative D x ((memV z).mp hz))
+  have hNew : rv O y ∉ fieldRV O V := by rw [fieldRV, named]; exact hnew
+  suffices h : ∃ d ∈ V, rv O (x - d) ∉ fieldRV O V by
+    obtain ⟨d, hd, he⟩ := h
+    rw [fieldRV, named] at he
+    exact ⟨⟨d, (memV d).mp hd⟩, he⟩
+  by_cases trivial : ∀ z ∈ V, z ≠ 0 → O.valuation z = 1
+  · exact exists_new_translate_of_trivially_valued_field O (fun h => hx ((memV x).mp h)) trivial
+  obtain ⟨value, residue⟩ := hTyne D x hx trivial
+  by_cases hv : O.valuation y ∈ O.valuation '' (V : Set K)
+  · exact exists_new_translate_of_tyne_residue_property O residue
+      (new_residue_of_new_rv_at_old_value O sub ((memB y).mpr hy) hNew hv)
+  obtain ⟨d, hd, hD⟩ := value ⟨y, (memB y).mpr hy, hv⟩
+  refine ⟨d, hd, ?_⟩
+  rintro ⟨z, hz, he⟩
+  exact hD ⟨z, hz, by simpa only [unsignedValue_rv] using congrArg (unsignedValue O) he⟩
+
 set_option linter.style.haveILetI false in
 /-- A lift at a translated generator sends the original generator to
 the requested image, since the translation uses an element of the

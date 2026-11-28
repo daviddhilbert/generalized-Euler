@@ -3,6 +3,7 @@ module
 public import Section5.TerminalUnaryEndpointClasses
 public import Section5.TerminalUnarySliceClasses
 public import Section5.UniformRVBlowupGluing
+public import Section5.PositioningChartHypotheses
 
 /-! Arbitrary unary head contractions of the same family have common
 blowups across every head-start zero pattern. The local unary kernel
@@ -49,11 +50,13 @@ structure UnaryHeadComparisonHypotheses
     ∀ I : Type, Finite I → RealizesFinitelySatisfiableTypes 𝓜 (CenterTestVariables T.carrier I) (CenterTestAssignments T.carrier I)
   immediate : ∀ (p : SortedAssignment Z P), let T := (𝓜).termGenerated (namedTuple S p)
     ∀ x y : K, (∀ c : T.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ T.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ r, e.toEmbedding .rv r = r
-  charts : ∀ (p : SortedAssignment Z P), let T := (𝓜).termGenerated (namedTuple S p)
-    ∀ f : H.unarySlice (p .rv) ≃ J.unarySlice (p .rv), UnaryMixedGraphDefinable O hO power T f →
-      ∃ (I : Type) (_ : Finite I), Nonempty (UnaryChartPartition O hO power T f I)
+      SameUnaryType 𝓜 (T.carrier .vf) x y
+  valueDense : DenselyOrdered O.ValueGroup
+  saturationCharts : ∀ (p : SortedAssignment Z P) (m n : ℕ),
+    let T := (𝓜).termGenerated (namedTuple S p)
+    let W := SumVariables (RVVariables (Fin m ⊕ Fin n)) (MixedVariables 2 Empty)
+    RealizesFinitelySatisfiableTypes 𝓜 (WithBase T.carrier W) (BaseAssignments T.carrier W)
+  positioning : ∀ (p : SortedAssignment Z P), PositioningChartHypotheses ((𝓜).termGenerated (namedTuple S p))
 
 @[expose] def RetainedFieldFamily.terminalUnaryPatternClass
     (B : RetainedFieldFamily (canonicalStructure (L := L) O hO power) S 0 (k+1)) (tags : Fin a ≃ B.tags)
@@ -90,9 +93,13 @@ theorem unary_head_contractions_common_blowup_on_pattern
       (fiberClass (J.target.terminalUnaryRows tagsJ zero j₀ j₁) zero hz p (vJ p))
     rw [H.terminalUnaryRows_class O hO power S tagsH idxH zero hz h₀ h₁ p (vH p),
       J.terminalUnaryRows_class O hO power S tagsJ idxJ zero hz j₀ j₁ p (vJ p)]
+    let : DenselyOrdered O.ValueGroup := hyp.valueDense
+    let : Finite H.target.tags := H.target.finiteTags
+    let : Finite J.target.tags := J.target.finiteTags
     exact unary_head_slice_classes_common_blowup O hO power S H J p idxH idxJ hyp.minusOne hyp.minusOne_realizes
       hyp.fieldTerms hyp.fieldTerms_realize hyp.epsilon_nonzero hyp.epsilon_small neg (hyp.saturationCenters p)
-      (hyp.immediate p) (hyp.charts p) (lifted p)
+      (hyp.immediate p) (fun f h => (hyp.positioning p).unary_chart_partition T hyp.fieldTerms hyp.minusOne
+        hyp.minusOne_realizes hyp.fieldTerms_realize f (hyp.saturationCharts p) h) (lifted p)
   have glued := uniform_rv_common_blowup_glues O hO power S neg I (A := U) (B := V) zero hz
     (fun p _ => vH (rvTupleAssignment p)) (fun p _ => vJ (rvTupleAssignment p)) hyp.saturationCover
     (fun p _ => hyp.saturationBounds (rvTupleAssignment p)) (fun p _ => c (rvTupleAssignment p))

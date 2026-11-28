@@ -47,21 +47,30 @@ theorem eventually_rv_comp_eq (hO : IsOrderConvex O) {e : K} (he : 0 < e)
     rw [show g z = 0 from h, hz]
   · exact hc.tendsto.eventually (eventually_rv_eq O hO he heO hz)
 
+/-- A point isolated by finitely many leading terms is a critical point
+of at least one of the field functions. -/
+theorem isolated_output_mem_critical {I : Type*} [Finite I]
+    (hO : IsOrderConvex O) {e : K} (he : 0 < e) (heO : O.valuation e < 1)
+    (g : I → K → K) (x : K)
+    (isolated : ∀ y, (∀ i, rv O (g i y) = rv O (g i x)) → y = x) :
+    x ∈ ⋃ i, criticalSet (g i) := by
+  by_contra hout
+  have hloc (i : I) := eventually_rv_comp_eq O hO he heO (g i)
+    (fun hi => hout (Set.mem_iUnion.mpr ⟨i, hi⟩))
+  have hall := Filter.eventually_all.mpr hloc
+  have heq : ∀ᶠ y in 𝓝 x, y = x := hall.mono (fun y hy => isolated y hy)
+  obtain ⟨l, r, ⟨hl, hr⟩, hsub⟩ := mem_nhds_iff_exists_Ioo_subset.mp heq
+  obtain ⟨y, hfy, hyr⟩ := exists_between hr
+  exact hfy.ne' (hsub ⟨hl.trans hfy, hyr⟩)
+
 /-- Uniform in all auxiliary inputs. Off the field-definable finite
 critical fibers the graph would contain an interval in its output coordinate. -/
 theorem graph_output_mem_critical {X T I : Type*} [Finite I]
     (hO : IsOrderConvex O) {e : K} (he : 0 < e) (heO : O.valuation e < 1)
     (f : X → T → K) (g : I → X → K → K)
     (graph : ∀ x t y, (∀ i, rv O (g i x y) = rv O (g i x (f x t))) → y = f x t)
-    (x : X) (t : T) : f x t ∈ ⋃ i, criticalSet (g i x) := by
-  by_contra hout
-  have hloc (i : I) := eventually_rv_comp_eq O hO he heO (g i x)
-    (fun hi => hout (Set.mem_iUnion.mpr ⟨i, hi⟩))
-  have hall := Filter.eventually_all.mpr hloc
-  have heq : ∀ᶠ y in 𝓝 (f x t), y = f x t := hall.mono (fun y hy => graph x t y hy)
-  obtain ⟨l, r, ⟨hl, hr⟩, hsub⟩ := mem_nhds_iff_exists_Ioo_subset.mp heq
-  obtain ⟨y, hfy, hyr⟩ := exists_between hr
-  exact hfy.ne' (hsub ⟨hl.trans hfy, hyr⟩)
+    (x : X) (t : T) : f x t ∈ ⋃ i, criticalSet (g i x) :=
+  isolated_output_mem_critical O hO he heO (fun i => g i x) (f x t) (graph x t)
 
 /-- Corollary 3.7, using o-minimal finiteness of the critical sets of the
 field terms. Taking a field input x gives the relative fiber version. -/

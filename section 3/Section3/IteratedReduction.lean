@@ -21,6 +21,17 @@ noncomputable def orderPartial (i : Fin n) (g : (Fin n → k) → k) (x : Fin n 
   classical
   exact if h : ∃ s, HasOrderDerivativeAt (fun u => g (Function.update x i u)) (x i) s then h.choose else 0
 
+omit [TopologicalSpace k] [OrderTopology k] in
+theorem orderPartial_eq_of_derivative {i : Fin n} {f : (Fin n → k) → k}
+    {x : Fin n → k} {d : k}
+    (h : HasOrderDerivativeAt (fun y => f (Function.update x i y)) (x i) d) :
+    orderPartial i f x = d := by
+  classical
+  let existsDerivative : ∃ s, HasOrderDerivativeAt (fun y => f (Function.update x i y)) (x i) s := ⟨d,h⟩
+  unfold orderPartial
+  rw [dite_eq_left existsDerivative]
+  exact existsDerivative.choose_spec.unique h
+
 noncomputable def iteratedOrderPartial (g : (Fin n → k) → k) : List (Fin n) → (Fin n → k) → k
   | [] => g
   | i :: w => orderPartial i (iteratedOrderPartial g w)

@@ -38,8 +38,7 @@ theorem preparedMap_of_definable
     (immediate : ∀ n (b : Fin n → K) (x y : K),
       let B := SortedStructure.termGenerated 𝓜 (centerAssignment O hO power S b)
       (∀ c : B.carrier .vf, rv O (x - c.val) = rv O (y - c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ B.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType 𝓜 (B.carrier .vf) x y)
     {n : ℕ} {I J : Type} [Finite I] [Finite J]
     (G : PointTests O n I J) (hG : PointTestsDefinable 𝓜 S G) :
     ∃ P : PreparedMap 𝓜 S G, SpecialChain O (Fin n) Set.univ P.map := by

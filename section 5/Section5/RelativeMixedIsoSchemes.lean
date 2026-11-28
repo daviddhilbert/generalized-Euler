@@ -28,6 +28,10 @@ structure RelativeMixedCarrier (M : SortedStructure L E X) (S : SortedSubstructu
 
 attribute [instance] RelativeMixedCarrier.finiteVars
 
+@[expose] def RelativeMixedCarrier.extendBase {T : SortedSubstructure M} (A : RelativeMixedCarrier M S P)
+    (sub : ∀ s, S.carrier s ⊆ T.carrier s) : RelativeMixedCarrier M T P :=
+  ⟨A.vars, A.carrier, A.definable.mono sub⟩
+
 variable {I J : Type} (A : I → RelativeMixedCarrier M S P) (B : J → RelativeMixedCarrier M S P)
 
 @[expose] def RelativeMixedCarrier.fibers [Finite I] (p : SortedAssignment X P) :
@@ -48,6 +52,15 @@ structure RelativeMixedIsoScheme where
 namespace RelativeMixedIsoScheme
 
 variable {A B} (W : RelativeMixedIsoScheme A B)
+
+@[expose] def extendBase {T : SortedSubstructure M} (sub : ∀ s, S.carrier s ⊆ T.carrier s) :
+    RelativeMixedIsoScheme (fun i => (A i).extendBase sub) (fun j => (B j).extendBase sub) where
+  source := W.source
+  target := W.target
+  graph := W.graph
+  sourceDefinable i j := (W.sourceDefinable i j).mono sub
+  targetDefinable j i := (W.targetDefinable j i).mono sub
+  graphDefinable i j := (W.graphDefinable i j).mono sub
 
 @[expose] def valid (p : SortedAssignment X P) : Prop :=
   (∀ i, FiberPartitionScheme (A i).carrier (W.source i) p) ∧

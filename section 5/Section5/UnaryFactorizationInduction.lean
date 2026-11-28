@@ -80,9 +80,7 @@ theorem unary_piecewise_factorization
     (move : letI := valuedStructureOfSorted 𝓜 ∅
       ∀ (a : Fin n → K) (y : K),
         y ∉ Substructure.closure (convexLanguage L) (S.carrier .vf ∪ Set.range a) →
-        ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf y ≠ y ∧
-          (∀ x ∈ S.carrier .vf ∪ Set.range a, e.toEmbedding .vf x = x) ∧
-          ∀ t : RV0 O, e.toEmbedding .rv t = t)
+        ∃ z, z ≠ y ∧ SameUnaryType 𝓜 (S.carrier .vf ∪ Set.range a) y z)
     (moving : Finset (Fin n)) {I J : Type} [Finite I] [Finite J]
     {A : MixedCarrier X n I} {B : MixedCarrier X n J}
     (f : MixedGraphIso 𝓜 S A B) (defA : SortedDefinableOver 𝓜 S.carrier A)
@@ -97,7 +95,7 @@ theorem unary_piecewise_factorization
     obtain ⟨i,hi⟩ := Finset.nonempty_iff_ne_empty.2 E₀
     let C₀ := {j // j ∈ moving}
     let pos (j : C₀) : Fin n := j.val
-    have out := output_field_closure_of_immediate_movers A B f.equiv f.definable
+    have out := output_field_closure_of_unary_types A B f.equiv f.definable
       (fun a y => move (a.val .vf) y)
     have recovers (a : A) :
         ∃ (j : C₀) (T : FieldTermTuple 𝓜 S (MixedVariables n Empty) n),

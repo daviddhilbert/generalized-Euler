@@ -132,8 +132,7 @@ theorem head_contraction_data_exists
     (immediate : ∀ (b : Fin n → K) (x y : K),
       let B := SortedStructure.termGenerated 𝓜 (centerAssignment O hO power S₀ b)
       (∀ c : B.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ B.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t) :
+      SameUnaryType 𝓜 (B.carrier .vf) x y) :
     Nonempty (HeadContractionData A) := by
   obtain ⟨m,terms,stable,graph,_⟩ := uniform_vertical_preparation O hO power S₀ minusOne hm F hF sat immediate
     A.verticalCarrier A.verticalCarrier_definable

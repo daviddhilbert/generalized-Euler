@@ -14,8 +14,10 @@ open scoped Topology
 variable {k : Type*} [Field k] [LinearOrder k] [IsStrictOrderedRing k] [TopologicalSpace k] [OrderTopology k]
     {L : Language} [L.Structure k] {P : Set k} {n : ℕ}
 
-private theorem mem_interior_iff_box (S : Set (Fin n → k)) (x : Fin n → k) :
-    x ∈ interior S ↔ ∃ l u : Fin n → k, (∀ j, l j < x j ∧ x j < u j) ∧
+theorem mem_interior_iff_box {X : Type*} [LinearOrder X] [TopologicalSpace X] [OrderTopology X]
+    [DenselyOrdered X] [NoMinOrder X] [NoMaxOrder X]
+    (S : Set (Fin n → X)) (x : Fin n → X) :
+    x ∈ interior S ↔ ∃ l u : Fin n → X, (∀ j, l j < x j ∧ x j < u j) ∧
       ∀ y, (∀ j, l j < y j ∧ y j < u j) → y ∈ S := by
   classical
   constructor
@@ -83,6 +85,7 @@ theorem definable_value_chart_locus {I V : Type*} [Finite I] (F : OrderedFieldTe
     (tame : ∀ S : Set (Fin n → k), (univ : Set k).Definable L S → IsNowhereDense (frontier S)) :
     ∃ W ⊆ A, P.Definable L W ∧ P.Definable L (A \ W) ∧ IsOpen W ∧
       projectionDimensionWithBot (A \ W) < (n : WithBot ℕ) ∧
+      (∀ x, x ∈ W ↔ x ∈ interior A ∧ ∀ i, x ∈ interior {y | y ∈ A ∧ v i x = v i y}) ∧
       ∀ x ∈ W, ∀ i, ∀ᶠ y in 𝓝 x, v i y = v i x := by
   classical
   let cell (i : I) (b : V) := {x ∈ A | v i x = b}
@@ -132,7 +135,8 @@ theorem definable_value_chart_locus {I V : Type*} [Finite I] (F : OrderedFieldTe
   have hthin := ((tame _ (dA.mono (subset_univ _))).union (IsNowhereDense.iUnion thin)).mono cover
   refine ⟨W,fun _ h => interior_subset h.1,dW,dA.sdiff dW,
     isOpen_interior.inter (isOpen_iInter_of_finite (fun _ => isOpen_iUnion (fun _ => isOpen_iUnion (fun _ => isOpen_interior)))),
-    dimensionWithBot_lt_arity_iff.mpr (eq_empty_of_subset_empty ((interior_mono subset_closure).trans hthin.subset)),?_⟩
+    dimensionWithBot_lt_arity_iff.mpr (eq_empty_of_subset_empty ((interior_mono subset_closure).trans hthin.subset)),
+    fun x => and_congr_right (fun _ => mem_iInter.trans (forall_congr' (fun i => (diag i) ▸ Iff.rfl))),?_⟩
   intro x hx i
   have he := (diag i) ▸ mem_iInter.mp hx.2 i
   filter_upwards [mem_interior_iff_mem_nhds.mp he] with y hy using hy.2.symm

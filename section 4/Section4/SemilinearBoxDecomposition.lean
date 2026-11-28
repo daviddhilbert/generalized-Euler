@@ -26,6 +26,29 @@ def SemilinearOver (G : Submodule F V) (D : Set (Fin k → V)) : Prop :=
   ∃ (m : ℕ) (p : Fin m → G) (n : ℕ) (a : Fin n → PairSpace (Fin k) (Fin m) F →ₗ[F] F)
     (accept : (Fin n → Bool) → Prop), ∀ x, x∈D ↔ accept (signs a (x,fun j => (p j : V)))
 
+set_option linter.style.haveILetI false in
+omit [LinearOrder F] [IsStrictOrderedRing F] [IsOrderedAddMonoid V] [IsStrictOrderedModule F V] in
+/-- Write every test using an affine row with intercept in the original base. -/
+theorem SemilinearOver.affine_tests {D : Set (Fin k → V)} (semi : SemilinearOver G D) :
+    ∃ (n : ℕ) (a : Fin n → Fin k → F) (b : Fin n → G) (accept : (Fin n → Bool) → Prop),
+      ∀ x, x ∈ D ↔ accept (fun i => decide (0 ≤ linearTest (a i) x + (b i : V))) := by
+  classical
+  obtain ⟨m,p,n,r,accept,law⟩ := semi
+  letI : DecidableEq (Fin k ⊕ Fin m) := Classical.decEq _
+  let coeff (i : Fin n) (j : Fin k ⊕ Fin m) :=
+    ((r i).comp packLinear.symm.toLinearMap) (Pi.single j (1 : F))
+  let a (i : Fin n) (j : Fin k) := coeff i (.inl j)
+  let b (i : Fin n) : G := ∑ j, coeff i (.inr j) • p j
+  refine ⟨n,a,b,accept,fun x => ?_⟩
+  rw [law]
+  apply Iff.of_eq
+  apply congrArg accept
+  funext i
+  unfold signs
+  apply Bool.decide_congr
+  simp only [evalRow, linearTest, pack, a, b, coeff, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr,
+    Submodule.coe_sum, Submodule.coe_smul]
+
 omit [LinearOrder F] [IsStrictOrderedRing F] [IsStrictOrderedModule F V] in
 theorem valueMixed_oriented {I : Type} (a : I → PairSpace (Fin k) (Fin m) F →ₗ[F] F) (b : I → Bool)
     (x : PairSpace (Fin k) (Fin m) V) :

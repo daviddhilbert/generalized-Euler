@@ -91,15 +91,9 @@ local notation "lift" => liftClassHom liftIso
 local notation "p" => residuePointClass O hO power S
 local notation "q" => multiplierClass O hO power S hneg
 
+/-- The degree-one relation uses translation by the field term `1`.
+Its focus is available over every base. -/
 theorem liftClassHom_point_blowup
-    (satRV : ∀ D : ℕ → Set (Fin 0 → RV0 O), (∀ i, isRVSet 𝓜 S (D i)) → Antitone D →
-      (∀ i, (D i).Nonempty) → ∃ y, ∀ i, y ∈ D i)
-    (sat : RealizesFinitelySatisfiableTypes 𝓜 (WithBase S.carrier (MixedVariables 0 Empty))
-      (BaseAssignments S.carrier (MixedVariables 0 Empty)))
-    (elem : ∀ a : fieldAssignment 0 (CanonicalSort O),
-      let B := (canonicalStructure (L := L) O hO power).termGenerated (namedFieldAssignment S a)
-      ∀ {W : TCsort → Type z} (φ : SortedFormula L E W) (v : ∀ s, W s → B.carrier s),
-        φ.realize B.structureOn v ↔ φ.realize 𝓜 (fun s i => (v s i).val))
     (F : FieldTerms (convexLanguage L))
     (minusOne : L.Term Empty) (hm : minusOne.realize (Empty.elim : Empty → K) = -1)
     (hF : letI := convexStructure O L; InterpretsFieldTerms (K := K) F) :
@@ -112,7 +106,52 @@ theorem liftClassHom_point_blowup
   let idx : Fin (U.arity+1) ≃ Fin U.arity ⊕ Fin 1 := finSumFinEquiv.symm
   let Z := zeroBlowupObject U j deletion
   let P := positiveBlowupObject O hO power S U idx hneg j deletion
-  have elementary := elementary_lift_class O hO power S U j idx hneg deletion satRV sat elem F minusOne hm hF
+  let D := fieldLiftDomain 𝓜 (projectLabels j.succAboveEmb '' ObjectLift.structureLabels U)
+  let c (_ : D) : K := 1
+  have hc (x : fieldLiftDomain 𝓜 (ObjectLift.structureLabels U)) :
+      (𝓜).rvMap (c (projectFieldLift j.succAboveEmb x)) = (𝓜).rvMap (x.val .vf j) := by
+    obtain ⟨a, ha⟩ := x.property
+    have h := congrFun (congrFun ha .rv) j
+    change U.label a j = (𝓜).rvMap (x.val .vf j) at h
+    change (𝓜).rvMap (1 : K) = (𝓜).rvMap (x.val .vf j)
+    rw [← h, canonicalStructure_rvMap, map_one]
+    change (1 : RV0 O) = (appendUnitLabel W nz).label a (Fin.last 0)
+    simp only [appendUnitLabel, Fin.snoc_last]
+    rfl
+  have defD : SortedDefinableOver 𝓜 S.carrier D :=
+    definable_fieldLead_preimage (projectLabels_image_definable j.succAboveEmb
+      (ObjectLift.structureLabels_definable U))
+  let V := SumVariables (MixedVariables 0 Empty) (MixedVariables 1 Empty)
+  let term : (convexLanguage L).Term Empty :=
+    F.sub.subst ![F.zero, (LHom.sumInl : L →ᴸ convexLanguage L).onTerm minusOne]
+  let one : SortedTerm L E (WithBase S.carrier V) .vf := liftValuedTerm Empty.elim term
+  have hOne (v : ∀ s, WithBase S.carrier V s → CanonicalSort O s) : one.realize 𝓜 v = 1 := by
+    let := convexStructure O L
+    let : (LHom.sumInl : L →ᴸ convexLanguage L).IsExpansionOn K := convexStructure_expansion O
+    change (liftValuedTerm Empty.elim term).realize 𝓜 v = 1
+    rw [realize_liftValuedTerm 𝓜 (recoveredRing 𝓜 minusOne),
+      recoveredValuedStructure_canonical_eq O hO power minusOne hm]
+    suffices h : term.realize (Empty.elim : Empty → K) = (1 : K) by
+      exact (congrArg (fun assignment : Empty → K => term.realize assignment)
+        (Subsingleton.elim ..)).trans h
+    simp only [term, Term.realize_subst, hF.sub, Matrix.cons_val_zero, Matrix.cons_val_one,
+      hF.zero, LHom.realize_onTerm, hm, sub_neg_eq_add, zero_add]
+  have const : DefinableRelation 𝓜 S.carrier (fun (_ : fieldAssignment 0 (CanonicalSort O))
+      (b : fieldAssignment 1 (CanonicalSort O)) => (1 : K) = b .vf 0) := by
+    unfold DefinableRelation
+    convert SortedDefinableOver.coordinate_eq_term (M := 𝓜) (A := S.carrier) (Var := V)
+      .vf (.inr 0) one using 1
+    ext v
+    change (1 : K) = v .vf (.inr 0) ↔ v .vf (.inr 0) = one.realize 𝓜 _
+    rw [hOne]
+    exact eq_comm
+  have defFocus : DefinableRelation 𝓜 S.carrier (fun a (b : fieldAssignment 1 (CanonicalSort O)) =>
+      ∃ ha : a ∈ D, c ⟨a,ha⟩ = b .vf 0) :=
+    (const.inter_left defD).congr (fun _ _ => and_comm.trans ⟨fun ⟨h,e⟩ => ⟨h,e⟩,
+      fun ⟨h,e⟩ => ⟨h,e⟩⟩)
+  obtain ⟨iso, _, defIso⟩ :=
+    definable_elementary_lift_of_focus O hO power S U j c hc defFocus F minusOne hm hF
+  have elementary := elementary_lift_class_of_equiv O hO power S U j idx hneg deletion ⟨iso,defIso⟩
   obtain ⟨old,next⟩ := elementaryClassStep_center_realization O hO power S hneg ⟨0,W⟩
   change objectClass 𝓜 S ⟨1,U⟩ = objectClass 𝓜 S ⟨0,W⟩ * p at old
   change objectClass 𝓜 S ⟨0,Z⟩ + objectClass 𝓜 S ⟨1,P⟩ = objectClass 𝓜 S ⟨0,W⟩ * (1+q) at next

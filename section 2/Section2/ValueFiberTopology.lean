@@ -81,6 +81,53 @@ private theorem bounds (hO : IsOrderConvex O) {x : K} (hx : x ≠ 0) :
       simpa only [O.valuation.map_neg] using hval (-y) hy₁ hy₂
   · exact positive_bounds O hO hp
 
+set_option linter.style.haveILetI false in
+/-- Arithmetic midpoints separate distinct signed leading terms. -/
+theorem rv_denselyOrdered (hO : IsOrderConvex O) :
+    letI := rvLinearOrder O hO
+    DenselyOrdered (RV0 O) := by
+  letI := rvLinearOrder O hO
+  have separate (x y : K) (h : rv O x ≠ rv O y) :
+      rv O ((x + y) / 2) ≠ rv O x := by
+    intro eq
+    by_cases hx : x = 0
+    · have zero : (x + y) / 2 = 0 := (rv_eq_zero_iff O).mp (eq.trans (by rw [hx, map_zero]))
+      have hy : y = 0 := by
+        rw [hx, zero_add] at zero
+        exact (div_eq_zero_iff.mp zero).resolve_right two_ne_zero
+      exact h (by rw [hx, hy])
+    · have close := (rv_eq_rv_iff_valuation O hx).mp eq
+      rw [show (x + y) / 2 - x = (y - x) / 2 by ring,
+        map_div₀, value_two O hO, div_one] at close
+      exact h ((rv_eq_rv_iff_valuation O hx).mpr close).symm
+  refine ⟨?_⟩
+  intro s t h
+  obtain ⟨x, rfl⟩ := rv_surjective O s
+  obtain ⟨y, rfl⟩ := rv_surjective O t
+  obtain ⟨hxy, hs⟩ := (rv_lt_rv_iff O hO).mp h
+  refine ⟨rv O ((x + y) / 2), (rv_lt_rv_iff O hO).mpr ⟨?_, (separate x y hs).symm⟩,
+    (rv_lt_rv_iff O hO).mpr ⟨?_, by simpa only [add_comm y x] using separate y x hs.symm⟩⟩
+  · linarith
+  · linarith
+
+set_option linter.style.haveILetI false in
+/-- Multiplying nonzero representatives by two or one half gives
+leading terms on both sides. The zero class has both signs around it. -/
+theorem rv_noEndpoints (hO : IsOrderConvex O) :
+    letI := rvLinearOrder O hO
+    NoMinOrder (RV0 O) ∧ NoMaxOrder (RV0 O) := by
+  letI := rvLinearOrder O hO
+  have both (t : RV0 O) : (∃ s, s < t) ∧ (∃ u, t < u) := by
+    obtain ⟨x, rfl⟩ := rv_surjective O t
+    by_cases hx : x = 0
+    · rw [hx, map_zero]
+      exact ⟨⟨rv O (-1), (rv_lt_zero_iff O hO).mpr (neg_lt_zero.mpr zero_lt_one)⟩,
+        ⟨rv O 1, (zero_lt_rv_iff O hO).mpr zero_lt_one⟩⟩
+    · obtain ⟨b, c, hb, hc, hb', hc', _⟩ := bounds O hO hx
+      exact ⟨⟨rv O b, (rv_lt_rv_iff O hO).mpr ⟨hb, hb'⟩⟩,
+        ⟨rv O c, (rv_lt_rv_iff O hO).mpr ⟨hc, hc'⟩⟩⟩
+  exact ⟨⟨fun t => (both t).1⟩, ⟨fun t => (both t).2⟩⟩
+
 /-- The order topology of the signed RV order. -/
 @[expose, instance_reducible]
 def rvOrderTopology (hO : IsOrderConvex O) : TopologicalSpace (RV0 O) :=

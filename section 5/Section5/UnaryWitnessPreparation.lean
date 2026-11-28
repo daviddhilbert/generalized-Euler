@@ -92,8 +92,7 @@ theorem unary_preparation_of_witness_schemes {J : Type*} [Finite J] (I : J → T
     (sat : ∀ j, RealizesFinitelySatisfiableTypes 𝓜 (CenterTestVariables S.carrier (I j))
       (CenterTestAssignments S.carrier (I j)))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x - c.val) = rv O (y - c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType 𝓜 (S.carrier .vf) x y)
     (A : ∀ j, Set (SortedAssignment X (SumVariables P (RVVariables (I j)))))
     (defA : ∀ j, SortedDefinableOver 𝓜 S.carrier (A j)) :
     ∃ cs : List (S.carrier .vf),

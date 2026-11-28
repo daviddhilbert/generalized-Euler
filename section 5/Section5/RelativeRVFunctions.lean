@@ -105,22 +105,17 @@ theorem totalLiftObject_iso (d : SortedDefinableOver M S.carrier D) (i : Fin F.c
 @[expose] def totalLiftClass (d : SortedDefinableOver M S.carrier D) : VFSemiring M S :=
   ∑ i, fieldClass M S (F.totalLiftObject d i)
 
-theorem totalLiftClass_eq_of_fiber_lift_eq
-    (sat : RealizesFinitelySatisfiableTypes M (WithBase S.carrier P) (BaseAssignments S.carrier P))
-    (d : SortedDefinableOver M S.carrier D)
-    (eq : ∀ p : D, (∑ i, liftObjectClass (F.fiberObject hzero p i)) =
-      ∑ j, liftObjectClass (G.fiberObject hzero p j)) :
-    F.totalLiftClass d = G.totalLiftClass d := by
-  apply equal_relative_total_classes_of_fiber_iso sat D d F.liftPiece G.liftPiece
-    ?_ (F.totalLiftObject d) (G.totalLiftObject d) (F.totalLiftObject_iso d) (G.totalLiftObject_iso d)
-  intro p hp
+theorem fiberLiftIso_of_fiber_lift_eq (p : fieldAssignment b X) (hp : p ∈ D)
+    (eq : (∑ i, liftObjectClass (F.fiberObject hzero ⟨p,hp⟩ i)) =
+      ∑ j, liftObjectClass (G.fiberObject hzero ⟨p,hp⟩ j)) :
+    (RelativeMixedCarrier.fibers F.liftPiece p).Iso (RelativeMixedCarrier.fibers G.liftPiece p) := by
   let U := RelativeMixedCarrier.fibers F.liftPiece p
   let V := RelativeMixedCarrier.fibers G.liftPiece p
   let A (i : Fin F.count) : VFObject M (M.termGenerated (namedTuple S p)) := ⟨(F.fiberObject hzero ⟨p,hp⟩ i).1,
     liftFieldObject (F.fiberObject hzero ⟨p,hp⟩ i).2⟩
   let B (j : Fin G.count) : VFObject M (M.termGenerated (namedTuple S p)) := ⟨(G.fiberObject hzero ⟨p,hp⟩ j).1,
     liftFieldObject (G.fiberObject hzero ⟨p,hp⟩ j).2⟩
-  have same := MixedTaggedFamily.equal_field_scissors_iso A B (eq ⟨p,hp⟩)
+  have same := MixedTaggedFamily.equal_field_scissors_iso A B eq
   have left : U.Iso (MixedTaggedFamily.fieldObjectPieces A) := by
     apply U.iso_retag (MixedTaggedFamily.fieldObjectPieces A) (Equiv.refl (Fin F.count))
     intro i
@@ -136,6 +131,16 @@ theorem totalLiftClass_eq_of_fiber_lift_eq
     rw [G.liftPiece_fiber_eq hzero ⟨p,hp⟩ j]
     exact .refl (ObjectLift.definable _)
   exact U.iso_trans _ _ left (MixedTaggedFamily.iso_trans _ _ _ same (V.iso_symm _ right))
+
+theorem totalLiftClass_eq_of_fiber_lift_eq
+    (sat : RealizesFinitelySatisfiableTypes M (WithBase S.carrier P) (BaseAssignments S.carrier P))
+    (d : SortedDefinableOver M S.carrier D)
+    (eq : ∀ p : D, (∑ i, liftObjectClass (F.fiberObject hzero p i)) =
+      ∑ j, liftObjectClass (G.fiberObject hzero p j)) :
+    F.totalLiftClass d = G.totalLiftClass d :=
+  equal_relative_total_classes_of_fiber_iso sat D d F.liftPiece G.liftPiece
+    (fun p hp => F.fiberLiftIso_of_fiber_lift_eq hzero G p hp (eq ⟨p,hp⟩))
+    (F.totalLiftObject d) (G.totalLiftObject d) (F.totalLiftObject_iso d) (G.totalLiftObject_iso d)
 
 end RelativeRVFunctionRepresentative
 

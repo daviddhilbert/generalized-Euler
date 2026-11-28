@@ -105,16 +105,15 @@ private def unpackOriginalLift :
     exact congrArg (fun t : U.carrier => fun y : Fin (k+1) → K =>
       ∀ i, rv O (y i) = U.label t i) (ObjectLift.assemble_tag U _ _ _)
 
-/-- An elementary blowup with injective retained projection preserves the
-lift by a definable mixed bijection over the original two-sorted base. -/
-theorem definable_elementary_lift_of_injective_projection
-    (inj : Set.InjOn (projectLabels j.succAboveEmb) (structureLabels U))
-    (sat : RealizesFinitelySatisfiableTypes 𝓜 (WithBase S.carrier (MixedVariables k Empty))
-      (BaseAssignments S.carrier (MixedVariables k Empty)))
-    (elem : ∀ a : fieldAssignment k (CanonicalSort O),
-      let B := (canonicalStructure (L := L) O hO power).termGenerated (namedFieldAssignment S a)
-      ∀ {W : TCsort → Type z} (φ : SortedFormula L E W) (v : ∀ s, W s → B.carrier s),
-        φ.realize B.structureOn v ↔ φ.realize 𝓜 (fun s i => (v s i).val))
+/-- A definable choice of focus on the retained projection gives the
+definable bijection of the elementary lift. -/
+theorem definable_elementary_lift_of_focus
+    (c : fieldLiftDomain 𝓜 (projectLabels j.succAboveEmb '' structureLabels U) → K)
+    (hc : ∀ x : fieldLiftDomain 𝓜 (structureLabels U),
+      (𝓜).rvMap (c (projectFieldLift j.succAboveEmb x)) = (𝓜).rvMap (x.val .vf j))
+    (cDef : DefinableRelation 𝓜 S.carrier (fun a (b : fieldAssignment 1 (CanonicalSort O)) =>
+      ∃ ha : a ∈ fieldLiftDomain 𝓜 (projectLabels j.succAboveEmb '' structureLabels U),
+        c ⟨a,ha⟩ = b .vf 0))
     (F : FieldTerms (convexLanguage L))
     (minusOne : L.Term Empty) (hm : minusOne.realize (Empty.elim : Empty → K) = -1)
     (hF : letI := convexStructure O L; InterpretsFieldTerms (K := K) F) :
@@ -126,12 +125,6 @@ theorem definable_elementary_lift_of_injective_projection
         ∃ ha : a ∈ ObjectLift.carrier U, (e ⟨a,ha⟩).val = b) := by
   let p := j.succAboveEmb
   let D := fieldLiftDomain 𝓜 (projectLabels p '' structureLabels U)
-  have surj : Function.Surjective (canonicalStructure (L := L) O hO power).rvMap := by
-    intro t
-    obtain ⟨d,hd⟩ := rv_surjective O t
-    exact ⟨d,(canonicalStructure_rvMap O hO power d).trans hd⟩
-  obtain ⟨c,hc,cDef⟩ := definable_blowup_focus (S := S) p j inj
-    surj sat elem (structureLabels_definable U)
   let original (a : U.carrier) (x : Fin (k+1) → K)
       (hx : ∀ i, rv O (x i) = U.label a i) : fieldLiftDomain 𝓜 (structureLabels U) :=
     ⟨fieldTupleAssignment x,⟨a,by
@@ -214,5 +207,32 @@ theorem definable_elementary_lift_of_injective_projection
   | rv => cases i with
     | inl i => exact congrFun (oldTag ⟨a,ha⟩) i
     | inr i => cases i; exact mul
+
+/-- An elementary blowup with injective retained projection preserves the
+lift by a definable mixed bijection over the original two-sorted base. -/
+theorem definable_elementary_lift_of_injective_projection
+    (inj : Set.InjOn (projectLabels j.succAboveEmb) (structureLabels U))
+    (sat : RealizesFinitelySatisfiableTypes 𝓜 (WithBase S.carrier (MixedVariables k Empty))
+      (BaseAssignments S.carrier (MixedVariables k Empty)))
+    (elem : ∀ a : fieldAssignment k (CanonicalSort O),
+      let B := (canonicalStructure (L := L) O hO power).termGenerated (namedFieldAssignment S a)
+      ∀ {W : TCsort → Type z} (φ : SortedFormula L E W) (v : ∀ s, W s → B.carrier s),
+        φ.realize B.structureOn v ↔ φ.realize 𝓜 (fun s i => (v s i).val))
+    (F : FieldTerms (convexLanguage L))
+    (minusOne : L.Term Empty) (hm : minusOne.realize (Empty.elim : Empty → K) = -1)
+    (hF : letI := convexStructure O L; InterpretsFieldTerms (K := K) F) :
+    ∃ e : ObjectLift.carrier U ≃ elementaryLiftCarrier O hO power S U j,
+      (∀ a, (e a).val .rv ∘ Sum.inl = a.val .rv) ∧
+      DefinableRelation 𝓜 S.carrier (fun
+        (a : SortedAssignment (CanonicalSort O) (ObjectLift.Vars U))
+        (b : SortedAssignment (CanonicalSort O) (ElementaryLiftVars O hO power S U)) =>
+        ∃ ha : a ∈ ObjectLift.carrier U, (e ⟨a,ha⟩).val = b) := by
+  have surj : Function.Surjective (canonicalStructure (L := L) O hO power).rvMap := by
+    intro t
+    obtain ⟨d,hd⟩ := rv_surjective O t
+    exact ⟨d,(canonicalStructure_rvMap O hO power d).trans hd⟩
+  obtain ⟨c,hc,cDef⟩ := definable_blowup_focus (S := S) j.succAboveEmb j inj
+    surj sat elem (structureLabels_definable U)
+  exact definable_elementary_lift_of_focus O hO power S U j c hc cDef F minusOne hm hF
 
 end GeneralizedEuler.Section5

@@ -123,8 +123,7 @@ theorem unary_lift_presentation [Finite I]
     (sat : RealizesFinitelySatisfiableTypes 𝓜 (CenterTestVariables S.carrier I)
       (CenterTestAssignments S.carrier I))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x - c.val) = rv O (y - c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType 𝓜 (S.carrier .vf) x y)
     (A : Set (K × (I → RV0 O)))
     (hA : SortedDefinableOver 𝓜 S.carrier {a : ∀ s, MixedVariables 1 I s → CanonicalSort O s |
       (a .vf 0, a .rv) ∈ A})

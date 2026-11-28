@@ -38,8 +38,7 @@ theorem uniform_vertical_preparation
     (immediate : ∀ (b : Fin n → K) (x y : K),
       let B := SortedStructure.termGenerated 𝓜 (centerAssignment O hO power S b)
       (∀ c : B.carrier .vf, rv O (x - c.val) = rv O (y - c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ B.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t)
+      SameUnaryType 𝓜 (B.carrier .vf) x y)
     (A : Set (K × ((Fin n → K) × (I → RV0 O))))
     (hA : SortedDefinableOver 𝓜 S.carrier {a : ∀ s, VerticalVariables n I s → CanonicalSort O s |
       (a .vf (.inl ()), a .vf ∘ Sum.inr, a .rv) ∈ A}) :

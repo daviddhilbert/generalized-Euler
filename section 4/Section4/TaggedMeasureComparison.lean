@@ -2,8 +2,10 @@ module
 
 public import Section4.RVTaggedEquivalence
 public import Section4.LocalRVMeasure
+public import Section4.ResidueScissors
 import all Section4.RVTaggedEquivalence
 import all Section4.LocalRVMeasure
+import all Section4.Objects
 
 /-! Compare sums over a tagged definable bijection by cutting each side
 according to the opposite tag. The input and output arities can differ. -/
@@ -113,5 +115,82 @@ theorem sum_cells_eq (ca : ∀ i, (c i).carrier = A.piece i) (cb : ∀ j, (d j).
     rw [ha] at l; rw [hb] at r
     exact (l.trans (branch_equivalent A B f graph i j)).trans r
   simp_rw [wa,wb,eq]; exact Finset.sum_comm
+
+section Residue
+
+variable {I H Γ : Type*} {k : ℕ} (v : Z .rv → Γ)
+  {I₀ H₀ : Type} [Fintype I₀] [Fintype H₀]
+  (U : I₀ → RVObject M S k) (W : H₀ → RVObject M S k)
+
+def residueObjectsFamily {I : Type} [Finite I] (U : I → RVObject M S k) : RVFamily M S where
+  Tag := I
+  Coord i := Fin (U i).arity
+  piece i := (U i).carrier
+  definable i := (U i).definable
+
+/-- A fixed-base bijection of tagged residue families identifies the
+sums of their classes, with all tags kept in their original degree. -/
+theorem residue_sum_eq_of_iso (hu : ∀ i, (U i).IsResidue M S v) (hw : ∀ j, (W j).IsResidue M S v)
+    (iso : (residueObjectsFamily U).Iso (residueObjectsFamily W)) :
+    (∑ i, residueClass (U i) (hu i)) = ∑ j, residueClass (W j) (hw j) := by
+  obtain ⟨e,g⟩ := iso
+  let A := residueObjectsFamily U
+  let B := residueObjectsFamily W
+  let D (i : I₀) (j : H₀) := domain A B e i j
+  let C (i : I₀) (j : H₀) := range A B e i j
+  have dd i j : isRVSet M S (D i j) := isRVSet_project (g i j)
+  have dc i j : isRVSet M S (C i j) := by
+    let P := {w : B.Coord j ⊕ A.Coord i → Z .rv | w ∘ Sum.swap ∈ graphPiece A B e i j}
+    have h := isRVSet_project (D := P) (isRVSet_precomp Sum.swap (g i j))
+    refine (show C i j = {y | ∃ x, Sum.elim y x ∈ P} from ?_).symm ▸ h
+    ext y
+    exact exists_congr fun x => (congrArg (· ∈ graphPiece A B e i j)
+      (show Sum.elim x y = Sum.elim y x ∘ Sum.swap from funext (Sum.rec (fun _ => rfl) (fun _ => rfl)))).to_iff
+  have row i : Pairwise (fun j l => Disjoint (D i j) (D i l)) := by
+    intro j l ne
+    apply Set.disjoint_left.mpr
+    rintro x ⟨y,a⟩ ⟨z,b⟩
+    obtain ⟨_,_,h⟩ := matched A B e i j a
+    obtain ⟨_,_,h'⟩ := matched A B e i l b
+    exact ne (congrArg Sigma.fst (h.symm.trans h'))
+  have col j : Pairwise (fun i l => Disjoint (C i j) (C l j)) := by
+    intro i l ne
+    apply Set.disjoint_left.mpr
+    rintro y ⟨x,a⟩ ⟨z,b⟩
+    obtain ⟨_,_,h⟩ := matched A B e i j a
+    obtain ⟨_,_,h'⟩ := matched A B e l j b
+    exact ne (congrArg Sigma.fst (e.injective (h.trans h'.symm)))
+  have coverU i : (⋃ j, D i j) = (U i).carrier := by
+    ext x
+    rw [Set.mem_iUnion]
+    constructor
+    · rintro ⟨j,y,h⟩
+      exact (matched A B e i j h).choose
+    · intro hx
+      let y := e ⟨i,x,hx⟩
+      exact ⟨y.1,y.2.val,(branch_iff A B e i y.1 ⟨x,hx⟩ y.2).mpr rfl⟩
+  have coverW j : (⋃ i, C i j) = (W j).carrier := by
+    ext y
+    rw [Set.mem_iUnion]
+    constructor
+    · rintro ⟨i,x,h⟩
+      exact (matched A B e i j h).choose_spec.choose
+    · intro hy
+      let x := e.symm ⟨j,y,hy⟩
+      exact ⟨x.1,x.2.val,(branch_iff A B e x.1 j x.2 ⟨y,hy⟩).mpr (e.apply_symm_apply _)⟩
+  let dObj i j := (U i).restrict (coverU i ▸ Set.subset_iUnion (D i) j) (dd i j)
+  let cObj i j := (W j).restrict (coverW j ▸ Set.subset_iUnion (fun i => C i j) i) (dc i j)
+  have fd i j : (dObj i j).IsResidue M S v := (U i).restrict_residue v (hu i) _ _
+  have fc i j : (cObj i j).IsResidue M S v := (W j).restrict_residue v (hw j) _ _
+  have eu i : residueClass (U i) (hu i) = ∑ j, residueClass (dObj i j) (fd i j) :=
+    residue_class_partition (U i) (hu i) (D i) (dd i) (row i) (coverU i)
+  have ew j : residueClass (W j) (hw j) = ∑ i, residueClass (cObj i j) (fc i j) :=
+    residue_class_partition (W j) (hw j) (fun i => C i j) (fun i => dc i j) (col j) (coverW j)
+  have compare i j : residueClass (dObj i j) (fd i j) = residueClass (cObj i j) (fc i j) :=
+    residue_class_iso _ _ _ _ (branch_equivalent A B e g i j)
+  simp_rw [eu,ew,compare]
+  exact Finset.sum_comm
+
+end Residue
 
 end GeneralizedEuler.Section4.RVFamily

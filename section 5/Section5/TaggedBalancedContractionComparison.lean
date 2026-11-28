@@ -51,8 +51,7 @@ theorem tagged_balanced_two_head_refinements
     (sat : RealizesFinitelySatisfiableTypes 𝓜 (CenterTestVariables S.carrier A.tags)
       (CenterTestAssignments S.carrier A.tags))
     (immediate : ∀ x y : K, (∀ c : S.carrier .vf, rv O (x-c.val) = rv O (y-c.val)) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf x = y ∧
-        (∀ c ∈ S.carrier .vf, e.toEmbedding .vf c = c) ∧ ∀ t, e.toEmbedding .rv t = t) :
+      SameUnaryType 𝓜 (S.carrier .vf) x y) :
     ∃ (U : TwoHeadRefinement A) (V : TwoHeadRefinement (A.permuteVF (Equiv.swap 0 1))),
       U.second.target.terminalGradedClass U.enumerate (baseRVZero S) rfl =
       V.second.target.terminalGradedClass V.enumerate (baseRVZero S) rfl := by

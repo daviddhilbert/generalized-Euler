@@ -40,6 +40,35 @@ private theorem continuousAt_order_ball (g : K → K) (x : K) : ContinuousAt g x
     obtain ⟨e,ep,h⟩ := (eventually_order_ball _ _).mp hs
     exact (cond e ep).mono fun z hz => h _ hz
 
+/-- An order-field derivative gives continuity without an
+Archimedean assumption. -/
+theorem continuousAt_of_hasOrderDerivativeAt {g : K → K} {x d : K}
+    (der : HasOrderDerivativeAt g x d) : ContinuousAt g x := by
+  apply (continuousAt_order_ball g x).mpr
+  intro ε hε
+  obtain ⟨δ, hδ, est⟩ := der 1 zero_lt_one
+  have pos : 0 < 1 + |d| := zero_lt_one.trans_le (le_add_of_nonneg_right (abs_nonneg _))
+  apply (eventually_order_ball x _).mpr
+  refine ⟨min δ (ε / (1+|d|)), lt_min hδ (div_pos hε pos), fun y hy => ?_⟩
+  by_cases eq : y = x
+  · simpa only [eq, sub_self, abs_zero] using hε
+  let h := y - x
+  have hn : h ≠ 0 := sub_ne_zero.mpr eq
+  have estimate := est h hn ((lt_min_iff.mp hy).1)
+  have xy : x + h = y := by dsimp [h]; ring
+  rw [xy] at estimate
+  let q := (g y - g x) / h
+  have tri := abs_add_le (q - d) d
+  rw [sub_add_cancel] at tri
+  have bnd : |q| ≤ 1 + |d| := tri.trans (by
+    simpa only [add_comm] using add_le_add_right estimate.le |d|)
+  calc
+    |g y - g x| = |q| * |h| := by rw [← abs_mul, show q * h = g y - g x from div_mul_cancel₀ _ hn]
+    _ ≤ (1 + |d|) * |h| := mul_le_mul_of_nonneg_right bnd (abs_nonneg _)
+    _ < ε := by
+      rw [mul_comm]
+      exact (lt_div_iff₀ pos).mp (lt_min_iff.mp hy).2
+
 include hF in
 /-- The unary germ of a definable family, at one of its named
 coordinates. All quantifiers stay in the original ordered field. -/
@@ -156,6 +185,34 @@ theorem critical_family_of_uniform_finiteness (T : Finset (L.Term (Option I)))
   obtain ⟨N,hN⟩ := uniform S defS
   exact ⟨N,S,defS,hN,fun a j _ hx => (Set.Finite.mem_toFinset _).mpr (mem_iUnion_of_mem j hx)⟩
 
+include hF in
+/-- Continuity cells and uniform finiteness give a definable critical
+family for every finite collection of unary terms. -/
+theorem critical_family_of_ominimality (T : Finset (L.Term (Option I)))
+    (omin : IsOMinimal (K := K) L)
+    (continuity : ∀ g : K → K, (univ : Set K).DefinableFun L (fun v : Fin 1 → K => g (v 0)) →
+      ∃ C : Finset (Set K), (⋃ B ∈ C, B) = univ ∧ ∀ B ∈ C, IsUnaryCell B ∧ ContinuousOn g B)
+    (uniform : ∀ U : (I → K) → Finset K, (∅ : Set K).Definable L {w : Option I → K | w none ∈ U (w ∘ some)} →
+      ∃ N, ∀ a, (U a).card ≤ N) :
+    ∃ (N : ℕ) (C : (I → K) → Finset K),
+      (∅ : Set K).Definable L {v : Option I → K | v none ∈ C (v ∘ some)} ∧ (∀ a, (C a).card ≤ N) ∧
+      ∀ a (j : T), criticalSet (fun y => j.val.realize (Option.elim · y a)) ⊆ C a := by
+  apply critical_family_of_uniform_finiteness F hF T _ uniform
+  intro t _ a
+  let g (y : K) := t.realize (Option.elim · y a)
+  have dg : (univ : Set K).DefinableFun L (fun v : Fin 1 → K => g (v 0)) := by
+    let ρ : Option I → (univ : Set K) ⊕ Option (Fin 1) :=
+      (Option.elim · (.inr (some 0)) (fun j => .inl ⟨a j,mem_univ _⟩))
+    apply definable_iff_exists_formula_sum.mpr
+    refine ⟨(t.relabel ρ).equal (.var (.inr none)),?_⟩
+    ext v
+    change g (v (some 0)) = v none ↔ _
+    simp only [mem_ofPred_eq,Formula.realize_equal,Term.realize_relabel,Term.realize_var,Sum.elim_inr]
+    have he : Sum.elim Subtype.val v ∘ ρ = (Option.elim · (v (some 0)) a) := by funext j; cases j <;> rfl
+    rw [he]
+  obtain ⟨C,covers,cont⟩ := continuity g dg
+  exact finite_critical_of_unary_cells g omin (dg.ofPred_eq (L.definableFun_const _ (mem_univ 0))) C covers cont
+
 variable {E : Type*} {J : Type _}
 
 include hF in
@@ -178,20 +235,6 @@ theorem piecewise_field_functions_of_ominimality (O : ValuationSubring K) [L.Str
       (∀ a t, ∃! i, f a t = g i a ∧ ∀ j < i, f a t ≠ g j a) ∧ ∀ a, (range (f a)).Finite := by
   apply piecewise_field_functions_of_qe O hO powers F hF only f φ graph qe he heO
   intro T
-  apply critical_family_of_uniform_finiteness F hF T _ uniform
-  intro t _ a
-  let g (y : K) := t.realize (Option.elim · y a)
-  have dg : (univ : Set K).DefinableFun L (fun v : Fin 1 → K => g (v 0)) := by
-    let ρ : Option I → (univ : Set K) ⊕ Option (Fin 1) :=
-      (Option.elim · (.inr (some 0)) (fun j => .inl ⟨a j,mem_univ _⟩))
-    apply definable_iff_exists_formula_sum.mpr
-    refine ⟨(t.relabel ρ).equal (.var (.inr none)),?_⟩
-    ext v
-    change g (v (some 0)) = v none ↔ _
-    simp only [mem_ofPred_eq,Formula.realize_equal,Term.realize_relabel,Term.realize_var,Sum.elim_inr]
-    have he : Sum.elim Subtype.val v ∘ ρ = (Option.elim · (v (some 0)) a) := by funext j; cases j <;> rfl
-    rw [he]
-  obtain ⟨C,covers,cont⟩ := continuity g dg
-  exact finite_critical_of_unary_cells g omin (dg.ofPred_eq (L.definableFun_const _ (mem_univ 0))) C covers cont
+  exact critical_family_of_ominimality F hF T omin continuity uniform
 
 end GeneralizedEuler.Section3

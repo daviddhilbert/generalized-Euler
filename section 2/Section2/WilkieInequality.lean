@@ -4,6 +4,9 @@ public import Section2.AdjunctionPowers
 public import Section2.RelativeValueSubspace
 public import Section2.FieldDefinableClosure
 public import Section2.PrescribedLift
+public import Section2.Pregeometry
+public import Section2.ResidueMap
+public import Mathlib.Combinatorics.Matroid.Loop
 
 /-! Consequences of the one-generator Wilkie inequality used in the
 reviewed proof of Theorem 2.16. -/
@@ -12,7 +15,7 @@ public section
 
 namespace GeneralizedEuler.Section2
 
-open FirstOrder FirstOrder.Language
+open Set FirstOrder FirstOrder.Language
 
 universe u v w
 
@@ -113,6 +116,107 @@ structure ResiduePregeometryData (L : Language.{u, v}) [L.Structure (Residue O)]
   closure : ∀ r x, x ∈ matroid.closure {r} →
     ∃ φ : L.Formula (({s : Residue O | residueRV O s ∈ rv O '' (A : Set K)} ⊕ Unit) ⊕ Unit),
       ∀ y : Residue O, φ.Realize (Sum.elim (Sum.elim Subtype.val (fun _ => r)) (fun _ => y)) ↔ y = x
+
+omit [LinearOrder K] [IsStrictOrderedRing K] [L.Structure K] [Field E] in
+/-- Ordinary definable-closure exchange (§3.2 of van den Dries and
+Lewenberg) supplies the relative residue pregeometry used in Wilkie's
+inequality, once the old residues are identified with a substructure. -/
+noncomputable def ResiduePregeometryData.of_definableClosure_exchange
+    [L.Structure (Residue O)] {T : L.Theory} [T.IsUniversal] [Residue O ⊨ T]
+    (hQE : EliminatesQuantifiers T) (D : L.Substructure (Residue O)) [Nonempty D]
+    (hD : ∀ r : Residue O, r ∈ D ↔ residueRV O r ∈ rv O '' (A : Set K))
+    (exchange : ∀ (B : Set (Residue O)) (r q : Residue O), ¬ B.Definable₁ L {q} →
+      (insert r B).Definable₁ L {q} → (insert q B).Definable₁ L {r}) :
+    ResiduePregeometryData O A L := by
+  let old := (D : Set (Residue O))
+  let termCl := (Substructure.closure L : Set (Residue O) → L.Substructure (Residue O))
+  let cl : ClosureOperator (Set (Residue O)) :=
+    { toFun := fun U => (termCl (old ∪ U) : Set (Residue O))
+      monotone' := fun _ _ h => Substructure.closure_mono (union_subset_union_right old h)
+      le_closure' := fun _ => subset_union_right.trans Substructure.subset_closure
+      idempotent' := fun U => by
+        rw [union_eq_right.mpr (subset_union_left.trans Substructure.subset_closure)]
+        exact congrArg (fun S : L.Substructure (Residue O) => (S : Set (Residue O)))
+          (Substructure.closure_eq (termCl (old ∪ U))) }
+  have ex (U : Set (Residue O)) (a b : Residue O) :
+      a ∈ cl (insert b U) → a ∉ cl U → b ∈ cl (insert a U) := by
+    change a ∈ termCl (old ∪ insert b U) → a ∉ termCl (old ∪ U) → b ∈ termCl (old ∪ insert a U)
+    simp only [union_insert]
+    let B := old ∪ U
+    let : Nonempty B := (inferInstance : Nonempty D).map (fun d => ⟨d.val, Or.inl d.property⟩)
+    let : Nonempty (insert a B : Set (Residue O)) := ⟨⟨a, mem_insert _ _⟩⟩
+    let : Nonempty (insert b B : Set (Residue O)) := ⟨⟨b, mem_insert _ _⟩⟩
+    intro hb ha
+    exact (mem_termClosure_iff_definable_singleton hQE (insert a B) b).mpr
+      (exchange B b a (fun h => ha ((mem_termClosure_iff_definable_singleton hQE B a).mpr h))
+        ((mem_termClosure_iff_definable_singleton hQE (insert b B) a).mp hb))
+  have finite (U : Set (Residue O)) (x : Residue O) (hx : x ∈ cl U) :
+      ∃ V ⊆ U, V.Finite ∧ x ∈ cl V := by
+    refine Substructure.closure_induction (p := fun y => ∃ V ⊆ U, V.Finite ∧ y ∈ cl V) hx ?_ ?_
+    · rintro y (hy | hy)
+      · exact ⟨∅, empty_subset _, finite_empty, Substructure.subset_closure (Or.inl hy)⟩
+      · exact ⟨{y}, singleton_subset_iff.mpr hy, finite_singleton y,
+          Substructure.subset_closure (Or.inr (mem_singleton y))⟩
+    · intro n symbol p hp
+      choose V hVU hV hmem using hp
+      refine ⟨⋃ i, V i, iUnion_subset hVU, finite_iUnion hV, (termCl (old ∪ ⋃ i, V i)).fun_mem symbol p ?_⟩
+      intro i
+      exact cl.monotone (subset_iUnion V i) (hmem i)
+  let M := matroidOfExchangeClosure cl ex finite
+  have ground : M.E = univ := matroidOfExchangeClosure_ground cl ex finite
+  have close (U : Set (Residue O)) : M.closure U = cl U :=
+    matroidOfExchangeClosure_closure cl ex finite U
+  refine ⟨M, ground, ?_, ?_⟩
+  · intro r fresh
+    refine M.isNonloop_of_notMem_closure (X := ∅) ?_ (ground.symm ▸ mem_univ r)
+    rw [close]
+    change r ∉ termCl (old ∪ ∅)
+    rw [union_empty]
+    change r ∉ Substructure.closure L (D : Set (Residue O))
+    rw [Substructure.closure_eq]
+    exact fun h => fresh ((hD r).mp h)
+  · intro r x hx
+    rw [close] at hx
+    let B := {s : Residue O | residueRV O s ∈ rv O '' (A : Set K)}
+    let p : B ⊕ Unit → Residue O := Sum.elim Subtype.val (fun _ => r)
+    have hp : range p = old ∪ {r} := by
+      ext y
+      constructor
+      · rintro ⟨y | _, rfl⟩
+        · exact Or.inl ((hD y).mpr y.property)
+        · exact Or.inr (mem_singleton r)
+      · rintro (hy | rfl)
+        · exact ⟨.inl ⟨y, (hD y).mp hy⟩, rfl⟩
+        · exact ⟨.inr (), rfl⟩
+    change x ∈ termCl (old ∪ {r}) at hx
+    rw [← hp, Substructure.mem_closure_iff_exists_term] at hx
+    obtain ⟨t, ht⟩ := hx
+    let pick (i : range p) : B ⊕ Unit := i.property.choose
+    have hpick : p ∘ pick = Subtype.val := funext (fun i => i.property.choose_spec)
+    refine ⟨(Term.var (Sum.inr ())).equal (t.relabel (Sum.inl ∘ pick)), fun y => ?_⟩
+    simp only [Formula.realize_equal, Term.realize_var, Sum.elim_inr, Term.realize_relabel]
+    rw [show Sum.elim p (fun _ => y) ∘ (Sum.inl ∘ pick) = Subtype.val from hpick, ht]
+
+omit [LinearOrder K] [IsStrictOrderedRing K] [L.Structure K] [Field E] in
+/-- Build the pregeometry over the old field from its natural
+residue embedding and ordinary o-minimal exchange. -/
+noncomputable def ResiduePregeometryData.of_residueEmbedding
+    {J : Type*} [Field J] (I : ValuationSubring J) [L.Structure (Residue I)]
+    [L.Structure (Residue O)] {T : L.Theory} [T.IsUniversal] [Residue O ⊨ T]
+    (hQE : EliminatesQuantifiers T) (f : J →+* K) (hf : RespectsValuationRing I O f)
+    (hA : range f = (A : Set K))
+    (e : Residue I ↪[L] Residue O) (he : ∀ r, e r = mapResidue I O f hf r)
+    (exchange : ∀ (B : Set (Residue O)) (r q : Residue O), ¬ B.Definable₁ L {q} →
+      (insert r B).Definable₁ L {q} → (insert q B).Definable₁ L {r}) :
+    ResiduePregeometryData O A L := by
+  let D := e.toHom.range
+  let : Nonempty D := ⟨⟨e 0, ⟨0, rfl⟩⟩⟩
+  apply ResiduePregeometryData.of_definableClosure_exchange O A hQE D _ exchange
+  intro r
+  change r ∈ range e ↔ residueRV O r ∈ rv O '' (A : Set K)
+  rw [show (e : Residue I → Residue O) = mapResidue I O f hf from funext he,
+    ← hA, ← range_comp]
+  exact mem_range_mapResidue_iff I O f hf r
 
 /-- The valued-group and residue conclusions for a specific
 one-generator adjunction. -/

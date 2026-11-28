@@ -37,7 +37,8 @@ abbrev summands := Σ i : {i // i ∈ C.schemes}, Fin i.val.count
   let W := i.1.val.object i.2
   ⟨⟨W.degree,W.arity,W.tags,W.tagsDefinable⟩,W.labelGraph,W.labelDefinable,W.bound⟩
 
-@[expose] def representative : RelativeRVFunctionRepresentative M S b D zero where
+@[expose] def representativeOn (D' : Set (fieldAssignment b X)) :
+    RelativeRVFunctionRepresentative M S b D' zero where
   count := Fintype.card C.summands
   object j :=
     let i := C.summandIndex j
@@ -47,17 +48,21 @@ abbrev summands := Σ i : {i // i ∈ C.schemes}, Fin i.val.count
     apply (C.summandObject i).restrictBase_valid (C.pieces i.1) (C.definable i.1) zero p
     exact fun hp => ((C.valid i.1 p hp).2.2 i.2).1
 
+/-- The representative on the projection of the support. -/
+abbrev representative := C.representativeOn D
+
 theorem piece_subset (i : {i // i ∈ C.schemes}) : C.pieces i ⊆ D := by
   intro p hp
   exact C.covers ▸ Set.mem_iUnion.2 ⟨i,hp⟩
 
 variable [TopologicalSpace (X .vf)]
 
-theorem representative_total_class
+theorem representativeOn_total_class {D' : Set (fieldAssignment b X)} (sub : D ⊆ D')
+    (d' : SortedDefinableOver M S.carrier D')
     (d : SortedDefinableOver M S.carrier D) (a : SortedDefinableOver M S.carrier A)
     (finite : ∀ p ∈ D, ∀ x : Fin n → X .vf,
       {r | (x,r) ∈ mixedTuple '' {u : SortedAssignment X U | appendAssignments p u ∈ A}}.Finite) :
-    C.representative.totalLiftClass d = fieldClass M S
+    (C.representativeOn D').totalLiftClass d' = fieldClass M S
       (mixedFieldObject S (totalMixedSet (onlyOver D A)) (totalMixedSet_definable (onlyOver_definable d a))
         (totalMixedSet_finite finite)) := by
   obtain ⟨B,iB,eq⟩ := uniform_graded_total_class D d A a finite zero C.schemes C.pieces C.definable
@@ -67,15 +72,24 @@ theorem representative_total_class
   refine Fintype.sum_equiv C.summandIndex _ _ (fun j => ?_)
   let i := C.summandIndex j
   let R := onlyOver (C.pieces i.1) (relativeRVLift (M := M) (C.summandObject i).graph)
-  have covers : onlyOver D (C.representative.liftPiece j).carrier = R := by
-    change onlyOver D (relativeRVLift (M := M)
+  have covers : onlyOver D' ((C.representativeOn D').liftPiece j).carrier = R := by
+    change onlyOver D' (relativeRVLift (M := M)
       ((C.summandObject i).restrictBase (C.pieces i.1) (C.definable i.1)).graph) = R
     rw [RelativeRVObjectScheme.restrictBase_relativeLift]
     ext u
-    exact ⟨And.left,fun h => ⟨h,C.piece_subset i.1 h.2⟩⟩
-  have c := C.representative.totalLiftObject_iso d j
+    exact ⟨And.left,fun h => ⟨h,sub (C.piece_subset i.1 h.2)⟩⟩
+  have c := (C.representativeOn D').totalLiftObject_iso d' j
   rw [covers] at c
   exact fieldClass_of_iso M S (c.symm.trans (iB i))
+
+theorem representative_total_class
+    (d : SortedDefinableOver M S.carrier D) (a : SortedDefinableOver M S.carrier A)
+    (finite : ∀ p ∈ D, ∀ x : Fin n → X .vf,
+      {r | (x,r) ∈ mixedTuple '' {u : SortedAssignment X U | appendAssignments p u ∈ A}}.Finite) :
+    C.representative.totalLiftClass d = fieldClass M S
+      (mixedFieldObject S (totalMixedSet (onlyOver D A)) (totalMixedSet_definable (onlyOver_definable d a))
+        (totalMixedSet_finite finite)) :=
+  C.representativeOn_total_class (fun _ h => h) d d a finite
 
 end GradedLiftCover
 

@@ -33,6 +33,13 @@ namespace RelativeRVObjectScheme
 
 variable (W : RelativeRVObjectScheme M S P) (zero : S.carrier .rv)
 
+@[expose] def extendBase {T : SortedSubstructure M} (sub : ∀ s, S.carrier s ⊆ T.carrier s) :
+    RelativeRVObjectScheme M T P where
+  data := ⟨W.data.degree, W.data.arity, W.data.tags, W.data.definable.mono sub⟩
+  graph := W.graph
+  definable := W.definable.mono sub
+  bound := W.bound
+
 @[expose] def valid (p : SortedAssignment X P) : Prop :=
   RelativeRVWitness W.data.tags W.graph zero.val W.bound p
 

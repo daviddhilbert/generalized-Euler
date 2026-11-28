@@ -33,20 +33,9 @@ def integrationInputs_of_geometry
     (chart : ∀ n (p : fieldAssignment n Z), PositioningChartHypotheses ((𝓜).termGenerated (namedTuple S p)))
     (recovery : UnaryRecoveryHypotheses S)
     (eps : K) (he : eps ≠ 0) (small : O.valuation eps < 1) (zero : S.carrier .vf) (hz : zero.val = 0)
-    (satRV : ∀ k (D : ℕ → Set (Fin k → RV0 O)), (∀ i, isRVSet 𝓜 S (D i)) → Antitone D →
-      (∀ i, (D i).Nonempty) → ∃ y, ∀ i, y ∈ D i)
-    (liftSets : ∀ k (A B : Set (labelAssignment k Z)) (g : A ≃ B),
-      SortedDefinableOver 𝓜 S.carrier A → SortedDefinableOver 𝓜 S.carrier B →
-      DefinableRelation 𝓜 S.carrier (fun a b => ∃ ha : a ∈ A, (g ⟨a,ha⟩).val = b) →
-      (∀ a ∈ A, ∀ j, a .rv j ≠ 0) → (∀ b ∈ B, ∀ j, b .rv j ≠ 0) → HasDefinableFieldLift S g)
-    (satZero : RealizesFinitelySatisfiableTypes 𝓜 (WithBase S.carrier (MixedVariables 0 Empty))
-      (BaseAssignments S.carrier (MixedVariables 0 Empty)))
-    (elem : ∀ a : fieldAssignment 0 Z,
-      let B := (𝓜).termGenerated (namedFieldAssignment S a)
-      ∀ {W : TCsort → Type z} (φ : SortedFormula L E W) (v : ∀ s, W s → B.carrier s),
-        φ.realize B.structureOn v ↔ φ.realize 𝓜 (fun s i => (v s i).val)) :
+    (liftIso : LiftsRVIsomorphisms 𝓜 S)
+    :
     IntegrationHypotheses S neg := by
-  let liftIso : LiftsRVIsomorphisms 𝓜 S := liftsRVIsomorphisms_of_label_lifts O hO power S satRV liftSets
   exact
     { fieldwise := hyp
       head := head
@@ -58,7 +47,7 @@ def integrationInputs_of_geometry
       zero := zero
       zero_eq := hz
       liftIso := liftIso
-      pointRelation := liftClassHom_point_blowup O hO power S neg liftIso (satRV 0) satZero elem
+      pointRelation := liftClassHom_point_blowup O hO power S neg liftIso
         head.fieldTerms head.minusOne head.minusOne_realizes head.fieldTerms_realize }
 
 end GeneralizedEuler.Section5

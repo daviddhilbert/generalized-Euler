@@ -48,6 +48,54 @@ theorem projectionUnique_definable (p : Fin k → Fin n)
     a ∈ B ∧ ¬ ∃ y ∈ B, projectLabels p y = projectLabels p a ∧ y ≠ a
   simp only [not_exists,not_and,not_not]
 
+/-- A tuple is isolated in its coordinate fiber by the terms expressing
+its coordinates in a basis. The equations are over the original base. -/
+theorem projectionUnique_of_termGenerated (p : Fin k ↪ Fin n) (a : labelAssignment n X)
+    (hBasis : ∀ j, a .rv j ∈
+      (M.termGenerated (fun s => Sum.elim (Subtype.val : S.carrier s → X s)
+        (projectLabels p a s))).carrier .rv) :
+    ∃ B : Set (labelAssignment n X), SortedDefinableOver M S.carrier B ∧ a ∈ projectionUnique p B := by
+  classical
+  let parameters (b : labelAssignment n X) (s : TCsort) : WithBase S.carrier (RVVariables (Fin k)) s → X s :=
+    Sum.elim Subtype.val (projectLabels p b s)
+  have hTerm (j : Fin n) :
+      ∃ t : SortedTerm L E (WithBase S.carrier (RVVariables (Fin k))) .rv,
+        t.realize M (parameters a) = a .rv j :=
+    hBasis j
+  choose t ht using hTerm
+  let B : Set (labelAssignment n X) := {b | ∀ j, b .rv j = (t j).realize M (parameters b)}
+  let ren (s : TCsort) : WithBase S.carrier (RVVariables (Fin k)) s →
+      WithBase S.carrier (RVVariables (Fin n)) s :=
+    match s with
+    | .vf => Sum.elim Sum.inl PEmpty.elim
+    | .rv => Sum.map id p
+  have eval (b : labelAssignment n X) :
+      (fun s => Sum.elim Subtype.val (b s) ∘ ren s) = parameters b := by
+    funext s i
+    rcases i with i | i
+    · cases s <;> rfl
+    · cases s with
+      | vf => exact i.elim
+      | rv => rfl
+  have defB : SortedDefinableOver M S.carrier B := by
+    have one (j : Fin n) :
+        SortedDefinableOver M S.carrier {b : labelAssignment n X | b .rv j = (t j).realize M (parameters b)} := by
+      refine ⟨.equal (.var (.inr j)) ((t j).relabel ren), fun b => ?_⟩
+      show b .rv j = _ ↔ b .rv j = _
+      rw [SortedTerm.realize_relabel, eval]
+    convert SortedDefinableOver.iInter one using 1
+    ext b
+    simp only [B, Set.mem_ofPred_eq, Set.mem_iInter]
+  refine ⟨B, defB, fun j => (ht j).symm, ?_⟩
+  intro b hb equal
+  have same : parameters b = parameters a := by unfold parameters; rw [equal]
+  funext s j
+  cases s with
+  | vf => exact j.elim
+  | rv =>
+    change ∀ j, b .rv j = (t j).realize M (parameters b) at hb
+    exact (hb j).trans ((congrArg ((t j).realize M) same).trans (ht j))
+
 /-- Compactness turns the pointwise defining data from exchange into a
 finite partition. Each part has an injective projection on its selected
 coordinates, and all definitions use the original base. -/

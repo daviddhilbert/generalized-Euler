@@ -36,9 +36,7 @@ structure UnaryRecoveryHypotheses where
   move : letI := valuedStructureOfSorted 𝓜 ∅
     ∀ n (a : Fin n → K) (y : K),
       y ∉ Substructure.closure (convexLanguage L) (S.carrier .vf ∪ Set.range a) →
-      ∃ e : SortedIsomorphism 𝓜 𝓜, e.toEmbedding .vf y ≠ y ∧
-        (∀ x ∈ S.carrier .vf ∪ Set.range a, e.toEmbedding .vf x = x) ∧
-        ∀ t : RV0 O, e.toEmbedding .rv t = t
+      ∃ z, z ≠ y ∧ SameUnaryType 𝓜 (S.carrier .vf ∪ Set.range a) y z
 
 theorem mixedContractionValue_of_iso [Finite I] [Finite J]
     (hyp : FieldwiseContractionHypotheses S) (head : HeadPreparationHypotheses O hO power S)
