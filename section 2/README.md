@@ -143,3 +143,5 @@ o-minimal dimension results.
 For Lemma 2.29 the checked selection uses the cited coordinate charts
 and piecewise-affine graph theorem.
 The unary Boolean description used to obtain Holly normal form is a premise.
+
+Modules added for the remaining paper statements, including the headline theorem `generalized_euler_main`, are listed in [SECTIONS-2-5-LEAN-HANDOFF.md](../SECTIONS-2-5-LEAN-HANDOFF.md).

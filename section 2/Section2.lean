@@ -126,3 +126,18 @@ public import Section2.FieldClosureUnderRV
 public import Section2.SaturatedElementaryExtension
 public import Section2.CanonicalHomogeneity
 public import Section2.RelativeTermMatroid
+
+-- Gap-closing results (2026-11-28).
+public import Section2.CanonicalHollyNormalForm
+public import Section2.HahnCanonicalExample
+public import Section2.HigherLeadingTermDiscs
+public import Section2.LinearCellCharts
+public import Section2.PaperTCVFAxioms
+public import Section2.PaperTCVFBridge
+public import Section2.PaperTCVFConverse
+public import Section2.ResidueCells
+public import Section2.TorsorMapDerivative
+public import Section2.TorsorTranslation
+public import Section2.TrivialBaseValuationProperty
+public import Section2.ValueFormulaPullback
+public import Section2.WeaklyOMinimalTheory

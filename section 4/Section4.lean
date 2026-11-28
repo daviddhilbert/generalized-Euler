@@ -287,3 +287,9 @@ public import Section4.WholeFiberRelation
 public import Section4.WholeMatchRectangles
 public import Section4.IntegralAffineCompletion
 public import Section4.MixedRVFiberDimension
+
+-- Gap-closing results (2026-11-28).
+public import Section4.FixedBaseFiberPartition
+public import Section4.FixedBaseTupleReduction
+public import Section4.UngradedResidueClasses
+public import Section4.ValueParameterFiberPartition

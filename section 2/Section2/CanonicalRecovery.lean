@@ -257,7 +257,7 @@ theorem CanonicalQEModel.residueRestrictions_of_sections {K : Type z}
   have hi (x : B) : i x = f x := (ringInclusionOfFieldSubstructure_apply F d.orderedTerms B x).symm
   have mono : StrictMono f := fun _ _ h => by
     rwa [ringInclusionOfFieldSubstructure_apply, ringInclusionOfFieldSubstructure_apply]
-  obtain ⟨R⟩ := pullback B K d.models i f hi mono d.ring hd.1.tConvex
+  obtain ⟨R⟩ := pullback B K d.models F d.orderedTerms i f hi mono d.ring hd.1.tConvex
   letI := R.structureOn
   exact ⟨R.structureOn, exists_residueEmbedding_of_sections _ d.ring f (fun _ => Iff.rfl)
     i.toEmbedding hi R.sections hd.2.2⟩

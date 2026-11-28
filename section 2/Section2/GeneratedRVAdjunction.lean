@@ -28,11 +28,14 @@ structure SectionedResidueModel {L : Language.{u,v}} (T : L.Theory)
 set_option linter.style.haveILetI false in
 /-- The residue-model theorem on restrictions of a T-convex ring to
 elementary submodels, including restrictions with trivial valuation
-(van den Dries–Lewenberg, §2). -/
+(van den Dries–Lewenberg, §2). The field operations and order of `K` are
+those named by ordered-field terms of `L`; those of `J` then are as well, through
+the embedding. Without this premise the order would be unrelated to `L`. -/
 @[expose] def ResidueSectionsOnElementaryPullbacks {L : Language.{u,v}} (T : L.Theory) : Prop :=
   ∀ (J K : Type z) [Field J] [LinearOrder J] [IsStrictOrderedRing J] [L.Structure J]
     [Field K] [LinearOrder K] [IsStrictOrderedRing K] [L.Structure K],
-    K ⊨ T → ∀ (i : J ↪ₑ[L] K) (f : J →+* K), (∀ x, i x = f x) → StrictMono f →
+    K ⊨ T → ∀ F : OrderedFieldTerms L, InterpretsOrderedFieldTerms (A := K) F →
+    ∀ (i : J ↪ₑ[L] K) (f : J →+* K), (∀ x, i x = f x) → StrictMono f →
     ∀ (O : ValuationSubring K), (letI := Preorder.topology K; IsTConvex L O) →
     Nonempty (SectionedResidueModel T (O.comap f))
 
@@ -222,6 +225,7 @@ private theorem rankData_of_sectioned_adjoining_field
     (exchange : ∀ (J : Type z) [L.Structure J] [J ⊨ T], HasDefinableClosureExchange L J)
     {J : Type z} [Field J] [LinearOrder J] [IsStrictOrderedRing J] [L.Structure J] [J ⊨ T]
     (ord : InterpretsOrderedFieldTerms (A := J) terms)
+    (ordK : InterpretsOrderedFieldTerms (A := K) terms)
     (i : J ↪ₑ[L] K) (f : J →+* K) (hi : ∀ x, i x = f x) (mono : StrictMono f)
     (convex : letI := Preorder.topology K; IsTConvex L O)
     (R : SectionedResidueModel T (O.comap f))
@@ -246,7 +250,7 @@ private theorem rankData_of_sectioned_adjoining_field
   have hk (x : B) : j x = k x := (ringInclusionOfFieldSubstructure_apply terms ord B x).symm
   have hkMono : StrictMono k := fun _ _ h => by
     rwa [ringInclusionOfFieldSubstructure_apply, ringInclusionOfFieldSubstructure_apply]
-  obtain ⟨R₀⟩ := pullback B K (inferInstance : K ⊨ T) (i.comp j) (f.comp k)
+  obtain ⟨R₀⟩ := pullback B K (inferInstance : K ⊨ T) terms ordK (i.comp j) (f.comp k)
     (fun x => by rw [ElementaryEmbedding.comp_apply, RingHom.comp_apply, ← hk, hi])
     (mono.comp hkMono) O convex
   let R' : SectionedResidueModel T U := R₀
@@ -303,8 +307,8 @@ theorem hasOneGeneratorTConvexInputs_of_residue_sections
   have pm : StrictMono p := fun _ _ h => by
     rwa [ringInclusionOfFieldSubstructure_apply, ringInclusionOfFieldSubstructure_apply]
   have qm := strictMono_ringHomOfFieldEmbedding terms ord hF f
-  obtain ⟨left⟩ := pullback B K (inferInstance : K ⊨ T) lp p hp pm O convexO
-  obtain ⟨right⟩ := pullback B F (inferInstance : F ⊨ T) lq q hq qm Q convexQ
+  obtain ⟨left⟩ := pullback B K (inferInstance : K ⊨ T) terms hK lp p hp pm O convexO
+  obtain ⟨right⟩ := pullback B F (inferInstance : F ⊨ T) terms hF lq q hq qm Q convexQ
   let rep (x : A₀) : B := ⟨x.val, le_adjoinFieldRepresentative A₀ a.val x.property⟩
   have hD (x : B) : x ∈ D ↔ x ∈ A₀.comap B.subtype.toHom := by
     change p x ∈ subfieldOfFieldSubstructure terms hK A₀ ↔ x.val ∈ A₀
@@ -355,9 +359,9 @@ theorem hasOneGeneratorTConvexInputs_of_residue_sections
     ((congrArg (fun x : B => rv Q (q x)) hGen).trans ((congrArg (rv Q) ((hq _).symm.trans hf)).trans hb))
   letI := (lp.theory_model_iff T).2 (inferInstance : K ⊨ T)
   obtain ⟨lr⟩ := rankData_of_sectioned_adjoining_field terms O hQE pullback wilkie exchange
-    ord lp p hp pm convexO left D₀ aB span g pow D base stable freshI
+    ord hK lp p hp pm convexO left D₀ aB span g pow D base stable freshI
   obtain ⟨rr⟩ := rankData_of_sectioned_adjoining_field terms Q hQE pullback wilkie exchange
-    ord lq q hq qm convexQ right D₀ aB span g pow' D base stable freshI'
+    ord hF lq q hq qm convexQ right D₀ aB span g pow' D base stable freshI'
   letI := left.structureOn
   letI := right.structureOn
   refine ⟨⟨left.structureOn, left.models, lr, rr.valueRank, rr.oldValues, ?_, ?_⟩⟩

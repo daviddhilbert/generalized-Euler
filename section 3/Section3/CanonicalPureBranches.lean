@@ -83,7 +83,7 @@ theorem canonical_pure_branches_of_valued_definability [T.IsUniversal]
   obtain ⟨ε₀,ne,he₀⟩ := (Valuation.isNontrivial_iff_exists_lt_one d.ring.valuation).mp hd.1.nontrivial
   have hε : d.ring.valuation |ε₀| < 1 := by simpa only [valuation_abs] using he₀
   have critical (terms : Finset (L.Term (Option (P ⊕ Fin n)))) :=
-    critical_family_of_ominimality F d.orderedTerms terms (hOM K) continuity uniform
+    critical_family_of_ominimality F d.orderedTerms terms (hOM K _ d.orderedTerms) continuity uniform
   have sortedQE {V : TCsort → Type u} (φ : SortedFormula L E V) :
       ∃ ψ : SortedFormula L E V, ψ.IsQF ∧ ∀ v, ψ.realize d.structureOn v ↔ φ.realize d.structureOn v := by
     obtain ⟨ψ,q,eq⟩ := qe φ

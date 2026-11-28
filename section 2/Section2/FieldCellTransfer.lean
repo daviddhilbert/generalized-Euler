@@ -111,9 +111,15 @@ theorem exists_common_unary_cells
     exact (Formula.realize_iff.mp ((Formula.realize_iAlls.mp h) (fun _ => x))).trans (hEval hJ e x)
   exact ⟨cells.card, code, transfer hK p, transfer hN q⟩
 
-/-- O-minimality of the ordered field models of the base theory. -/
+/-- O-minimality of the ordered field models of the base theory: every model of `T`
+whose field operations and order are those named by ordered-field terms of `L` is
+o-minimal in that order. The premise ties the order to the language. Without it the
+statement would quantify over orders unrelated to `L`, which no theory satisfies. When
+the order symbol is the only relation of `L`, as in the main theorems, this is exactly
+o-minimality of `T`. -/
 def IsOMinimalFieldTheory (T : L.Theory) : Prop :=
   ∀ (A : Type z) [Field A] [LinearOrder A] [IsStrictOrderedRing A] [L.Structure A] [A ⊨ T],
+    ∀ F : OrderedFieldTerms L, InterpretsOrderedFieldTerms (A := A) F →
     IsOMinimal (K := A) L
 
 set_option linter.style.haveILetI false in
@@ -138,7 +144,7 @@ theorem exists_simpleFieldEmbedding_of_model_cut
   let q : A ↪ₑ[L] N := elementaryEmbeddingOfQE hQE k
   apply exists_simpleFieldEmbedding_of_same_cut A k a b hcut
   intro φ
-  obtain ⟨n, cells, hLeft, hRight⟩ := exists_common_unary_cells F hA hK hN (hOM A) p q φ
+  obtain ⟨n, cells, hLeft, hRight⟩ := exists_common_unary_cells F hA hK hN (hOM A F hA) p q φ
   exact ⟨n, cells, hLeft a, hRight b⟩
 
 set_option linter.style.haveILetI false in

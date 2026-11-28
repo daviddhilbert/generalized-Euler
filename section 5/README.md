@@ -130,3 +130,5 @@ dimension invariance, using the full dimension of nonempty lifts.
 projection-rank theorem. `RelativeFunctionModule` supplies the
 constant-coefficient semimodule structure, and `RelativeLinearIntegral`
 proves linearity via the product of the total lifts.
+
+Modules added for the remaining paper statements, including the headline theorem `generalized_euler_main`, are listed in [SECTIONS-2-5-LEAN-HANDOFF.md](../SECTIONS-2-5-LEAN-HANDOFF.md).

@@ -873,7 +873,7 @@ private theorem canonical_continuity_cells (d : CanonicalQEModel T Tv terms grap
     unfold Set.DefinableFun at defg ⊢
     exact defg.preimage_comp (Option.map (fun _ : Fin 1 => ()))
   obtain ⟨m, C, derivative, covers, pieces⟩ := calculus B g defUnit
-  choose cells unary equality using fun i => hOM K (C i) (pieces i).1
+  choose cells unary equality using fun i => hOM K _ d.orderedTerms (C i) (pieces i).1
   let all := Finset.univ.biUnion cells
   refine ⟨all, Set.eq_univ_of_forall ?_, ?_⟩
   · intro x
@@ -1184,7 +1184,7 @@ theorem canonical_fixed_base_integration_of_saturation {G : ℕ → Type u}
   have adjunction : d.hasAdjunctionInputs d :=
     d.adjunctionInputs_of_residue_sections d hQE hd hd pullback wilkie exchange
   have critical {P : Type u} (U : Finset (L.Term (Option P))) :=
-    critical_family_of_ominimality terms d.orderedTerms U (hOM K)
+    critical_family_of_ominimality terms d.orderedTerms U (hOM K _ d.orderedTerms)
       (canonical_continuity_cells d hOM calculus)
       (canonical_uniform_finiteness d hμ sat R S hS)
   have hQEs {W : TCsort → Type u} (φ : SortedFormula L E W) :
@@ -1208,7 +1208,7 @@ theorem canonical_fixed_base_integration_of_saturation {G : ℕ → Type u}
     obtain ⟨ε,he,hs⟩ := eps
     intro n m q a A B U f
     exact fixed_base_mixed_RV_fiber_dimension d.ring d.convex d.rvPowers.pow terms d.orderedTerms
-      only sortedQE he hs (hOM K) (canonical_continuity_cells d hOM calculus)
+      only sortedQE he hs (hOM K _ d.orderedTerms) (canonical_continuity_cells d hOM calculus)
       (canonical_uniform_finiteness d hμ sat R S hS) laws f
   have weakRV : UnaryRVWeakOMinimal M := by
     intro U hU

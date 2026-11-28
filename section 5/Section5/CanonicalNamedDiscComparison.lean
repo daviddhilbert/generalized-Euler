@@ -106,7 +106,7 @@ theorem canonical_named_disc_comparison_of_saturation {G : ℕ → Type u}
       RealizesFinitelySatisfiableFieldTypes (convexLanguage L) K Names :=
     sat.realizesFieldTypes (h.trans_lt hκ)
   have critical {P : Type u} (W : Finset (L.Term (Option P))) :=
-    critical_family_of_ominimality terms d.orderedTerms W (hOM K)
+    critical_family_of_ominimality terms d.orderedTerms W (hOM K _ d.orderedTerms)
       (canonical_continuity_cells d hOM calculus)
       (canonical_uniform_finiteness d hμ realizes R S hS)
   have hQEs {W : TCsort → Type u} (φ : SortedFormula L E W) :
@@ -164,7 +164,7 @@ theorem canonical_named_disc_comparison_of_saturation {G : ℕ → Type u}
     (canonical_holly_of_field_definition d holly) cells
     (fun B a c => termClosure_exchange hQE terms.zero (exchange K) B c a)
     B genB hSmall valB (charts B hB) (calculus B) elementary cl D' a b nonzero rep' atom' ((same _).mp graphDef) bij inv
-    (hOM (Residue d.ring)) (powerBounded (Residue d.ring)) (d.residueOrderedTerms hd)
+    (hOM (Residue d.ring) _ (d.residueOrderedTerms hd)) (powerBounded (Residue d.ring)) (d.residueOrderedTerms hd)
 
 /-- The exact mixed partitions and unary comparisons over every
 small named base of the canonical ambient. -/
@@ -271,7 +271,7 @@ theorem canonical_named_disc_results_of_saturation {G : ℕ → Type u}
       RealizesFinitelySatisfiableFieldTypes (convexLanguage L) K Names :=
     sat.realizesFieldTypes (h.trans_lt hκ)
   have critical {P : Type u} (W : Finset (L.Term (Option P))) :=
-    critical_family_of_ominimality terms d.orderedTerms W (hOM K)
+    critical_family_of_ominimality terms d.orderedTerms W (hOM K _ d.orderedTerms)
       (canonical_continuity_cells d hOM calculus)
       (canonical_uniform_finiteness d hμ realizes R S hS)
   have hQEs {W : TCsort → Type u} (φ : SortedFormula L E W) :
@@ -351,7 +351,7 @@ theorem canonical_named_disc_results_of_saturation {G : ℕ → Type u}
       exact named_disc_bijection_preserves_form_for_two_sorted_base d hd presentation hμ hκ
         closure inferInstance noMax sat hom induced (canonical_holly_of_field_definition d holly) cells
         B hSmall valB (charts B hB) (calculus B) cl D' a b nonzero rep' (atom' A atom) ((same _).mp graphDef)
-        bij inv (hOM (Residue d.ring)) (powerBounded (Residue d.ring)) (d.residueOrderedTerms hd)
+        bij inv (hOM (Residue d.ring) _ (d.residueOrderedTerms hd)) (powerBounded (Residue d.ring)) (d.residueOrderedTerms hd)
     · intro x y r s f hr atom graphDef bij
       obtain ⟨τ,agree⟩ := field_term_on_atom_of_canonical_disc_parameter_closure d hμ closure B hSmall cl D'
         a b nonzero rep' _ f (atom' _ atom) ((same _).mp graphDef)

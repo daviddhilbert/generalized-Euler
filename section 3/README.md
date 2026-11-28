@@ -76,3 +76,5 @@ original field and RV parameters.
 `CanonicalOrientation` proves Corollary 3.33 for the open, definably connected residue domain in the corrected statement. It lifts the residue map and its regular first partials along an elementary residue section. The pure branches from Lemma 3.3 and the pure-field mean value theorem give finite exceptional label sets on unary slices. Lemma 3.26 controls the boundary of the resulting definable comparison locus. Outside the combined exceptional set, all field partials exist and reduce to their residue counterparts. Peterzil–Starchenko's Theorem 3.2 then gives a single strict sign for the field Jacobian determinant.
 
 `CanonicalImmediatePolydiscs` proves Lemma 3.15 in the saturated canonical elementary extension constructed in Section 2. Moving one coordinate at a time fixes the original field names and every ambient RV element. The same automorphisms prove uniformity over the polydisc's own code and the named RV parameters.
+
+Modules added for the remaining paper statements, including the headline theorem `generalized_euler_main`, are listed in [SECTIONS-2-5-LEAN-HANDOFF.md](../SECTIONS-2-5-LEAN-HANDOFF.md).
