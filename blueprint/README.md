@@ -15,9 +15,12 @@ Install Python, Graphviz with its development headers and, for the PDF, a LaTeX 
 ```sh
 python3 scripts/check_blueprint.py
 python -m pip install -r blueprint/requirements.txt
-leanblueprint web
-leanblueprint pdf
+(cd blueprint/src && plastex -c plastex.cfg web.tex)
+(cd blueprint/src && latexmk -output-directory=../print print.tex)
 ```
+
+The Lake packages live in subfolders, so the renderers that `leanblueprint web` and
+`leanblueprint pdf` wrap are called directly.
 
 Open `blueprint/web/index.html` and select **Open the dependency graph**. The PDF is
 `blueprint/print/print.pdf`.

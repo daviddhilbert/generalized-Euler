@@ -53,9 +53,11 @@ jobs:
         run: |
           python3 scripts/check_blueprint.py
           python -m pip install -r blueprint/requirements.txt
-          leanblueprint web
+          # The Lake packages live in subfolders, so call the renderers that
+          # `leanblueprint web` and `leanblueprint pdf` wrap directly.
+          (cd blueprint/src && plastex -c plastex.cfg web.tex)
           python3 scripts/check_blueprint.py --rendered
-          leanblueprint pdf
+          (cd blueprint/src && latexmk -output-directory=../print print.tex)
           test -s blueprint/print/print.pdf
           cp blueprint/print/print.pdf blueprint/web/blueprint.pdf
       - uses: actions/upload-artifact@v4
