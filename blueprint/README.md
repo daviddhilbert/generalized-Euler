@@ -1,7 +1,7 @@
 # Lean blueprint
 
-The blueprint follows the revised manuscript in [`manuscript/`](../manuscript) (Yimu Yin,
-*Generalized Euler characteristic in power-bounded T-convex valued fields*). Each node gives the
+The blueprint follows the revised manuscript in [`manuscript/`](../manuscript),
+*Generalized Euler characteristic in power-bounded T-convex valued fields*. Each node gives the
 manuscript number, a short restatement, the Lean declarations that formalize it and the
 statements its proof uses. Amber nodes are results from the literature that the Lean theorems
 take as hypotheses. A sentence beginning "Lean:" marks a node whose Lean statement differs from

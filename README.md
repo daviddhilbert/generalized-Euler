@@ -1,6 +1,6 @@
 # Generalized Euler characteristic in power-bounded T-convex valued fields
 
-Yimu Yin. The revised manuscript is in [`manuscript/`](manuscript)
+The revised manuscript is in [`manuscript/`](manuscript)
 ([PDF](manuscript/generalized-euler.pdf), [LaTeX source](manuscript/generalized-euler.tex)).
 It supersedes [arXiv:1509.07695v2](https://arxiv.org/abs/1509.07695v2): errors and gaps in v2
 are corrected, Question 4.16 is answered in every degree, and the introduction states the
