@@ -475,3 +475,4 @@ public import Section5.TaggedStandardHeadDegree
 public import Section5.TaggedContractionComparison
 public import Section5.GradedSpecialBlowupLength
 public import Section5.CanonicalTaggedHeadDegree
+public import Section5.TaggedContractionLifts
