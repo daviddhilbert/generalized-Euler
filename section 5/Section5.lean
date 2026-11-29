@@ -476,3 +476,12 @@ public import Section5.TaggedContractionComparison
 public import Section5.GradedSpecialBlowupLength
 public import Section5.CanonicalTaggedHeadDegree
 public import Section5.TaggedContractionLifts
+public import Section5.CanonicalValueFiberDimension
+public import Section5.CanonicalEventuallyConstantValue
+public import Section5.CanonicalHollyMonotonicity
+public import Section5.CanonicalAtomicValues
+public import Section5.CanonicalAtomicTuples
+public import Section5.CanonicalClosedDiscPoints
+public import Section5.CanonicalAtomicOpenDisc
+public import Section5.CanonicalValueRetraction
+public import Section5.CanonicalUnaryAffine
