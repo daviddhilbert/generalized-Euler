@@ -78,10 +78,14 @@ New results are listed here; older modules are described in each section's READM
   4.19, 4.22a, 4.24 over the small base: `Section5.SmallBaseRVInputs`, `Section5.CanonicalSmallBase`.
 - **Section 5.** Lemma 5.3: `SpecialChainUnaryOffsets`. Lemma 5.16: `PreparedPositioningDistance`.
   Rem 5.18: `BalancedChildrenLine`. Def 5.19, Lemma 5.20: `TwoCellDefinition`, `TwoCellAnnotation`.
-  Def 5.22 with foci depending on RV tags: `TaggedStandardContractions`. Lemmas 5.25, 5.26:
+  Lemmas 5.12, 5.13 with the contraction clause: `CanonicalContractingLifts`.
+  Def 5.22 with foci depending on RV tags: `TaggedStandardContractions`, its degree bound:
+  `TaggedStandardHeadDegree`, `CanonicalTaggedHeadDegree`. Lemmas 5.25, 5.26:
   `TwoCellContractionOrders`, `TaggedTwoCellContractionOrders`, `TwoCellStandardContractions`.
   Rem 5.28: `BlowupLabelDimension`. Def 5.31: `ObjectBlowupIsp`. Lemma 5.33:
-  `UnarySpecialBlowupLength`, `SpecialBlowupLength`. Thms 5.40, 5.41: `PerDegreeIntegration`,
+  `UnarySpecialBlowupLength`, `SpecialBlowupLength`, and for RV[≤k] `GradedSpecialBlowupLength`.
+  Lemmas 5.34, 5.36–5.38 with tag-dependent foci: `TaggedHeadContractionLift`,
+  `TaggedContractionComparison`. Thms 5.40, 5.41: `PerDegreeIntegration`,
   `TwoPointEulerRing`, `EulerIntegrationTheorem`, `CanonicalIntegrationEulerFull`,
   `CanonicalVFRank`, `CanonicalRVProjectionLaws`, `CanonicalUnconditionalIntegration`.
 
@@ -90,16 +94,15 @@ New results are listed here; older modules are described in each section's READM
 - Blowups of objects of mixed degree: one centripetal step is one simultaneous elementary
   blowup in each degree it meets (`SimultaneousClassStep`).
 - Lemma 5.33 is stated for special bijections whose steps have definable graphs
-  (`DefinableSpecialChainOfLength`), and for objects of a single degree; the manuscript states
-  it for RV[≤k].
-- Definition 5.22 with foci depending on the RV tags is `TaggedHeadContractionRun`, and
-  Lemmas 5.25 and 5.26 are proved for it. The degree bound of Definition 5.22 and Lemmas 5.34
-  and 5.36–5.38 are proved for runs whose preparations do not depend on the RV tags
-  (`HeadContractionRun`), Lemma 5.34 for one field coordinate. This suffices for
-  Proposition 5.39 and the main theorems.
-- The canonical form of Lemma 5.12 gives isomorphic lifts (`LiftsRVIsomorphisms`) but does not
-  record that the lift contracts to the given map. Lemma 5.15 takes the branchwise mean value
-  theorem (o-minimal calculus) as a hypothesis.
+  (`DefinableSpecialChainOfLength`). An object of RV[≤k] has one summand in each degree `i ≤ k`;
+  its lift pads the field coordinates of the summand of degree `i` with `k - i` zeros
+  (`paddedLiftPoints`).
+- Definition 5.22 with foci depending on the RV tags is `TaggedHeadContractionRun`. Its degree
+  bound and Lemmas 5.25, 5.26, 5.34 and 5.36–5.38 are proved for it. Proposition 5.39 uses runs
+  whose preparations do not depend on the RV tags (`HeadContractionRun`); a tagged run gives the
+  same class modulo isp (`contractionValue_of_tagged_run`). Lemma 5.34 is stated for definably
+  bijective sets with the same number of field coordinates, any number of them.
+- Lemma 5.15 takes the branchwise mean value theorem (o-minimal calculus) as a hypothesis.
 - In the answer to Question 4.16, the direct proofs in degrees 0 and 1, the split injection,
   the absence of an additive retraction and the classification of products of RV-annuli are
   proved at the level of Section 4, under hypotheses that the canonical model satisfies, but
