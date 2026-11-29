@@ -85,7 +85,7 @@ New results are listed here; older modules are described in each section's READM
   Rem 5.28: `BlowupLabelDimension`. Def 5.31: `ObjectBlowupIsp`. Lemma 5.33:
   `UnarySpecialBlowupLength`, `SpecialBlowupLength`, and for RV[≤k] `GradedSpecialBlowupLength`.
   Lemmas 5.34, 5.36–5.38 with tag-dependent foci: `TaggedHeadContractionLift`,
-  `TaggedContractionComparison`. Thms 5.40, 5.41: `PerDegreeIntegration`,
+  `TaggedContractionComparison`, `TaggedContractionLifts`. Thms 5.40, 5.41: `PerDegreeIntegration`,
   `TwoPointEulerRing`, `EulerIntegrationTheorem`, `CanonicalIntegrationEulerFull`,
   `CanonicalVFRank`, `CanonicalRVProjectionLaws`, `CanonicalUnconditionalIntegration`.
 
@@ -100,8 +100,7 @@ New results are listed here; older modules are described in each section's READM
 - Definition 5.22 with foci depending on the RV tags is `TaggedHeadContractionRun`. Its degree
   bound and Lemmas 5.25, 5.26, 5.34 and 5.36–5.38 are proved for it. Proposition 5.39 uses runs
   whose preparations do not depend on the RV tags (`HeadContractionRun`); a tagged run gives the
-  same class modulo isp (`contractionValue_of_tagged_run`). Lemma 5.34 is stated for definably
-  bijective sets with the same number of field coordinates, any number of them.
+  same class modulo isp (`contractionValue_of_tagged_run`).
 - Lemma 5.15 takes the branchwise mean value theorem (o-minimal calculus) as a hypothesis.
 - In the answer to Question 4.16, the direct proofs in degrees 0 and 1, the split injection,
   the absence of an additive retraction and the classification of products of RV-annuli are
