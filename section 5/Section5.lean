@@ -469,3 +469,9 @@ public import Section5.TwoCellStandardContractions
 public import Section5.TwoPointEulerRing
 public import Section5.UnarySpecialBlowupLength
 public import Section5.CanonicalValueModuleOrder
+public import Section5.CanonicalContractingLifts
+public import Section5.TaggedHeadContractionLift
+public import Section5.TaggedStandardHeadDegree
+public import Section5.TaggedContractionComparison
+public import Section5.GradedSpecialBlowupLength
+public import Section5.CanonicalTaggedHeadDegree
