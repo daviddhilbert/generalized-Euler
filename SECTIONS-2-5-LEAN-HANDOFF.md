@@ -65,18 +65,23 @@ New results are listed here; older modules are described in each section's READM
   cases): `TrivialBaseValuationProperty`. Lemma 2.29: `ValueFormulaPullback`, `LinearCellCharts`,
   `Section5.CanonicalValueSetDecomposition`. Rem 2.30: `ResidueCells`. Notation 2.34, Rem 2.35,
   Def 2.36: `HigherLeadingTermDiscs`, `TorsorTranslation`, `TorsorMapDerivative`. Rem 2.38:
-  `CanonicalHollyNormalForm`, `Section5.CanonicalHollyGeometry`. Weakly o-minimal dimension
-  theory: `WeaklyOMinimalTheory`.
-- **Section 3.** Lemma 3.6: `Section5.CanonicalRVValuePoints`. Lemma 3.9:
-  `Section5.CanonicalOuterDiscGerms`. Lemmas 3.13, 3.14: `Section5.CanonicalNamedPolydiscImages`.
-  Lemma 3.18: `Section5.CanonicalSmallFieldParameter`. Rem 3.29: `TorsorRegularity`,
+  `CanonicalHollyNormalForm`, `Section5.CanonicalHollyGeometry`. Lemma 2.28:
+  `Section5.CanonicalValueFiberDimension`. Weakly o-minimal dimension theory: `WeaklyOMinimalTheory`.
+- **Section 3.** Lemma 3.2: `Section5.CanonicalEventuallyConstantValue`. Cor 3.4:
+  `Section5.CanonicalHollyMonotonicity`. Lemma 3.6: `Section5.CanonicalRVValuePoints`. Lemma 3.9:
+  `Section5.CanonicalOuterDiscGerms`. Lemma 3.12: `Section5.CanonicalAtomicTuples`,
+  `Section5.CanonicalAtomicValues`. Lemmas 3.13, 3.14: `Section5.CanonicalNamedPolydiscImages`.
+  Lemma 3.18: `Section5.CanonicalSmallFieldParameter`. Cor 3.21:
+  `Section5.CanonicalClosedDiscPoints`. Lemma 3.22: `Section5.CanonicalAtomicOpenDisc`. Rem 3.29: `TorsorRegularity`,
   `TorsorRegularityGeneral`. Rem 3.30: `Section5.CanonicalFixedBaseResidueRefinement` and its
   helpers. Cor 3.33: `FixedBaseOrientation`.
 - **Section 4.** Rem 4.8 and 4.15 (ungraded): `UngradedResidueClasses`,
   `Section5.CanonicalUngradedResidue`. Lemma 4.17: `FixedBaseFiberPartition`,
   `ValueParameterFiberPartition`. Lemma 4.18: `FixedBaseTupleReduction`. Prop 4.21 and 4.8, 4.16,
   4.19, 4.22a, 4.24 over the small base: `Section5.SmallBaseRVInputs`, `Section5.CanonicalSmallBase`.
-- **Section 5.** Lemma 5.3: `SpecialChainUnaryOffsets`. Lemma 5.16: `PreparedPositioningDistance`.
+  The split injection, the absence of an additive retraction and the classification of products
+  of RV-annuli in the answer to Question 4.16: `Section5.CanonicalValueRetraction`.
+- **Section 5.** Lemma 5.3: `SpecialChainUnaryOffsets`. Lemma 5.15: `CanonicalUnaryAffine`. Lemma 5.16: `PreparedPositioningDistance`.
   Rem 5.18: `BalancedChildrenLine`. Def 5.19, Lemma 5.20: `TwoCellDefinition`, `TwoCellAnnotation`.
   Lemmas 5.12, 5.13 with the contraction clause: `CanonicalContractingLifts`.
   Def 5.22 with foci depending on RV tags: `TaggedStandardContractions`, its degree bound:
@@ -101,17 +106,12 @@ New results are listed here; older modules are described in each section's READM
   bound and Lemmas 5.25, 5.26, 5.34 and 5.36–5.38 are proved for it. Proposition 5.39 uses runs
   whose preparations do not depend on the RV tags (`HeadContractionRun`); a tagged run gives the
   same class modulo isp (`contractionValue_of_tagged_run`).
-- Lemma 5.15 takes the branchwise mean value theorem (o-minimal calculus) as a hypothesis.
-- In the answer to Question 4.16, the direct proofs in degrees 0 and 1, the split injection,
-  the absence of an additive retraction and the classification of products of RV-annuli are
-  proved at the level of Section 4, under hypotheses that the canonical model satisfies, but
-  are not restated for it. The canonical model has injectivity in every degree and
-  Corollary 4.22a.
-- Some results of Section 3 are stated over field parameters or abstractly: the v-interval
-  clause of Corollary 3.4, Lemmas 3.12 and 3.22, and Corollary 3.21 for closed discs. Lemma 3.2
-  assumes the value–residue separation and weak o-minimality for the given function.
+- In the answer to Question 4.16, the direct proofs in degrees 0 and 1 are proved at the level of
+  Section 4 only; the argument in every degree supersedes them.
+- Corollary 3.4 over a fixed two-sorted base is proved in the saturated canonical model; without
+  saturation, uniform finiteness of definable families is an explicit premise.
 - Remark 2.8's comparison of orders and the extension of Remark 2.30 to RV^n × Γ^m are not
-  formalized, and Lemma 2.28 takes a continuous chart as a hypothesis. Nothing later uses them.
+  formalized. Nothing later uses them.
 - Remark 2.27's exchange is used for RV₀ with its full induced structure.
 - Uniqueness of E_Γ in Theorem 5.41 is not formalized.
 - Some older modules state weaker versions of these results; the modules above supersede them.

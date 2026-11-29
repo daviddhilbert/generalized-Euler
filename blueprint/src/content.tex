@@ -363,14 +363,14 @@ Quantifier elimination reduces formulas to the $\RV$-sort. Over a nontrivially v
 
 \begin{lemma}[2.28. A value fiber of full dimension]
 \label{dim:cut:gam}
-\lean{GeneralizedEuler.Section2.signedValue_fiber_dimension, GeneralizedEuler.Section2.fiber_hasInteriorProjection_of_chart}
+\lean{GeneralizedEuler.Section5.canonical_value_fiber_dimension, GeneralizedEuler.Section5.exists_signedValue_fiber_projectionDimension_eq, GeneralizedEuler.Section2.signedValue_fiber_dimension, GeneralizedEuler.Section2.fiber_hasInteriorProjection_of_chart}
 \leanok
-Let $U\subseteq\RV^n$ be definable with $\dim_{\RV}(U)=k$. Then $\dim_{\RV}(U_\gamma)=k$ for some $\gamma\in\vrv(U)$. Lean: the continuous chart from an open subset of $\RV^k$ into $U$, which the manuscript obtains from Macpherson--Marker--Steinhorn, Theorem 4.11, is a hypothesis for the given set and is not derived.
+Let $U\subseteq\RV^n$ be definable with $\dim_{\RV}(U)=k$. Then $\dim_{\RV}(U_\gamma)=k$ for some $\gamma\in\vrv(U)$. Lean: proved for every definable $U$ with nonzero coordinates in a canonical model, over any base.
 \end{lemma}
 \begin{proof}
 \uses{rem:RV:weako, lit:mms}
 \leanok
-The fibers of $\vrv$ are open, so a small open box in the domain of the chart is mapped into a single value fiber, whose projection then has nonempty interior.
+The manuscript uses a continuous chart into $U$. Lean instead uses that $(x,u)\mapsto(x,ux)$ is a definable bijection from $U\times(\vrv^{-1}(1))^n$ onto the pairs with equal values: by Macpherson--Marker--Steinhorn, Theorem 4.7, a projection of the target to $k+n$ coordinates has interior, it must keep all of $ux$, and fixing $ux$ fixes the values.
 \end{proof}
 
 \begin{lemma}[2.29. Value sets reduce to residues]
@@ -488,14 +488,14 @@ By Theorem 2.16, every formula of the two-sorted language in field variables $x$
 
 \begin{lemma}[3.2. Eventually constant value on $\OO$]
 \label{Ocon}
-\lean{GeneralizedEuler.Section3.eventuallyConstantValue_of_separation, GeneralizedEuler.Section3.EventuallyConstantValue}
+\lean{GeneralizedEuler.Section5.canonical_eventuallyConstantValue, GeneralizedEuler.Section5.canonical_eventuallyConstantValue_of_parameters, GeneralizedEuler.Section3.eventuallyConstantValue_of_separation, GeneralizedEuler.Section3.EventuallyConstantValue}
 \leanok
-Let $f:\OO\to\VF$ be definable. Then there are $\gamma\in\Gamma_0$ and $a\in\OO$ such that $\val(f(b))=\gamma$ for all $b>a$ in $\OO$. Lean: conditional; it assumes, for the given $f$, that the image of $x\mapsto(\val(f(x)),\res(x))$ is a finite union of rectangles (Lemma 2.23) and that every level set of $\val\circ f$ is a finite union of convex sets (weak o-minimality). These two inputs are not derived for a definable $f$ in Lean.
+Let $f:\OO\to\VF$ be definable. Then there are $\gamma\in\Gamma_0$ and $a\in\OO$ such that $\val(f(b))=\gamma$ for all $b>a$ in $\OO$. Lean: proved for every definable $f$ in a canonical model, over any base or set of parameters.
 \end{lemma}
 \begin{proof}
-\uses{gk:ortho, lit:vdDL}
+\uses{gk:ortho, rem:HNF, lit:vdDL}
 \leanok
-The manuscript cites van den Dries, Proposition 4.2. Lean: by separation one value of $\val\circ f$ occurs at unbounded residues, and weak o-minimality turns its level set into a final segment of $\OO$.
+The manuscript cites van den Dries, Proposition 4.2. Lean: the value--residue separation of Lemma 2.23, read off the canonical coordinate presentation, makes one value of $\val\circ f$ occur at unbounded residues, and weak o-minimality, from Holly normal form, turns its level set into a final segment of $\OO$.
 \end{proof}
 
 \begin{lemma}[3.3. Piecewise quasi-$\mathcal{L}_T$-definability]
@@ -512,9 +512,9 @@ Off the finitely many discontinuities and zero-set boundaries of the top terms i
 
 \begin{corollary}[3.4. Monotonicity]
 \label{mono}
-\lean{GeneralizedEuler.Section3.holly_monotonicity, GeneralizedEuler.Section3.holly_monotonicity_of_total_branches, GeneralizedEuler.Section5.fixed_base_pure_unary_partition, GeneralizedEuler.Section5.fixed_base_common_holly_partition_of_qe}
+\lean{GeneralizedEuler.Section5.canonical_holly_monotonicity, GeneralizedEuler.Section5.holly_monotonicity_of_uniform_finiteness, GeneralizedEuler.Section3.holly_monotonicity, GeneralizedEuler.Section3.holly_monotonicity_of_total_branches, GeneralizedEuler.Section5.fixed_base_pure_unary_partition, GeneralizedEuler.Section5.fixed_base_common_holly_partition_of_qe}
 \leanok
-Let $A\subseteq\VF$ and $f:A\to\VF$ be definable. There is a definable finite partition of $A$ into $\val$-intervals $A_i$ such that each $f\restriction A_i$ is quasi-$\mathcal{L}_T$-definable, continuous and monotone (constant, strictly increasing or strictly decreasing); hence each $f(A_i)$ is a $\val$-interval. Lean: the full statement is proved over a set of field parameters in the one-sorted $T_{\mathrm{convex}}$ language; the versions over a fixed two-sorted base omit the clause that $f(A_i)$ is a $\val$-interval, and one of them sets aside a finite definable set.
+Let $A\subseteq\VF$ and $f:A\to\VF$ be definable. There is a definable finite partition of $A$ into $\val$-intervals $A_i$ such that each $f\restriction A_i$ is quasi-$\mathcal{L}_T$-definable, continuous and monotone (constant, strictly increasing or strictly decreasing); hence each $f(A_i)$ is a $\val$-interval. Lean: the full statement holds over a fixed two-sorted base in the saturated canonical model; without saturation, uniform finiteness of definable families is an explicit premise.
 \end{corollary}
 \begin{proof}
 \uses{fun:suba:fun, rem:HNF, stmt:2.37, lit:qe-omin}
@@ -603,14 +603,14 @@ Holly normal form makes the atom a single $\val$-interval; unbounded intervals, 
 
 \begin{lemma}[3.12. Naming a value preserves atomicity]
 \label{atom:gam}
-\lean{GeneralizedEuler.Section3.tuple_atomic_after_naming_value, GeneralizedEuler.Section3.atomic_tests_with_value, GeneralizedEuler.Section3.atomic_after_naming_value}
+\lean{GeneralizedEuler.Section5.canonical_elementary_extension_atomic_after_naming_value, GeneralizedEuler.Section5.canonical_atomic_after_naming_value_of_saturation, GeneralizedEuler.Section5.canonical_open_polydisc_atomic_over_codes, GeneralizedEuler.Section3.tuple_atomic_after_naming_value, GeneralizedEuler.Section3.atomic_tests_with_value, GeneralizedEuler.Section3.atomic_after_naming_value}
 \leanok
-In $\mathcal{R}_{\rv}^{\bullet}$, an atomic set $\mathfrak{a}$ remains $\gamma$-atomic for all $\gamma\in\Gamma$. If $\mathfrak{a}\subseteq\VF^n$ is an open polydisc, then it remains $\ulcorner\mathfrak{a}\urcorner$-atomic. Lean: proved for atoms in $\VF^n$ over a set of field parameters; for other sorts and for disc codes only in an abstract form that assumes a transitive group of automorphisms of the atom; the second assertion is immediate and not stated.
+In $\mathcal{R}_{\rv}^{\bullet}$, an atomic set $\mathfrak{a}$ remains $\gamma$-atomic for all $\gamma\in\Gamma$. If $\mathfrak{a}\subseteq\VF^n$ is an open polydisc, then it remains $\ulcorner\mathfrak{a}\urcorner$-atomic. Lean: the first assertion is proved for atoms in products of the $\VF$- and $\RV$-sorts over a small two-sorted base with named disc codes, in a saturated canonical extension; the second holds in every canonical model.
 \end{lemma}
 \begin{proof}
-\uses{stmt:3.10, lit:vdD-B}
+\uses{stmt:3.10, rem:HNF, lit:vdD-B}
 \leanok
-Definable choice in the value group, available because $\Gamma(\mdl{S})$ is nontrivial, would turn a value splitting the atom into a base-definable splitting value. Lean obtains this choice from value-group cell decomposition.
+Definable choice in the value group, available because $\Gamma(\mdl{S})$ is nontrivial, would turn a value splitting the atom into a base-definable splitting value. Lean obtains the unary form of Theorem B from Holly normal form, and moves points of the atom onto each other by automorphisms fixing the base.
 \end{proof}
 
 \begin{lemma}[3.13. Images of atomic polydiscs]
@@ -711,21 +711,21 @@ Otherwise saturation gives a radius between that of the disc and all distances f
 
 \begin{corollary}[3.21. Cut discs contain definable points]
 \label{open:disc:def:point}
-\lean{GeneralizedEuler.Section3.openDisc_meets_base_of_sorted_cut, GeneralizedEuler.Section3.cut_point_of_holly_and_closed_points, GeneralizedEuler.Section3.cut_fiber_has_field_closure_point_of_extension, GeneralizedEuler.Section3.cut_disc_meets_base}
+\lean{GeneralizedEuler.Section5.canonical_elementary_extension_disc_cut_points, GeneralizedEuler.Section5.canonical_disc_cut_points_of_homogeneity, GeneralizedEuler.Section3.openDisc_meets_base_of_sorted_cut, GeneralizedEuler.Section3.cut_point_of_holly_and_closed_points, GeneralizedEuler.Section3.cut_fiber_has_field_closure_point_of_extension, GeneralizedEuler.Section3.cut_disc_meets_base}
 \leanok
-Let $\mathfrak{a}\subseteq\VF$ be a disc and $A\subseteq\VF$ a definable set. If $\mathfrak{a}\cap A$ is a nonempty proper subset of $\mathfrak{a}$, then $\mathfrak{a}$ contains a definable point. Lean: over a two-sorted base this is proved for open discs and for $\RV$-discs (the case used in Lemma 3.26); arbitrary discs are covered only over a set of field parameters, from Holly normal form and Lemma 3.20; the closed-disc case over a two-sorted base is not stated.
+Let $\mathfrak{a}\subseteq\VF$ be a disc and $A\subseteq\VF$ a definable set. If $\mathfrak{a}\cap A$ is a nonempty proper subset of $\mathfrak{a}$, then $\mathfrak{a}$ contains a definable point. Lean: proved over a small two-sorted base in a saturated canonical extension for all discs, open or closed, including points; the disc then contains a point of $\VF(\mdl{S})$.
 \end{corollary}
 \begin{proof}
 \uses{clo:disc:bary, rem:HNF, imm:ext}
 \leanok
-Some end disc of the Holly normal form of $A$ lies properly inside $\mathfrak{a}$, so $\mathfrak{a}$ contains a definable closed disc and Lemma 3.20 applies. For open discs Lean also argues directly with immediate automorphisms.
+Some end disc of the Holly normal form of $A$ lies properly inside $\mathfrak{a}$, so $\mathfrak{a}$ contains a definable closed disc and Lemma 3.20 applies. Lean argues directly: a disc missing $\VF(\mdl{S})$ is moved onto itself by immediate automorphisms fixing $\mdl{S}$ that move any of its points to any other.
 \end{proof}
 
 \begin{lemma}[3.22. An atomic disc among many]
 \label{one:atomic}
-\lean{GeneralizedEuler.Section3.exists_atomic_openDisc, GeneralizedEuler.Section3.saturated_atomic_open_disc}
+\lean{GeneralizedEuler.Section5.canonical_elementary_extension_atomic_open_discs, GeneralizedEuler.Section3.exists_atomic_openDisc, GeneralizedEuler.Section3.saturated_atomic_open_disc}
 \leanok
-Let $A\subseteq\VF$ be a definable set that contains infinitely many open discs of radius $\beta$. Then one of these discs $\mathfrak{a}$ is $(\ulcorner\mathfrak{a}\urcorner,\beta)$-atomic. Lean: proved abstractly for any family of tests satisfying Holly normal form and saturation; the concrete instance is over a set of field parameters, with $\beta$ named through its representatives.
+Let $A\subseteq\VF$ be a definable set that contains infinitely many open discs of radius $\beta$. Then one of these discs $\mathfrak{a}$ is $(\ulcorner\mathfrak{a}\urcorner,\beta)$-atomic. Lean: proved over a small two-sorted base in a saturated canonical extension.
 \end{lemma}
 \begin{proof}
 \uses{stmt:3.10, rem:HNF}
@@ -1104,9 +1104,9 @@ Put $\mathcal{E}_{\K,k}([U])=\chi(U)$ and $\mathcal{E}_{\Gamma,k}([I])=\chi(I)$.
 
 \begin{theorem}[Answer to Question 4.16. Injectivity]
 \label{stmt:4.16-answer}
-\lean{GeneralizedEuler.Section4.all_degree_value_injective, GeneralizedEuler.Section4.value_semiring_injective, GeneralizedEuler.Section5.HasCanonicalValueInjectivity, GeneralizedEuler.Section5.canonical_value_injectivity_of_rv_inputs, GeneralizedEuler.Section4.groupified_value_inclusion, GeneralizedEuler.Section4.degree_zero_value_injective, GeneralizedEuler.Section4.degree_one_value_injective, GeneralizedEuler.Section4.PaddedBox.homogeneous_box_presentation, GeneralizedEuler.Section4.BoxMultiplicity.compare_by_maximal_types, GeneralizedEuler.Section4.maximal_box_vectors_of_lift_equality}
+\lean{GeneralizedEuler.Section5.canonical_small_base_value_retraction, GeneralizedEuler.Section5.canonical_small_base_value_retraction_of_saturation, GeneralizedEuler.Section5.canonical_value_retraction_of_rv_inputs, GeneralizedEuler.Section5.HasCanonicalValueRetraction, GeneralizedEuler.Section4.all_degree_value_injective, GeneralizedEuler.Section4.value_semiring_injective, GeneralizedEuler.Section5.HasCanonicalValueInjectivity, GeneralizedEuler.Section5.canonical_value_injectivity_of_rv_inputs, GeneralizedEuler.Section4.groupified_value_inclusion, GeneralizedEuler.Section4.degree_zero_value_injective, GeneralizedEuler.Section4.degree_one_value_injective, GeneralizedEuler.Section4.PaddedBox.homogeneous_box_presentation, GeneralizedEuler.Section4.BoxMultiplicity.compare_by_maximal_types, GeneralizedEuler.Section4.maximal_box_vectors_of_lift_equality}
 \leanok
-For every $k$ the homomorphism $\gsk\Gamma[k]\to\gsk\RV[k]$ is injective. After groupification the homomorphism $\ggk\Gamma[*]\to\ggk\RV[*]$ is split injective, with left inverse given by $\rho(\mathbb{D}(x\otimes y))=(-1)^i\mathcal{E}_{\K,i}(x)[e]^iy$ for $x\in\ggk\RES[i]$ and $y\in\ggk\Gamma[j]$. Lean: the canonical small-base package gives injectivity on all of $\gsk\Gamma[*]$; the split injection and the direct proofs in degrees $0$ and $1$ are proved at Section 4 level and are not wrapped for the canonical model.
+For every $k$ the homomorphism $\gsk\Gamma[k]\to\gsk\RV[k]$ is injective. After groupification the homomorphism $\ggk\Gamma[*]\to\ggk\RV[*]$ is split injective, with left inverse given by $\rho(\mathbb{D}(x\otimes y))=(-1)^i\mathcal{E}_{\K,i}(x)[e]^iy$ for $x\in\ggk\RES[i]$ and $y\in\ggk\Gamma[j]$. Lean: injectivity in every degree and the split injection hold over a small base in the canonical model; the direct proofs in degrees $0$ and $1$, which the general argument supersedes, are proved at Section 4 level.
 \end{theorem}
 \begin{proof}
 \uses{gam:euler, red:D:iso, gam:red:K, gam:pulback:mono, hyp:gam}
@@ -1128,9 +1128,9 @@ If $\chi_{\K}(U)\ne0$, the value-span argument gives equal maximal box vectors a
 
 \begin{remark}[4.16. No additive retraction]
 \label{stmt:4.16-retraction}
-\lean{GeneralizedEuler.Section4.no_additive_value_retraction, GeneralizedEuler.Section4.no_full_additive_value_retraction}
+\lean{GeneralizedEuler.Section5.canonical_no_additive_value_retraction_of_rv_inputs, GeneralizedEuler.Section5.HasCanonicalNoAdditiveValueRetraction, GeneralizedEuler.Section4.no_additive_value_retraction, GeneralizedEuler.Section4.no_full_additive_value_retraction}
 \leanok
-The homomorphism $\gsk\Gamma[1]\to\gsk\RV[1]$ has no additive left inverse, and hence neither does $\gsk\Gamma[*]\to\gsk\RV[*]$. Lean: proved at Section 4 level for the actual value and $\RV$ semirings; it is not wrapped for the canonical model.
+The homomorphism $\gsk\Gamma[1]\to\gsk\RV[1]$ has no additive left inverse, and hence neither does $\gsk\Gamma[*]\to\gsk\RV[*]$. Lean: proved for the actual value and $\RV$ semirings and over a small base in the canonical model.
 \end{remark}
 \begin{proof}
 \uses{gam:res}
@@ -1140,9 +1140,9 @@ Cutting $\K^+$ at $1$ gives $[\mathbf{T}]=2[\mathbf{T}]+[1]$, where $[1]$ is the
 
 \begin{remark}[4.16. Products of bounded open $\RV$-annuli]
 \label{stmt:4.16-annuli}
-\lean{GeneralizedEuler.Section4.bounded_rv_annuli_iff_same_scales, GeneralizedEuler.Section4.two_annuli_distinct_before_groupification}
+\lean{GeneralizedEuler.Section5.canonical_bounded_annuli_of_rv_inputs, GeneralizedEuler.Section5.HasCanonicalBoundedAnnuli, GeneralizedEuler.Section4.bounded_rv_annuli_iff_same_scales, GeneralizedEuler.Section4.two_annuli_distinct_before_groupification}
 \leanok
-For $a\in|\vrv|(\RV(\mdl{S}))$ with $a>0$ put $A_a=\{t\in\RV^+:0<|\vrv|(t)<a\}$ in additive notation. Then $\prod_{p=1}^mA_{a_p}$ and $\prod_{q=1}^nA_{b_q}$ are definably bijective if and only if $m=n$ and, after a permutation, each $a_j$ and $b_j$ are bounded by positive $\KKK$-multiples of each other. If $ca<b$ for every $c\in\KKK^{>0}$, then $A_a\times A_b$ and $A_b^2$ have distinct classes in $\gsk\RV[2]$ and the same image in $\ggk\RV[2]$. Lean: proved at Section 4 level; it is not wrapped for the canonical model.
+For $a\in|\vrv|(\RV(\mdl{S}))$ with $a>0$ put $A_a=\{t\in\RV^+:0<|\vrv|(t)<a\}$ in additive notation. Then $\prod_{p=1}^mA_{a_p}$ and $\prod_{q=1}^nA_{b_q}$ are definably bijective if and only if $m=n$ and, after a permutation, each $a_j$ and $b_j$ are bounded by positive $\KKK$-multiples of each other. If $ca<b$ for every $c\in\KKK^{>0}$, then $A_a\times A_b$ and $A_b^2$ have distinct classes in $\gsk\RV[2]$ and the same image in $\ggk\RV[2]$. Lean: proved at Section 4 level and over a small base in the canonical model.
 \end{remark}
 \begin{proof}
 \uses{stmt:4.16-answer, gam:pulback:mono, gam:euler}
@@ -1324,9 +1324,9 @@ Corollary 5.13 makes the map well defined on classes, and Corollary 5.8 with Lem
 
 \begin{lemma}[5.15. Unary bijections are piecewise rv-affine]
 \label{bijection:dim:1:decom:RV}
-\lean{GeneralizedEuler.Section5.unary_affine_after_preparation, GeneralizedEuler.Section5.unary_affine_on_injective_prepared_fibers}
+\lean{GeneralizedEuler.Section5.canonical_small_base_unary_affine, GeneralizedEuler.Section5.canonical_unary_affine_of_saturation, GeneralizedEuler.Section5.unary_affine_after_preparation, GeneralizedEuler.Section5.unary_affine_on_injective_prepared_fibers}
 \leanok
-For a definable bijection $f:A\to B$ between subsets of $\VF$ there is a special bijection $T$ on $A$ with $\RV$-pullback image such that $f$ is $\rv$-affine on $T^{-1}(t^\sharp\times s)$ for every $\RV$-polydisc $t^\sharp\times s$ with $t\in\RV$. Lean: definable piece and derivative data with the mean value property are a hypothesis, which the canonical model supplies from o-minimal calculus.
+For a definable bijection $f:A\to B$ between subsets of $\VF$ there is a special bijection $T$ on $A$ with $\RV$-pullback image such that $f$ is $\rv$-affine on $T^{-1}(t^\sharp\times s)$ for every $\RV$-polydisc $t^\sharp\times s$ with $t\in\RV$. Lean: proved for every definable injective unary map over a small base in the canonical model; the piece and derivative data with the mean value property are constructed from the positioning charts.
 \end{lemma}
 \begin{proof}
 \uses{mono, special:bi:term:constant, inverse:special:dim:1, rvaffine, lit:qe-omin}
