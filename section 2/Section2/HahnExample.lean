@@ -9,7 +9,7 @@ public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Section2.CanonicalModel
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
-/-! The Hahn-field and leading-term calculation in Example 2.8. -/
+/-! The Hahn-field and leading-term calculation in Example 2.10. -/
 
 public section
 
@@ -194,7 +194,7 @@ private def rvEquivFromCoordinates {K C : Type*} [Field K] [MonoidWithZero C]
   change encode (rv O a * rv O b) = encode (rv O a) * encode (rv O b)
   rw [← map_mul, hEncode, hEncode, hEncode, map_mul]
 
-/-- The leading-term quotient in Example 2.8 has the stated
+/-- The leading-term quotient in Example 2.10 has the stated
 multiplicative coordinates. -/
 def hahnRVEquiv := rvEquivFromCoordinates realRationalHahnRing hahnLeadingCoordinates
   hahnLeadingCoordinates_surjective hahnLeadingCoordinates_eq_iff_rv_eq
@@ -229,7 +229,7 @@ def hahnSignedCoordinateHom : (Multiplicative ℚ × ℝˣ) →* ℝ where
     rw [hahnCoefficientSign_mul p.2.ne_zero q.2.ne_zero, Rat.cast_add, neg_add, Real.exp_add]
     ac_rfl
 
-/-- The signed valuation in Example 2.8, including its value at zero. -/
+/-- The signed valuation in Example 2.10, including its value at zero. -/
 def hahnSignedValue : RealRationalHahn →*₀ ℝ :=
   (WithZero.lift' hahnSignedCoordinateHom).comp hahnLeadingCoordinates
 
@@ -555,7 +555,7 @@ open FirstOrder
 
 universe u v
 
-/-- The analytic input of Example 2.8 in the language with inverse and
+/-- The analytic input of Example 2.10 in the language with inverse and
 positive root symbols. Elementarity is DMM (1994), Corollary 2.11,
 and the universal presentation uses Theorem 2.14. The growth and
 exponent fields record the two restrictions cited in the example. -/

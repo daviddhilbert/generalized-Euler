@@ -232,7 +232,8 @@ theorem canonical_torCode_generic_smoothness (d : CanonicalQEModel T Tv F graph 
     (calculus : ∀ (N : Type u) [Field N] [LinearOrder N] [IsStrictOrderedRing N] [L.Structure N],
       letI := Preorder.topology N
       haveI : OrderTopology N := ⟨rfl⟩
-      N ⊨ T → HasOMinimalGenericSmoothness L N ∧ HasConstantRankFibers L N) :
+      N ⊨ T → InterpretsOrderedFieldTerms (A := N) F →
+        HasOMinimalGenericSmoothness L N ∧ HasConstantRankFibers L N) :
     letI := d.field
     letI := d.order
     letI := d.orderedRing
@@ -308,7 +309,8 @@ theorem canonical_torCode_regular_locus (d : CanonicalQEModel T Tv F graph K)
     (calculus : ∀ (N : Type u) [Field N] [LinearOrder N] [IsStrictOrderedRing N] [L.Structure N],
       letI := Preorder.topology N
       haveI : OrderTopology N := ⟨rfl⟩
-      N ⊨ T → HasOMinimalGenericSmoothness L N ∧ HasConstantRankFibers L N) :
+      N ⊨ T → InterpretsOrderedFieldTerms (A := N) F →
+        HasOMinimalGenericSmoothness L N ∧ HasConstantRankFibers L N) :
     letI := d.field
     letI := d.order
     letI := d.orderedRing

@@ -591,7 +591,8 @@ theorem canonical_torsor_generic_smoothness (d : CanonicalQEModel T Tv F graph K
     (calculus : ∀ (N : Type u) [Field N] [LinearOrder N] [IsStrictOrderedRing N] [L.Structure N],
       letI := Preorder.topology N
       haveI : OrderTopology N := ⟨rfl⟩
-      N ⊨ T → HasOMinimalGenericSmoothness L N ∧ HasConstantRankFibers L N) :
+      N ⊨ T → InterpretsOrderedFieldTerms (A := N) F →
+        HasOMinimalGenericSmoothness L N ∧ HasConstantRankFibers L N) :
     letI := d.field
     letI := d.order
     letI := d.orderedRing
@@ -631,7 +632,7 @@ theorem canonical_torsor_generic_smoothness (d : CanonicalQEModel T Tv F graph K
   have model : Residue d.ring ⊨ T := by
     letI := Preorder.topology K
     exact hd.1.residueModel
-  obtain ⟨smooth,-⟩ := calculus (Residue d.ring) model
+  obtain ⟨smooth,-⟩ := calculus (Residue d.ring) model (d.residueOrderedTerms hd)
   have dg : (univ : Set (Residue d.ring)).DefinableMap L (torConj d.ring t s f) := fun j =>
     torConj_definableFun d.ring d.convex d.rvPowers.pow induced hf ht hs j (graphs j)
   obtain ⟨V,-,oV,thin,⟨J⟩⟩ := smooth p (torConj d.ring t s f) dg
@@ -662,7 +663,8 @@ theorem canonical_torsor_regular_locus (d : CanonicalQEModel T Tv F graph K)
     (calculus : ∀ (N : Type u) [Field N] [LinearOrder N] [IsStrictOrderedRing N] [L.Structure N],
       letI := Preorder.topology N
       haveI : OrderTopology N := ⟨rfl⟩
-      N ⊨ T → HasOMinimalGenericSmoothness L N ∧ HasConstantRankFibers L N) :
+      N ⊨ T → InterpretsOrderedFieldTerms (A := N) F →
+        HasOMinimalGenericSmoothness L N ∧ HasConstantRankFibers L N) :
     letI := d.field
     letI := d.order
     letI := d.orderedRing
@@ -702,7 +704,7 @@ theorem canonical_torsor_regular_locus (d : CanonicalQEModel T Tv F graph K)
   have model : Residue d.ring ⊨ T := by
     letI := Preorder.topology K
     exact hd.1.residueModel
-  obtain ⟨smooth,rank⟩ := calculus (Residue d.ring) model
+  obtain ⟨smooth,rank⟩ := calculus (Residue d.ring) model (d.residueOrderedTerms hd)
   have dg : (univ : Set (Residue d.ring)).DefinableMap L (torConj d.ring t s f) := fun j =>
     torConj_definableFun d.ring d.convex d.rvPowers.pow induced hf ht hs j (graphs j)
   obtain ⟨dim₁,dim₀⟩ := (ominimal_generic_regularity L (@smooth n) (@rank n)).2 p

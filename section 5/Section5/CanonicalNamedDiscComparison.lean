@@ -33,7 +33,8 @@ theorem canonical_named_disc_comparison_of_saturation {G : ℕ → Type u}
       F ⊨ Tv ↔ F ⊨ insert (properValuationSentence L) U)
     (hOM : IsOMinimalFieldTheory.{u,u,u} T)
     (powerBounded : ∀ (A : Type u) [Field A] [LinearOrder A] [IsStrictOrderedRing A]
-      [L.Structure A] [A ⊨ T], IsPowerBounded (K := A) L)
+      [L.Structure A] [A ⊨ T], InterpretsOrderedFieldTerms (A := A) terms →
+        IsPowerBounded (K := A) L)
     (presentation : ContinuousFieldPresentation.{u,u,u,u} T terms G)
     (pair : ∀ (F : Type u) (V : (convexLanguage L).Structure F),
       letI := V; F ⊨ Tv → Nonempty (ProperTConvexPair T terms F V))
@@ -164,7 +165,7 @@ theorem canonical_named_disc_comparison_of_saturation {G : ℕ → Type u}
     (canonical_holly_of_field_definition d holly) cells
     (fun B a c => termClosure_exchange hQE terms.zero (exchange K) B c a)
     B genB hSmall valB (charts B hB) (calculus B) elementary cl D' a b nonzero rep' atom' ((same _).mp graphDef) bij inv
-    (hOM (Residue d.ring) _ (d.residueOrderedTerms hd)) (powerBounded (Residue d.ring)) (d.residueOrderedTerms hd)
+    (hOM (Residue d.ring) _ (d.residueOrderedTerms hd)) (powerBounded (Residue d.ring) (d.residueOrderedTerms hd)) (d.residueOrderedTerms hd)
 
 /-- The exact mixed partitions and unary comparisons over every
 small named base of the canonical ambient. -/
@@ -209,7 +210,8 @@ theorem canonical_named_disc_results_of_saturation {G : ℕ → Type u}
     (hQE : EliminatesQuantifiers T) (hQEv : EliminatesQuantifiers Tv)
     (hOM : IsOMinimalFieldTheory.{u,u,u} T)
     (powerBounded : ∀ (A : Type u) [Field A] [LinearOrder A] [IsStrictOrderedRing A]
-      [L.Structure A] [A ⊨ T], IsPowerBounded (K := A) L)
+      [L.Structure A] [A ⊨ T], InterpretsOrderedFieldTerms (A := A) terms →
+        IsPowerBounded (K := A) L)
     (presentation : ContinuousFieldPresentation.{u,u,u,u} T terms G)
     (pair : ∀ (F : Type u) (V : (convexLanguage L).Structure F),
       letI := V; F ⊨ Tv → Nonempty (ProperTConvexPair T terms F V))
@@ -351,7 +353,7 @@ theorem canonical_named_disc_results_of_saturation {G : ℕ → Type u}
       exact named_disc_bijection_preserves_form_for_two_sorted_base d hd presentation hμ hκ
         closure inferInstance noMax sat hom induced (canonical_holly_of_field_definition d holly) cells
         B hSmall valB (charts B hB) (calculus B) cl D' a b nonzero rep' (atom' A atom) ((same _).mp graphDef)
-        bij inv (hOM (Residue d.ring) _ (d.residueOrderedTerms hd)) (powerBounded (Residue d.ring)) (d.residueOrderedTerms hd)
+        bij inv (hOM (Residue d.ring) _ (d.residueOrderedTerms hd)) (powerBounded (Residue d.ring) (d.residueOrderedTerms hd)) (d.residueOrderedTerms hd)
     · intro x y r s f hr atom graphDef bij
       obtain ⟨τ,agree⟩ := field_term_on_atom_of_canonical_disc_parameter_closure d hμ closure B hSmall cl D'
         a b nonzero rep' _ f (atom' _ atom) ((same _).mp graphDef)
@@ -365,7 +367,8 @@ theorem canonical_elementary_extension_named_disc_results {G : ℕ → Type u}
     (hQE : EliminatesQuantifiers T) (hQEv : EliminatesQuantifiers Tv)
     (hOM : IsOMinimalFieldTheory.{u,u,u} T)
     (powerBounded : ∀ (A : Type u) [Field A] [LinearOrder A] [IsStrictOrderedRing A]
-      [L.Structure A] [A ⊨ T], IsPowerBounded (K := A) L)
+      [L.Structure A] [A ⊨ T], InterpretsOrderedFieldTerms (A := A) terms →
+        IsPowerBounded (K := A) L)
     (presentation : ContinuousFieldPresentation.{u,u,u,u} T terms G)
     (pair : ∀ (F : Type u) (V : (convexLanguage L).Structure F),
       letI := V; F ⊨ Tv → Nonempty (ProperTConvexPair T terms F V))

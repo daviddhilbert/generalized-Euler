@@ -41,10 +41,20 @@ functions with positive exponent are increasing. The ordered vector-space struct
 value group over the field of exponents is derived, not assumed
 (`CanonicalValueModuleOrder`).
 
-The o-minimality and residue-section hypotheses (`IsOMinimalFieldTheory`,
-`ResidueSectionsOnElementaryPullbacks`) require the field operations and order to be those
-named by ordered-field terms of the language. Earlier versions quantified over orders unrelated
-to the language. Those versions could not be satisfied, so the earlier main theorem was vacuous.
+Every hypothesis that quantifies over models of T (`IsOMinimalFieldTheory`,
+`ResidueSectionsOnElementaryPullbacks`, the o-minimal calculus input of Remark 3.29 and the
+power-boundedness input of Lemma 3.34) requires the field operations and order to be those named
+by ordered-field terms of the language. Earlier versions quantified over orders unrelated to the
+language. Those versions could not be satisfied, so the theorems using them were vacuous; this
+included the earlier main theorem. The unused definition `IsPowerBoundedTheory` still has the
+old form.
+
+The Wilkie hypothesis (`OneGeneratorWilkieBounds`) is stated for order-convex valuation rings
+with residue sections. With T universal and eliminating quantifiers these are exactly the convex
+hulls of elementary substructures, hence T-convex, so it is van den Dries's Corollary 5.6. The
+cell decomposition hypothesis for the RV sort of the canonical models follows from
+Macpherson–Marker–Steinhorn and Remark 2.27. The exponent field `E` is a parameter, and the
+hypotheses hold when it is the field of exponents of T.
 
 ## Where each numbered result is
 
@@ -80,8 +90,33 @@ New results are listed here; older modules are described in each section's READM
 - Blowups of objects of mixed degree: one centripetal step is one simultaneous elementary
   blowup in each degree it meets (`SimultaneousClassStep`).
 - Lemma 5.33 is stated for special bijections whose steps have definable graphs
-  (`DefinableSpecialChainOfLength`).
+  (`DefinableSpecialChainOfLength`), and for objects of a single degree; the manuscript states
+  it for RV[≤k].
+- Definition 5.22 with foci depending on the RV tags is `TaggedHeadContractionRun`, and
+  Lemmas 5.25 and 5.26 are proved for it. The degree bound of Definition 5.22 and Lemmas 5.34
+  and 5.36–5.38 are proved for runs whose preparations do not depend on the RV tags
+  (`HeadContractionRun`), Lemma 5.34 for one field coordinate. This suffices for
+  Proposition 5.39 and the main theorems.
+- The canonical form of Lemma 5.12 gives isomorphic lifts (`LiftsRVIsomorphisms`) but does not
+  record that the lift contracts to the given map. Lemma 5.15 takes the branchwise mean value
+  theorem (o-minimal calculus) as a hypothesis.
+- In the answer to Question 4.16, the direct proofs in degrees 0 and 1, the split injection,
+  the absence of an additive retraction and the classification of products of RV-annuli are
+  proved at the level of Section 4, under hypotheses that the canonical model satisfies, but
+  are not restated for it. The canonical model has injectivity in every degree and
+  Corollary 4.22a.
+- Some results of Section 3 are stated over field parameters or abstractly: the v-interval
+  clause of Corollary 3.4, Lemmas 3.12 and 3.22, and Corollary 3.21 for closed discs. Lemma 3.2
+  assumes the value–residue separation and weak o-minimality for the given function.
+- Remark 2.8's comparison of orders and the extension of Remark 2.30 to RV^n × Γ^m are not
+  formalized, and Lemma 2.28 takes a continuous chart as a hypothesis. Nothing later uses them.
 - Remark 2.27's exchange is used for RV₀ with its full induced structure.
 - Uniqueness of E_Γ in Theorem 5.41 is not formalized.
 - Some older modules state weaker versions of these results; the modules above supersede them.
 - Remarks 4.13 and 5.28 compare with ACVF in prose only.
+
+## Manuscript and blueprint
+
+The revised manuscript is in [`manuscript/`](manuscript). It supersedes arXiv:1509.07695v2,
+and its numbering is the one used here. The [blueprint](blueprint) maps each numbered statement
+to its Lean declarations and records the dependencies between them.
