@@ -863,7 +863,7 @@ theorem canonical_unary_residue_refinement [T.IsUniversal]
   obtain ⟨ε,ne,small⟩ := (Valuation.isNontrivial_iff_exists_lt_one d.ring.valuation).mp hd.1.nontrivial
   have small' : d.ring.valuation |ε| < 1 := by rwa [valuation_abs]
   have critical (terms : Finset (L.Term (Option ((S.carrier .vf : Type u) ⊕ Unit)))) :=
-    critical_family_of_ominimality F d.orderedTerms terms (hOM K)
+    critical_family_of_ominimality F d.orderedTerms terms (hOM K _ d.orderedTerms)
       (canonical_continuity_cells d hOM calculus) uniform
   obtain ⟨B,m,D,bSub,bFin,bDef,cover,parts⟩ :=
     fixed_base_unary_calculus_partition S F d.orderedTerms only qe (abs_pos.mpr ne) small'
@@ -903,7 +903,7 @@ theorem canonical_unary_residue_refinement [T.IsUniversal]
       (canonical_powers_continuous d powers) hd.1.matching qe S
       {r | r ≠ 0 ∧ r ∉ bad} (R i) (graph' i)
   obtain ⟨X,n,U,xSub,xFin,xDef,labels,charts⟩ :=
-    unary_residue_refinement_of_contractions O d.rvPowers.pow S F resTerms (hOM (Residue O))
+    unary_residue_refinement_of_contractions O d.rvPowers.pow S F resTerms (hOM (Residue O) _ resTerms)
       monotonicity induced A B D bFin (fun x hx => (cover x hx).exists)
       branch units bad fin R graph' finiteValues
   refine ⟨B,m,D,bSub,bFin,bDef,cover,parts,bad,R,X,n,U,fin,graph',xSub,xFin,xDef,labels,?_⟩

@@ -146,7 +146,7 @@ theorem canonical_residue_orientation [T.IsUniversal]
   obtain ⟨ε₀,ne,he₀⟩ := (Valuation.isNontrivial_iff_exists_lt_one d.ring.valuation).mp model.1.nontrivial
   have hε : d.ring.valuation |ε₀| < 1 := by simpa only [valuation_abs] using he₀
   have critical (terms : Finset (L.Term (Option (P ⊕ Fin n)))) :=
-    critical_family_of_ominimality F d.orderedTerms terms (hOM K) continuity uniform
+    critical_family_of_ominimality F d.orderedTerms terms (hOM K _ d.orderedTerms) continuity uniform
   obtain ⟨V,subV,defV,dim,derivatives,sign⟩ :=
     residue_orientation_of_definable_graphs d.ring F d.orderedTerms d.rvPowers.pow
     (d.residueOrderedTerms hd) e sectionMap.integral sectionMap.reduce weak pure induced (tame n)

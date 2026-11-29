@@ -214,7 +214,7 @@ theorem canonical_unary_residue_contractions [T.IsUniversal]
       ext r; simp [B]
     rw [eq]
     exact finite_iUnion fun i => finite_residue_labels_of_small_RV_set d.ring d.convex d.rvPowers.pow
-      v (U i) (dU i) induced (hOM (Residue d.ring)) (dim i)
+      v (U i) (dU i) induced (hOM (Residue d.ring) _ (d.residueOrderedTerms hd)) (dim i)
   have nonzero (x : d.ring) (hx : IsLocalRing.residue d.ring x ≠ 0) :
       d.structureOn.rvMap x = residueRV d.ring (IsLocalRing.residue d.ring x) := by
     change (canonicalStructure (L := L) d.ring d.convex d.rvPowers.pow).rvMap x = _

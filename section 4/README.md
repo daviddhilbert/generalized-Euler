@@ -116,3 +116,5 @@ Euler-zero residue class absorbs a second copy in the positive semiring.
 `BoundedValueEuler` constructs bounded Euler characteristic by eventual
 geometric Euler characteristic of closed bounded truncations. The two
 maps are used in the canonical proof of Theorem 5.41.
+
+Modules added for the remaining paper statements, including the headline theorem `generalized_euler_main`, are listed in [SECTIONS-2-5-LEAN-HANDOFF.md](../SECTIONS-2-5-LEAN-HANDOFF.md).

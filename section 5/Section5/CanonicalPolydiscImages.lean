@@ -474,7 +474,7 @@ theorem canonical_fixed_base_polydisc_partition [T.IsUniversal]
   have hS : #(TaggedVar (fun s => (S.carrier s : Type u))) ≤ μ :=
     small_sorted_base_of_field_generators d hQE residue hμ hL hV v
   have critical {P : Type u} (s : Finset (L.Term (Option P))) :=
-    critical_family_of_ominimality F d.orderedTerms s (hOM N)
+    critical_family_of_ominimality F d.orderedTerms s (hOM N _ d.orderedTerms)
       (canonical_continuity_cells d hOM calculus)
       (canonical_uniform_finiteness d hμ realizes R S hS)
   have detect := detects_new_RV_of_tyne F d.orderedTerms O (tyne d hd)

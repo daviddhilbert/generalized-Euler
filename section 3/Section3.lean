@@ -101,3 +101,8 @@ public import Section3.AtomicFieldSymmetries
 public import Section3.RepresentativeHomogeneity
 public import Section3.CollapsedResidueBranch
 public import Section3.RepresentedGerms
+
+-- Gap-closing results (2026-11-28).
+public import Section3.FixedBaseOrientation
+public import Section3.TorsorRegularity
+public import Section3.TorsorRegularityGeneral
