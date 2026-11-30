@@ -326,6 +326,9 @@ theorem ordinaryRVProjectionLaws_of_mms (mms44 : MMSFiniteUnionDimension.{z})
   letI := rvLinearOrder O hO
   letI := rvOrderTopology O hO
   haveI : OrderTopology (RV0 O) := ⟨rfl⟩
+  haveI : DenselyOrdered (RV0 O) := rv_denselyOrdered (O := O) hO
+  haveI : NoMinOrder (RV0 O) := (rv_noEndpoints (O := O) hO).1
+  haveI : NoMaxOrder (RV0 O) := (rv_noEndpoints (O := O) hO).2
   classical
   have hW := rvInduced_hasWeaklyOMinimalTheory R repRV F hF sat hκ weak
   have hX := rvInduced_exchange (L := L) (hO := hO) (power := power)

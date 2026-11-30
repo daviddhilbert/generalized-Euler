@@ -73,6 +73,22 @@ from which every sentence true in ℝ follows. `not_isUniversal_completeTheory` 
 field cannot hold. The Example 2.10 theorem `restrictedAnalyticHahn_canonicalModel` and the main
 theorems do not use this structure and are not affected.
 
+**Vacuous main theorem through v1.0.3: missing density in the Macpherson–Marker–Steinhorn
+inputs.** In v1.0.0–v1.0.3 the hypothesis `MMSBijectionDimension` (in
+[`WeaklyOMinimalTheory.lean`](section%202/Section2/WeaklyOMinimalTheory.lean)), which records
+Macpherson–Marker–Steinhorn, Theorem 4.7, quantified over all linearly ordered structures with a
+weakly o-minimal theory and definable-closure exchange, without asking the order to be dense. In
+a discrete order every nonempty set has full dimension, so the statement is false: in a one-point
+structure the unique bijection from M¹ onto M² is definable and relates sets of dimensions 1 and
+2. Since `generalized_euler_main` and `generalized_euler_main_canonical` assume it, the headline
+theorems in those releases held only vacuously, as did
+`canonical_fixed_base_integration_and_euler_unconditional`, `canonical_value_fiber_dimension` and
+`ordinaryRVProjectionLaws_of_mms`. From the next release on, `MMSBijectionDimension`,
+`MMSFiniteUnionDimension` and `MMSRankDimension` assume a dense order without endpoints, the
+setting in which topological dimension behaves as intended; the RV sort and the field satisfy
+this, and no proof changed beyond supplying these instances.
+`not_MMSBijectionDimension_of_discrete` proves that the old statement is false.
+
 ## Licence
 
 Everything in this repository, including the manuscript, is licensed under the
