@@ -68,7 +68,7 @@ asks that every sentence of the theory be a universal formula, and no complete t
 nonempty structure satisfies this: it contains `∃ x, x = x`. So the structure had no instances,
 and `existsUnique_restrictedAnalyticHahnExpansion`, which assumes one, held only vacuously. The
 field was meant to record DMM (1994), Theorem 2.14, that the complete theory of ℝ has a universal
-axiomatization. From the next release on it says exactly that: a universal theory true in ℝ
+axiomatization. From v1.0.4 on it says exactly that: a universal theory true in ℝ
 from which every sentence true in ℝ follows. `not_isUniversal_completeTheory` proves that the old
 field cannot hold. The Example 2.10 theorem `restrictedAnalyticHahn_canonicalModel` and the main
 theorems do not use this structure and are not affected.
@@ -83,7 +83,7 @@ structure the unique bijection from M¹ onto M² is definable and relates sets o
 2. Since `generalized_euler_main` and `generalized_euler_main_canonical` assume it, the headline
 theorems in those releases held only vacuously, as did
 `canonical_fixed_base_integration_and_euler_unconditional`, `canonical_value_fiber_dimension` and
-`ordinaryRVProjectionLaws_of_mms`. From the next release on, `MMSBijectionDimension`,
+`ordinaryRVProjectionLaws_of_mms`. From v1.0.4 on, `MMSBijectionDimension`,
 `MMSFiniteUnionDimension` and `MMSRankDimension` assume a dense order without endpoints, the
 setting in which topological dimension behaves as intended; the RV sort and the field satisfy
 this, and no proof changed beyond supplying these instances.
