@@ -555,15 +555,46 @@ open FirstOrder
 
 universe u v
 
+/-- No complete theory of a nonempty structure consists of universal sentences in the syntactic
+sense of `Theory.IsUniversal`: it contains `∃ x, x = x`, which Mathlib writes as `¬∀ x, ¬ x = x`.
+So a universal presentation of `L.completeTheory ℝ` has to be stated as a universal theory with
+the same consequences, as in `RestrictedAnalyticHahnFacts.universal`. -/
+private theorem not_isQF_all {L : Language.{u, v}} {α : Type*} {n : ℕ}
+    (φ : L.BoundedFormula α (n + 1)) : ¬ φ.all.IsQF := by
+  intro h
+  cases h with
+  | of_isAtomic h => cases h
+
+private theorem not_isUniversal_ex {L : Language.{u, v}} {α : Type*} {n : ℕ}
+    (φ : L.BoundedFormula α (n + 1)) : ¬ φ.ex.IsUniversal := by
+  intro h
+  cases h with
+  | of_isQF h =>
+    cases h with
+    | of_isAtomic h => cases h
+    | imp h₁ _ => exact not_isQF_all _ h₁
+
+theorem not_isUniversal_completeTheory (L : Language.{u, v}) (M : Type*) [L.Structure M]
+    [Nonempty M] : ¬ (L.completeTheory M).IsUniversal := by
+  intro h
+  let φ : L.Sentence := ((&0).bdEqual (&0) : L.BoundedFormula Empty 1).ex
+  have hφ : φ ∈ L.completeTheory M := by
+    simp [φ, Language.completeTheory, Language.Sentence.Realize, Language.Formula.Realize]
+  exact not_isUniversal_ex _ (h.isUniversal_of_mem hφ)
+
 /-- The analytic input of Example 2.10 in the language with inverse and
 positive root symbols. Elementarity is DMM (1994), Corollary 2.11,
-and the universal presentation uses Theorem 2.14. The growth and
-exponent fields record the two restrictions cited in the example. -/
+and the universal presentation uses Theorem 2.14: the complete theory of `ℝ` is axiomatized by
+universal sentences. The growth and exponent fields record the two restrictions cited in the
+example. -/
 structure RestrictedAnalyticHahnFacts (L : Language.{u, v})
     [L.Structure ℝ] [L.Structure RealRationalHahn] where
   elementary : ℝ ↪ₑ[L] RealRationalHahn
   constants : ∀ r, elementary r = HahnSeries.single 0 r
-  universal : (L.completeTheory ℝ).IsUniversal
+  /-- A universal axiomatization of the complete theory of `ℝ`: universal sentences true in `ℝ`
+  from which every sentence true in `ℝ` follows. (Up to v1.0.3 this field asked for
+  `(L.completeTheory ℝ).IsUniversal`, which `not_isUniversal_completeTheory` refutes.) -/
+  universal : ∃ T₀ : L.Theory, T₀.IsUniversal ∧ ℝ ⊨ T₀ ∧ ∀ φ ∈ L.completeTheory ℝ, T₀ ⊨ᵇ φ
   quantifierElimination : EliminatesQuantifiers (L.completeTheory ℝ)
   polynomialBounded : ∀ f : ℝ → ℝ, (Set.univ : Set ℝ).Definable₂ L (fieldGraph Set.univ f) →
     ∃ (n : ℕ) (b : ℝ), ∀ x > b, |f x| ≤ x ^ n

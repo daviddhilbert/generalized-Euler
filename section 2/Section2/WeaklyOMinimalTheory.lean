@@ -389,15 +389,18 @@ end Saturation
 
 section Literature
 
-/-- Macpherson–Marker–Steinhorn, Corollary 4.4: in a linearly ordered
-structure with weakly o-minimal theory, the topological dimension of a
+/-- Macpherson–Marker–Steinhorn, Corollary 4.4: in a densely ordered
+structure without endpoints with weakly o-minimal theory, the topological dimension of a
 union of two definable sets is the larger of their dimensions. The
 dimension of a set is the largest `k` such that some coordinate
 projection to `M^k` has interior in the order topology, and the empty set
-has dimension `-∞`. Exchange for definable closure is assumed in addition. -/
+has dimension `-∞`. Exchange for definable closure is assumed in addition. The order must be
+dense without endpoints: in a discrete order every nonempty
+set has full dimension, and `not_MMSBijectionDimension_of_discrete` shows that the bijection
+statement below then fails. -/
 @[expose] def MMSFiniteUnionDimension : Prop :=
   ∀ (L' : Language.{z, z}) (M : Type z) [L'.Structure M] [LinearOrder M] [TopologicalSpace M]
-    [OrderTopology M] (le : L'.Formula (Fin 2)),
+    [OrderTopology M] [DenselyOrdered M] [NoMinOrder M] [NoMaxOrder M] (le : L'.Formula (Fin 2)),
     HasWeaklyOMinimalTheory L' (M := M) le → HasDefinableClosureExchange L' M →
     ∀ {n : ℕ} (X Y : Set (Fin n → M)), (univ : Set M).Definable L' X →
       (univ : Set M).Definable L' Y →
@@ -408,7 +411,7 @@ has dimension `-∞`. Exchange for definable closure is assumed in addition. -/
 topological dimension is invariant under definable bijections. -/
 @[expose] def MMSBijectionDimension : Prop :=
   ∀ (L' : Language.{z, z}) (M : Type z) [L'.Structure M] [LinearOrder M] [TopologicalSpace M]
-    [OrderTopology M] (le : L'.Formula (Fin 2)),
+    [OrderTopology M] [DenselyOrdered M] [NoMinOrder M] [NoMaxOrder M] (le : L'.Formula (Fin 2)),
     HasWeaklyOMinimalTheory L' (M := M) le → HasDefinableClosureExchange L' M →
     ∀ {m n : ℕ} (X : Set (Fin m → M)) (Y : Set (Fin n → M)) (f : X ≃ Y),
       (univ : Set M).Definable L' X → (univ : Set M).Definable L' Y →
@@ -423,11 +426,72 @@ the topological dimension of the set. The rank is the size of a subset
 of the coordinates that is independent over `P`. -/
 @[expose] def MMSRankDimension : Prop :=
   ∀ (L' : Language.{z, z}) (M : Type z) [L'.Structure M] [LinearOrder M] [TopologicalSpace M]
-    [OrderTopology M] (le : L'.Formula (Fin 2)),
+    [OrderTopology M] [DenselyOrdered M] [NoMinOrder M] [NoMaxOrder M] (le : L'.Formula (Fin 2)),
     HasWeaklyOMinimalTheory L' (M := M) le → HasDefinableClosureExchange L' M →
     ∀ (κ : Cardinal.{z}), SaturatedExtension.IsSat (L := L') M κ →
     ∀ (P : Set M), #P < κ → ∀ {n : ℕ} (X : Set (Fin n → M)), P.Definable L' X →
       ∀ x ∈ X, ∀ C ⊆ Set.range x, DclIndependentOver L' M P C → C.ncard ≤ projectionDimension X
+
+/-- Without density the bijection statement fails: a one-point order satisfies every premise
+of `MMSBijectionDimension` except density and the absence of endpoints, and the unique bijection
+from `M¹` onto `M²` relates sets of dimensions 1 and 2. Up to v1.0.3 the statement had no density
+premise and was therefore false. -/
+theorem not_MMSBijectionDimension_of_discrete :
+    ¬ ∀ (L' : Language.{z, z}) (M : Type z) [L'.Structure M] [LinearOrder M] [TopologicalSpace M]
+      [OrderTopology M] (le : L'.Formula (Fin 2)),
+      HasWeaklyOMinimalTheory L' (M := M) le → HasDefinableClosureExchange L' M →
+      ∀ {m n : ℕ} (X : Set (Fin m → M)) (Y : Set (Fin n → M)) (f : X ≃ Y),
+        (univ : Set M).Definable L' X → (univ : Set M).Definable L' Y →
+        (univ : Set M).Definable L'
+          {v : Fin m ⊕ Fin n → M | ∃ x : X, x.val = v ∘ Sum.inl ∧ (f x).val = v ∘ Sum.inr} →
+        projectionDimensionWithBot X = projectionDimensionWithBot Y := by
+  intro h
+  let E0 : Language.{z, z} := ⟨fun _ => PEmpty, fun _ => PEmpty⟩
+  letI : E0.Structure PUnit.{z+1} := ⟨fun f => PEmpty.elim f, fun r => PEmpty.elim r⟩
+  letI : TopologicalSpace PUnit.{z+1} := Preorder.topology _
+  haveI : OrderTopology PUnit.{z+1} := ⟨rfl⟩
+  have hW : HasWeaklyOMinimalTheory E0 (M := PUnit.{z+1}) ⊤ := by
+    refine ⟨fun x y => by simp, ?_⟩
+    intro N _ _ hN _ D _
+    have sub : ∀ a b : N, a = b := fun a b =>
+      le_antisymm ((hN a b).2 (by simp)) ((hN b a).2 (by simp))
+    refine ⟨1, fun _ => D, fun _ => ⟨fun a _ b _ t _ => ?_⟩, (Set.iUnion_const D).symm⟩
+    rwa [sub t a]
+  have hX : HasDefinableClosureExchange E0 PUnit.{z+1} := by
+    intro A r q hq _
+    exact absurd (by
+      have : {x : Fin 1 → PUnit.{z+1} | x 0 ∈ ({q} : Set PUnit)} = Set.univ := by
+        ext x; simp
+      unfold Set.Definable₁; rw [this]; exact Set.definable_univ) hq
+  let X : Set (Fin 1 → PUnit.{z+1}) := Set.univ
+  let Y : Set (Fin 2 → PUnit.{z+1}) := Set.univ
+  let f : X ≃ Y := ⟨fun _ => ⟨fun _ => PUnit.unit, trivial⟩, fun _ => ⟨fun _ => PUnit.unit, trivial⟩,
+    fun _ => Subsingleton.elim _ _, fun _ => Subsingleton.elim _ _⟩
+  have key := h E0 PUnit.{z+1} ⊤ hW hX X Y f Set.definable_univ Set.definable_univ
+    (by
+      have : {v : Fin 1 ⊕ Fin 2 → PUnit.{z+1} |
+          ∃ x : X, x.val = v ∘ Sum.inl ∧ (f x).val = v ∘ Sum.inr} = Set.univ := by
+        ext v; simp only [mem_ofPred_eq, Set.mem_univ, iff_true]
+        exact ⟨⟨v ∘ Sum.inl, trivial⟩, rfl, Subsingleton.elim _ _⟩
+      rw [this]; exact Set.definable_univ)
+  have h1 : projectionDimensionWithBot X = ((1 : ℕ) : WithBot ℕ) :=
+    projectionDimensionWithBot_eq_coe_iff.mpr (by
+      constructor
+      · exact ⟨Function.Embedding.refl _, by
+          simp only [coordinateProjection, X, image_univ]
+          exact ⟨fun _ => PUnit.unit, mem_interior_iff_mem_nhds.mpr
+            (Filter.univ_mem' (fun x => ⟨x, Subsingleton.elim _ _⟩))⟩⟩
+      · exact projectionDimension_le_iff.mpr (fun m p hm => absurd m.isLt (by omega)))
+  have h2 : projectionDimensionWithBot Y = ((2 : ℕ) : WithBot ℕ) :=
+    projectionDimensionWithBot_eq_coe_iff.mpr (by
+      constructor
+      · exact ⟨Function.Embedding.refl _, by
+          simp only [coordinateProjection, Y, image_univ]
+          exact ⟨fun _ => PUnit.unit, mem_interior_iff_mem_nhds.mpr
+            (Filter.univ_mem' (fun x => ⟨x, Subsingleton.elim _ _⟩))⟩⟩
+      · exact projectionDimension_le_iff.mpr (fun m p hm => absurd m.isLt (by omega)))
+  rw [h1, h2] at key
+  exact absurd (WithBot.coe_inj.mp key) (by decide)
 
 end Literature
 

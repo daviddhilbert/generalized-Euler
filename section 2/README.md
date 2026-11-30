@@ -45,8 +45,8 @@ definable infima and the order topology.
 [Cell decomposition](https://www.cambridge.org/core/books/tame-topology-and-ominimal-structures/cell-decomposition/04F570063CE5D7F34AE6152836529552)
 
 `RestrictedAnalyticHahnFacts` records DMM (1994), Corollary 2.11 and
-Theorem 2.14, and the polynomial growth and rational exponent inputs
-of Example 2.10. The canonical expansion uses the T-convex hull and residue
+Theorem 2.14 (a universal axiomatization of the complete theory of ℝ), and
+the polynomial growth and rational exponent inputs of Example 2.10. The canonical expansion uses the T-convex hull and residue
 matching from van den Dries–Lewenberg (1995).
 [Restricted analytic fields](https://annals.math.princeton.edu/1994/140-1/p05)
 

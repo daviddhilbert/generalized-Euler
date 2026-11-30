@@ -35,7 +35,7 @@ van den Dries–Lewenberg (T_convex: QE, proper T-convex pairs, residue model an
 matching of continuous functions); van den Dries, *T-convexity and tame extensions II*
 (Wilkie's inequality, Theorems A and B, Proposition 7.6); Tyne (valuation and residue
 properties); Macpherson–Marker–Steinhorn (Corollary 4.4, Theorems 4.7 and 4.12 for weakly
-o-minimal structures, and cell decomposition); Peterzil–Starchenko (orientation); o-minimal
+o-minimal structures with a dense order without endpoints, and cell decomposition); Peterzil–Starchenko (orientation); o-minimal
 Euler characteristic, semilinearity and monotonicity (van den Dries, *Tame topology*); power
 functions with positive exponent are increasing. The ordered vector-space structure of the
 value group over the field of exponents is derived, not assumed

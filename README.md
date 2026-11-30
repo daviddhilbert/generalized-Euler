@@ -60,6 +60,35 @@ model. No theorem used it, so no result was affected. From v1.0.3 on it is in
 [`FieldCellTransfer.lean`](section%202/Section2/FieldCellTransfer.lean) and carries the same
 premise `∀ F : OrderedFieldTerms L, InterpretsOrderedFieldTerms F →`.
 
+**Uninhabitable `RestrictedAnalyticHahnFacts` up to v1.0.3.** In v1.0.0–v1.0.3 the structure
+`RestrictedAnalyticHahnFacts` (in
+[`HahnExample.lean`](section%202/Section2/HahnExample.lean)), which records the analytic inputs
+of Example 2.10, had a field `(L.completeTheory ℝ).IsUniversal`. Mathlib's `Theory.IsUniversal`
+asks that every sentence of the theory be a universal formula, and no complete theory of a
+nonempty structure satisfies this: it contains `∃ x, x = x`. So the structure had no instances,
+and `existsUnique_restrictedAnalyticHahnExpansion`, which assumes one, held only vacuously. The
+field was meant to record DMM (1994), Theorem 2.14, that the complete theory of ℝ has a universal
+axiomatization. From the next release on it says exactly that: a universal theory true in ℝ
+from which every sentence true in ℝ follows. `not_isUniversal_completeTheory` proves that the old
+field cannot hold. The Example 2.10 theorem `restrictedAnalyticHahn_canonicalModel` and the main
+theorems do not use this structure and are not affected.
+
+**Vacuous main theorem through v1.0.3: missing density in the Macpherson–Marker–Steinhorn
+inputs.** In v1.0.0–v1.0.3 the hypothesis `MMSBijectionDimension` (in
+[`WeaklyOMinimalTheory.lean`](section%202/Section2/WeaklyOMinimalTheory.lean)), which records
+Macpherson–Marker–Steinhorn, Theorem 4.7, quantified over all linearly ordered structures with a
+weakly o-minimal theory and definable-closure exchange, without asking the order to be dense. In
+a discrete order every nonempty set has full dimension, so the statement is false: in a one-point
+structure the unique bijection from M¹ onto M² is definable and relates sets of dimensions 1 and
+2. Since `generalized_euler_main` and `generalized_euler_main_canonical` assume it, the headline
+theorems in those releases held only vacuously, as did
+`canonical_fixed_base_integration_and_euler_unconditional`, `canonical_value_fiber_dimension` and
+`ordinaryRVProjectionLaws_of_mms`. From the next release on, `MMSBijectionDimension`,
+`MMSFiniteUnionDimension` and `MMSRankDimension` assume a dense order without endpoints, the
+setting in which topological dimension behaves as intended; the RV sort and the field satisfy
+this, and no proof changed beyond supplying these instances.
+`not_MMSBijectionDimension_of_discrete` proves that the old statement is false.
+
 ## Licence
 
 Everything in this repository, including the manuscript, is licensed under the
