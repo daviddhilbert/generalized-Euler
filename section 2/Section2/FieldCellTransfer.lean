@@ -122,6 +122,17 @@ def IsOMinimalFieldTheory (T : L.Theory) : Prop :=
     ∀ F : OrderedFieldTerms L, InterpretsOrderedFieldTerms (A := A) F →
     IsOMinimal (K := A) L
 
+/-- Power boundedness of the ordered real closed models of the base theory: every real closed
+model of `T` whose field operations and order are those named by ordered-field terms of `L` is
+power bounded in that order. As for `IsOMinimalFieldTheory`, the premise ties the order to the
+language; without it the statement would quantify over orders unrelated to `L`, which no theory
+with such a model satisfies. -/
+def IsPowerBoundedTheory (T : L.Theory) : Prop :=
+  ∀ (M : Type z) [Field M] [LinearOrder M] [IsStrictOrderedRing M] [IsRealClosed M]
+    [L.Structure M] [M ⊨ T],
+    ∀ F : OrderedFieldTerms L, InterpretsOrderedFieldTerms (A := M) F →
+    IsPowerBounded (K := M) L
+
 set_option linter.style.haveILetI false in
 /-- A shared cut over the old field determines a field embedding of
 the actual generated extension in a universal o-minimal theory with QE. -/

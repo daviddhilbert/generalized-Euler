@@ -56,9 +56,4 @@ def IsOMinimal (L : Language.{u, v}) [L.Structure K] : Prop :=
   ∀ s : Set K, (Set.univ : Set K).Definable₁ L s →
     ∃ cells : Finset (Set K), (∀ c ∈ cells, IsUnaryCell c) ∧ s = ⋃ c ∈ cells, c
 
-/-- The power-boundedness condition on all ordered real closed models of `T`. -/
-def IsPowerBoundedTheory (T : L.Theory) : Prop :=
-  ∀ (M : Type w) [Field M] [LinearOrder M] [IsStrictOrderedRing M] [IsRealClosed M]
-    [L.Structure M] [M ⊨ T], IsPowerBounded (K := M) L
-
 end GeneralizedEuler.Section2

@@ -46,8 +46,8 @@ Every hypothesis that quantifies over models of T (`IsOMinimalFieldTheory`,
 power-boundedness input of Lemma 3.34) requires the field operations and order to be those named
 by ordered-field terms of the language. Earlier versions quantified over orders unrelated to the
 language. Those versions could not be satisfied, so the theorems using them were vacuous; this
-included the earlier main theorem. The unused definition `IsPowerBoundedTheory` still has the
-old form.
+included the earlier main theorem. The unused definition `IsPowerBoundedTheory` had the old form
+up to v1.0.2 and now carries the same premise.
 
 The Wilkie hypothesis (`OneGeneratorWilkieBounds`) is stated for order-convex valuation rings
 with residue sections. With T universal and eliminating quantifiers these are exactly the convex
