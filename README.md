@@ -56,7 +56,7 @@ the repaired predicate no longer covers.
 `IsPowerBoundedTheory` (then in `section 2/Section2/PowerBounded.lean`) still had the defect
 described above: it asked for power boundedness with respect to any field order on a real closed
 model, not the order named by the language, and so presumably holds for no theory with such a
-model. No theorem used it, so no result was affected. On main after v1.0.2 it is in
+model. No theorem used it, so no result was affected. From v1.0.3 on it is in
 [`FieldCellTransfer.lean`](section%202/Section2/FieldCellTransfer.lean) and carries the same
 premise `∀ F : OrderedFieldTerms L, InterpretsOrderedFieldTerms F →`.
 
