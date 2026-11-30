@@ -60,6 +60,19 @@ model. No theorem used it, so no result was affected. From v1.0.3 on it is in
 [`FieldCellTransfer.lean`](section%202/Section2/FieldCellTransfer.lean) and carries the same
 premise `∀ F : OrderedFieldTerms L, InterpretsOrderedFieldTerms F →`.
 
+**Uninhabitable `RestrictedAnalyticHahnFacts` up to v1.0.3.** In v1.0.0–v1.0.3 the structure
+`RestrictedAnalyticHahnFacts` (in
+[`HahnExample.lean`](section%202/Section2/HahnExample.lean)), which records the analytic inputs
+of Example 2.10, had a field `(L.completeTheory ℝ).IsUniversal`. Mathlib's `Theory.IsUniversal`
+asks that every sentence of the theory be a universal formula, and no complete theory of a
+nonempty structure satisfies this: it contains `∃ x, x = x`. So the structure had no instances,
+and `existsUnique_restrictedAnalyticHahnExpansion`, which assumes one, held only vacuously. The
+field was meant to record DMM (1994), Theorem 2.14, that the complete theory of ℝ has a universal
+axiomatization. From the next release on it says exactly that: a universal theory true in ℝ
+from which every sentence true in ℝ follows. `not_isUniversal_completeTheory` proves that the old
+field cannot hold. The Example 2.10 theorem `restrictedAnalyticHahn_canonicalModel` and the main
+theorems do not use this structure and are not affected.
+
 ## Licence
 
 Everything in this repository, including the manuscript, is licensed under the
