@@ -19,6 +19,10 @@ Euler characteristics as its projections) and Theorem 5.42 (relative Fubini). Re
 literature cited in the manuscript are explicit hypotheses. The library contains no `sorry`, and
 the headline theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
 
+Seven generic modules of section 2 (unary o-minimality, separated sets, projection dimension) are
+owned by [hilbert-mathlib](https://github.com/daviddhilbert/hilbert-mathlib), pinned in
+`section 2/lakefile.toml`; the files here import them under their old names.
+
 Build everything from the `section 5` folder:
 
 ```sh

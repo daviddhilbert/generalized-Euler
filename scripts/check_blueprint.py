@@ -3,7 +3,9 @@
 
 Checks that every label is defined once, every \\uses target exists, the
 dependency graph has no cycle, every \\lean declaration exists in the Lean
-sources, and src/source-links.tsv points at the declaration lines.
+sources or in src/shared-links.tsv (declarations owned by hilbert-mathlib, linked at the
+revision pinned in section 2/lakefile.toml), and src/source-links.tsv points at the
+declaration lines.
 
   python3 scripts/check_blueprint.py                  # check
   python3 scripts/check_blueprint.py --write --pin REV  # regenerate the links
@@ -23,6 +25,7 @@ SRC = ROOT / "blueprint" / "src"
 CONTENT = SRC / "content.tex"
 LINKS = SRC / "source-links.tsv"
 PIN = SRC / "source-pin.txt"
+SHARED = SRC / "shared-links.tsv"  # declarations owned by hilbert-mathlib
 PACKAGES = ["section 2", "section 3", "section 4", "section 5"]
 
 DECL = re.compile(
@@ -161,7 +164,17 @@ def main() -> int:
 
     index = index_declarations()
     names = sorted({n for node in nodes for n in node["lean"]})
-    missing = [n for n in names if n not in index]
+    shared = dict(row.split("\t") for row in SHARED.read_text(encoding="utf-8").splitlines())
+    lakefile = (ROOT / "section 2" / "lakefile.toml").read_text(encoding="utf-8")
+    rev = re.search(r'hilbert-mathlib\.git"\s*rev = "([0-9a-f]{40})"', lakefile).group(1)
+    for n, url in sorted(shared.items()):
+        if n not in names:
+            errors.append(f"shared link for unused declaration {n}")
+        if n in index:
+            errors.append(f"{n} is declared here and in shared-links.tsv")
+        if f"/hilbert-mathlib/blob/{rev}/" not in url:
+            errors.append(f"shared link for {n} is not at the pinned revision {rev}")
+    missing = [n for n in names if n not in index and n not in shared]
     errors += [f"declaration not found in the Lean sources: {n}" for n in missing]
 
     def link(name: str) -> str:

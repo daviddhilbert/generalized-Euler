@@ -13,6 +13,10 @@ def ProcessOptions(options, document):
     for entry in (here / "source-links.tsv").read_text(encoding="utf-8").splitlines():
         name, path = entry.split("\t")
         links[name] = f"{REPO}{pin}/{path}"
+    # Declarations owned by hilbert-mathlib, with full links at the pinned revision.
+    for entry in (here / "shared-links.tsv").read_text(encoding="utf-8").splitlines():
+        name, url = entry.split("\t")
+        links[name] = url
 
     def set_source_links():
         for graph in document.userdata["dep_graph"]["graphs"].values():

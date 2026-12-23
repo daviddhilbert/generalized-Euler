@@ -26,7 +26,8 @@ Open `blueprint/web/index.html` and select **Open the dependency graph**. The PD
 `blueprint/print/print.pdf`.
 
 `src/content.tex` holds the nodes. `src/source-links.tsv` gives the source line of every linked
-declaration at the commit in `src/source-pin.txt`. `scripts/check_blueprint.py` checks that every
+declaration at the commit in `src/source-pin.txt`; `src/shared-links.tsv` does the same for the
+declarations owned by hilbert-mathlib. `scripts/check_blueprint.py` checks that every
 label is defined once, every `\uses` target exists, the graph has no cycle, every declaration
 exists in the Lean sources and the links point at the declaration lines. After a change to the
 Lean sources, commit it and run `python3 scripts/check_blueprint.py --write --pin <commit>`.

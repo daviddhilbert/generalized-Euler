@@ -8,7 +8,9 @@ lake build
 ```
 
 The package uses the Lean and Mathlib revisions pinned by the related ACVF
-projects. Import `Section2` for the public declarations.
+projects. Import `Section2` for the public declarations. The modules `PowerBounded`,
+`OminimalCuts`, `SeparatedSets`, `SplitDefinability`, `Dimension`, `DimensionWithBot` and
+`ProjectionTopology` only import their implementations, which are owned by hilbert-mathlib.
 
 | Manuscript | Lean modules | Checked content |
 | --- | --- | --- |

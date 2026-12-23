@@ -18,8 +18,6 @@ GeneralizedEuler.Section2.HasTorDerivAt.unique	section%202/Section2/TorsorMapDer
 GeneralizedEuler.Section2.HigherRV0	section%202/Section2/HigherLeadingTerm.lean#L47
 GeneralizedEuler.Section2.IsEndDisc	section%202/Section2/ValuativeInterval.lean#L17
 GeneralizedEuler.Section2.IsHollyDecomposition	section%202/Section2/ValuativeInterval.lean#L122
-GeneralizedEuler.Section2.IsPowerBounded	section%202/Section2/PowerBounded.lean#L38
-GeneralizedEuler.Section2.IsPowerBoundedOver	section%202/Section2/PowerBounded.lean#L32
 GeneralizedEuler.Section2.IsRVCell	section%202/Section2/ResidueCells.lean#L390
 GeneralizedEuler.Section2.IsValuativeInterval	section%202/Section2/ValuativeInterval.lean#L45
 GeneralizedEuler.Section2.PolydiscDescription	section%202/Section2/DiscCodes.lean#L197
@@ -49,7 +47,6 @@ GeneralizedEuler.Section2.exists_formula_continuousFunctionalLanguage	section%20
 GeneralizedEuler.Section2.exists_immediate_isomorphism_of_matched_translates	section%202/Section2/ImmediateTranslateLift.lean#L378
 GeneralizedEuler.Section2.exists_qf_equivalent_of_proper_tconvex_inputs	section%202/Section2/CanonicalRecovery.lean#L478
 GeneralizedEuler.Section2.exists_rv_formula_of_definable	section%202/Section2/RVReduct.lean#L211
-GeneralizedEuler.Section2.fiber_hasInteriorProjection_of_chart	section%202/Section2/Dimension.lean#L213
 GeneralizedEuler.Section2.finiteValueRVEulerCharacteristic_eq_rvNormalize	section%202/Section2/ResidueCells.lean#L494
 GeneralizedEuler.Section2.finite_ranges_of_crossSortRVGraph	section%202/Section2/ValueResidueOrthogonality.lean#L72
 GeneralizedEuler.Section2.hasTorDerivAt_change_child	section%202/Section2/TorsorMapDerivative.lean#L257
@@ -64,7 +61,6 @@ GeneralizedEuler.Section2.models_interpretedValuedTheory_of_universal_and_proper
 GeneralizedEuler.Section2.not_isUniversal_of_continuous_functions_and_inverse	section%202/Section2/ContinuousDefinitions.lean#L439
 GeneralizedEuler.Section2.openDisc	section%202/Section2/ValuativeDisc.lean#L19
 GeneralizedEuler.Section2.openDiscCode	section%202/Section2/DiscCodes.lean#L42
-GeneralizedEuler.Section2.projectionDimension	section%202/Section2/Dimension.lean#L29
 GeneralizedEuler.Section2.realize_discEqualFormula	section%202/Section2/ValuedFieldFormulas.lean#L180
 GeneralizedEuler.Section2.realize_rvSameSignedValueFormula	section%202/Section2/RVMonomials.lean#L126
 GeneralizedEuler.Section2.realize_rvSignedValueLTFormula	section%202/Section2/RVMonomials.lean#L149
@@ -92,8 +88,6 @@ GeneralizedEuler.Section2.torValue	section%202/Section2/TorsorTranslation.lean#L
 GeneralizedEuler.Section2.unsignedValueQuotientEquiv	section%202/Section2/SignedValue.lean#L114
 GeneralizedEuler.Section2.valuationProperty_of_trivially_valued_substructure	section%202/Section2/TrivialBaseValuationProperty.lean#L141
 GeneralizedEuler.Section2.valuativeInterval	section%202/Section2/ValuativeInterval.lean#L41
-GeneralizedEuler.Section2.vfDimension	section%202/Section2/Dimension.lean#L39
-GeneralizedEuler.Section2.vfDimensionWithBot	section%202/Section2/DimensionWithBot.lean#L35
 GeneralizedEuler.Section3.AtomicOver	section%203/Section3/Atomicity.lean#L20
 GeneralizedEuler.Section3.AtomicOver.eq_typeLocus	section%203/Section3/Atomicity.lean#L44
 GeneralizedEuler.Section3.ConcentricOn	section%203/Section3/DiscMaps.lean#L16

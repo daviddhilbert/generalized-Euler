@@ -1,0 +1,6 @@
+GeneralizedEuler.Section2.IsPowerBounded	https://github.com/daviddhilbert/hilbert-mathlib/blob/19de9a340b40a0f4d758c9c60fa0158b587927b1/HilbertMathlib/Foundation/ModelTheory/PowerBounded.lean#L42
+GeneralizedEuler.Section2.IsPowerBoundedOver	https://github.com/daviddhilbert/hilbert-mathlib/blob/19de9a340b40a0f4d758c9c60fa0158b587927b1/HilbertMathlib/Foundation/ModelTheory/PowerBounded.lean#L36
+GeneralizedEuler.Section2.fiber_hasInteriorProjection_of_chart	https://github.com/daviddhilbert/hilbert-mathlib/blob/19de9a340b40a0f4d758c9c60fa0158b587927b1/HilbertMathlib/Foundation/Topology/ProjectionDimension.lean#L217
+GeneralizedEuler.Section2.projectionDimension	https://github.com/daviddhilbert/hilbert-mathlib/blob/19de9a340b40a0f4d758c9c60fa0158b587927b1/HilbertMathlib/Foundation/Topology/ProjectionDimension.lean#L33
+GeneralizedEuler.Section2.vfDimension	https://github.com/daviddhilbert/hilbert-mathlib/blob/19de9a340b40a0f4d758c9c60fa0158b587927b1/HilbertMathlib/Foundation/Topology/ProjectionDimension.lean#L43
+GeneralizedEuler.Section2.vfDimensionWithBot	https://github.com/daviddhilbert/hilbert-mathlib/blob/19de9a340b40a0f4d758c9c60fa0158b587927b1/HilbertMathlib/Foundation/Topology/ProjectionDimensionWithBot.lean#L39
