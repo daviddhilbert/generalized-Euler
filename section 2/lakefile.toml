@@ -10,7 +10,7 @@ rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
 [[require]]
 name = "hilbert-mathlib"
 git = "https://github.com/daviddhilbert/hilbert-mathlib.git"
-rev = "19de9a340b40a0f4d758c9c60fa0158b587927b1"
+rev = "cc6cace1f1b0b1319259318269ae39a800ad93a8"
 
 [[lean_lib]]
 name = "Section2"
